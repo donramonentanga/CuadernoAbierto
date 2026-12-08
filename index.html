@@ -140,8 +140,8 @@ function seed(){
   const N1=[['Daniela','Abarca Solís'],['Josué','Brenes Mora'],['Valeria','Castro Vega'],['Matías','Delgado Rojas'],['Sofía','Esquivel Chacón'],['Andrés','Fallas Quirós'],['Camila','Gómez Arias'],['Luis','Herrera Pizarro'],['Ariana','Jiménez Salas'],['Tomás','León Ureña']];
   const N2=[['Isabel','Madrigal Cordero'],['Sebastián','Núñez Alfaro'],['Mariana','Obando Leiva'],['Diego','Porras Sibaja'],['Fernanda','Quesada Monge'],['Gabriel','Ramírez Ulate'],['Lucía','Sánchez Badilla'],['Emilio','Torres Zúñiga']];
   const stu=[];
-  N1.forEach(([n,a],i)=>stu.push({id:uid(),sec:'7-3',tipo:'nac',ident:'0'+String(1234000+i+1).replace(/(\d{4})(\d{3})$/,'$1$2'),nombre:n,apellidos:a,nac:i%4?'2013-0'+(1+i%9)+'-1'+i:'',acs:i===3,estado:i===6?'Suspendido':i===5?'Ingreso por traslado':'Activo'}));
-  N2.forEach(([n,a],i)=>stu.push({id:uid(),sec:'8-1',tipo:'nac',ident:'0'+String(1235000+i+1),nombre:n,apellidos:a,nac:'2012-05-1'+i,acs:false,estado:'Activo'}));
+  N1.forEach(([n,a],i)=>stu.push({id:uid(),sec:'7-3',tipo:'nac',ident:'0'+String(12340000+i+1),nombre:n,apellidos:a,nac:i%4?'2013-0'+(1+i%9)+'-1'+i:'',acs:i===3,estado:i===6?'Suspendido':i===5?'Ingreso por traslado':'Activo'}));
+  N2.forEach(([n,a],i)=>stu.push({id:uid(),sec:'8-1',tipo:'nac',ident:'0'+String(12350000+i+1),nombre:n,apellidos:a,nac:'2012-05-1'+i,acs:false,estado:'Activo'}));
   stu[5].tipo='ext';stu[5].ident='EXT-AB12345';
   const mk=()=>({modo:'puntos',redondeo:'entero',min:'',comps:[
     {id:uid(),name:'Trabajo cotidiano',pct:45,acts:[{id:uid(),name:'Indicadores (% logrado)',pts:100,w:45}]},
@@ -154,10 +154,10 @@ function seed(){
   const lessons=[];const t=new Date();
   for(let back=1;back<=8;back++){const d=new Date(t);d.setDate(t.getDate()-back);if(d.getDay()===0||d.getDay()===6)continue;
     ['7-3','8-1'].forEach((sec,j)=>{if(back===2&&sec==='8-1')return;const marks={};stu.filter(s=>s.sec===sec&&ACTIVOS.includes(s.estado)).forEach((s,i)=>{const r=(i*7+back*3+j)%17;marks[s.id]=r===0?'A':r===5?'T':r===9&&back>4?'J':'P'});lessons.push({id:uid(),sec,date:ymd(d),lec:'1-2',sin:false,motivo:'',marks})})}
-  return {v:1,stu,cfg,grades,lessons,trash:[]};
+  return {v:2,stu,cfg,grades,lessons,trash:[]};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==1)S=seed();
+if(!S||S.v!==2)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ui={view:'inicio',sec:'7-3',per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
 try{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}catch(e){}
