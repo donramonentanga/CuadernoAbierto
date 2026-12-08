@@ -8,6 +8,8 @@ historial y resumen de asistencia, gestión de estudiantes con papelera, configu
 y porcentajes, registro de notas con cálculo automático y validación, y reporte de notas por período
 con descarga en PDF y CSV (UTF-8, separado por punto y coma).
 
+Desarrollado por Mauricio Araya · mauricioarro@gmail.com
+
 Los datos son ficticios y se guardan solo en el navegador de cada persona (localStorage).
 Las reglas de evaluación (porcentajes, redondeo, nota mínima) son ejemplos y deben confirmarse.
 No existe integración con el MEP ni con el SEA: la carga al SEA es manual.

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cuaderno Abierto · prototipo</title>
+<meta name="author" content="Mauricio Araya">
 <meta name="claude:search" content="Prototipo interactivo de una plataforma de registro docente para Costa Rica. Permite pasar lista por lección, gestionar estudiantes, configurar componentes de evaluación, registrar notas con cálculo automático y exportar el reporte de notas por período en PDF y CSV. Usa datos ficticios, con estética de cuaderno en azul petróleo y mostaza.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
@@ -56,13 +57,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:15px}
 .toast button{background:none;border:0;color:var(--mus);font-weight:700;height:32px}
 .bottom{display:none}
+.gear{width:44px;height:44px;flex:none;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;padding:0}.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.ovl{position:fixed;inset:0;background:rgba(10,20,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}.ovl[hidden]{display:none}.dlg{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 @media(max-width:820px){.side{display:none}.bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:6}.bottom .nav{flex-direction:column;height:auto;padding:8px 0 10px;gap:2px;font-size:12px;justify-content:center;border-radius:0}.search{max-width:none;margin-left:0}.top label span{display:none}}
 </style>
 <div class="app">
 <nav class="side" aria-label="Navegación principal">
 <p class="logo">Cuaderno Abierto</p>
 <div id="nav1"></div>
-<p class="demo">Prototipo con datos ficticios. Los cambios se guardan solo en este navegador.</p>
+<p class="demo">Prototipo con datos ficticios. Los cambios se guardan solo en este navegador.<br><br>Desarrollado por <button data-act="info" style="border:0;background:none;padding:0;color:var(--pri);font-weight:700;font-size:12.5px">Mauricio Araya</button></p>
 <button class="nav" data-act="reset" style="font-size:13px;color:var(--mut)">Restablecer demostración</button>
 </nav>
 <div class="main">
@@ -70,11 +73,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <label><span>Sección</span><select class="sel" id="fSec" aria-label="Sección"></select></label>
 <label><span>Período</span><select class="sel" id="fPer" aria-label="Período"><option value="1">I período</option><option value="2">II período</option></select></label>
 <input class="inp search" id="q" type="search" placeholder="Buscar estudiante" aria-label="Buscar estudiante por nombre o identificación">
+<button class="gear" data-act="info" aria-label="Información y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main id="view" class="view" aria-live="polite"><p class="kick">Cargando el cuaderno…</p></main>
 <nav class="bottom" id="nav2" aria-label="Navegación principal"></nav>
 </div>
 </div>
+<div class="ovl" id="info" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="infoT">
+<div class="row" style="justify-content:space-between"><h2 id="infoT">Acerca de Cuaderno Abierto</h2><button class="gear" data-act="closeInfo" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p style="margin:0">Prototipo de plataforma de registro docente para Costa Rica: asistencia, estudiantes, evaluación y reportes.</p>
+<div class="card" style="display:flex;flex-direction:column;gap:4px;padding:14px"><p class="kick">Desarrollado por</p><p style="margin:0;font-weight:700;font-size:18px">Mauricio Araya</p><p style="margin:0"><a href="mailto:mauricioarro@gmail.com" style="color:var(--pri);font-weight:700">mauricioarro@gmail.com</a></p></div>
+<p class="kick">Versión de demostración · datos ficticios guardados solo en este navegador. No hay integración con el MEP ni con el SEA.</p>
+<div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastU" hidden>Deshacer</button></div>
 
 <style>
@@ -326,7 +337,9 @@ document.addEventListener('click',e=>{
   if(d.delact){const{co,a}=find(d.delact);const i=co.acts.indexOf(a);co.acts.splice(i,1);save();toast('Actividad eliminada.',()=>co.acts.splice(i,0,a));render();return}
   if(d.delcomp){const i=c.comps.findIndex(x=>x.id===d.delcomp);const[co]=c.comps.splice(i,1);save();toast('Componente eliminado.',()=>c.comps.splice(i,0,co));render();return}
   const A=d.act;if(!A)return;
-  if(A==='reset'){const old=S;S=seed();ui.edit=null;ui.draft=null;save();toast('Datos de demostración restablecidos.',()=>{S=old});render()}
+  if(A==='info'){$('#info').hidden=false;$('#info [data-act=closeInfo]').focus();return}
+  if(A==='closeInfo'){$('#info').hidden=true;return}
+  if(A==='reset'){$('#info').hidden=true;const old=S;S=seed();ui.edit=null;ui.draft=null;save();toast('Datos de demostración restablecidos.',()=>{S=old});render()}
   if(A==='saveList'){const L=curLesson(),prev=L?JSON.parse(JSON.stringify(L)):null;const rec={id:L?.id||uid(),sec:ui.sec,date:ui.date,lec:ui.lec,sin:ui.draft.sin,motivo:ui.draft.sin?ui.draft.motivo||'Feriado':'',marks:ui.draft.sin?{}:{...ui.draft.marks}};
     if(L)Object.assign(L,rec);else S.lessons.push(rec);save();
     toast(`Asistencia guardada · ${ui.sec} · ${corto(ui.date)} · lecc. ${ui.lec}`,()=>{if(prev)Object.assign(S.lessons.find(x=>x.id===prev.id),prev);else S.lessons=S.lessons.filter(x=>x.id!==rec.id);ui.draft=null});ui.draft=null;render()}
@@ -358,6 +371,8 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset,c=cfgOf();
   else if(d.g){const a=find(d.g).a,s=S.stu.find(x=>x.id===d.s),k=gkey(a,s),v=t.value.trim().replace(',','.');if(v==='')delete S.grades[k];else S.grades[k]=isNaN(+v)?v:+v;save();
     const x=cell(a,s);toast(x.st==='bad'?'Guardado, pero fuera de rango (máximo '+a.pts+').':'Nota guardada.');render();return}
   else return;save();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#info').hidden=true});
+$('#info').addEventListener('click',e=>{if(e.target.id==='info')$('#info').hidden=true});
 document.addEventListener('submit',e=>{if(e.target.id!=='stuForm')return;e.preventDefault();const f=new FormData(e.target),E=ui.edit;
   Object.assign(E,{tipo:f.get('tipo'),ident:f.get('ident').trim(),nombre:f.get('nombre').trim(),apellidos:f.get('apellidos').trim(),nac:f.get('nac'),estado:f.get('estado'),acs:!!f.get('acs')});
   if(!E.nombre||!E.apellidos||!E.ident){toast('Complete identificación, nombre y apellidos.');return}
