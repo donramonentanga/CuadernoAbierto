@@ -1,5 +1,7 @@
 # Cuaderno Abierto · prototipo
 
+Ver en línea: https://donramonentanga.github.io/CuadernoAbierto/
+
 Prototipo interactivo de una plataforma de registro docente para Costa Rica (MVP).
 Todo está en un solo archivo `index.html`: no necesita servidor, base de datos ni instalación.
 
@@ -16,8 +18,8 @@ No existe integración con el MEP ni con el SEA: la carga al SEA es manual.
 
 ## Publicar en GitHub Pages
 
-1. Cree un repositorio nuevo en GitHub (por ejemplo `registro-docente`).
+1. Cree un repositorio nuevo en GitHub (por ejemplo `CuadernoAbierto`).
 2. Suba `index.html` y este `README.md` a la rama `main`.
 3. En el repositorio, abra Settings › Pages.
 4. En "Build and deployment", elija "Deploy from a branch", rama `main` y carpeta `/ (root)`. Guarde.
-5. En uno o dos minutos la página queda en `https://donramonentanga.github.io/registro-docente/`.
+5. En uno o dos minutos la página queda en `https://donramonentanga.github.io/CuadernoAbierto/`.
