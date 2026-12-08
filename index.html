@@ -96,7 +96,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <button type="button" class="lnk" data-am="signup">Crear una cuenta</button>
 <button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button>
 </div>
-<div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px"><button type="button" class="btn" id="aDemo" style="width:100%">Probar la demostración sin cuenta</button><p class="kick" style="text-align:center">Datos ficticios; nada se guarda en la nube.</p></div>
+<div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px"><button type="button" class="btn" id="aDemo" style="width:100%">Probar la demostración sin cuenta</button><p class="kick" style="text-align:center">Modo demostración: los datos no se guardan.</p></div>
 <p class="kick">Desarrollado por Ing. Mauricio Araya · mauricioarro@gmail.com</p>
 </div></div>
 <div class="ovl" id="info" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="infoT">
@@ -206,7 +206,7 @@ function setSync(t,err){const e=$('#sync');if(e){e.textContent=t;e.classList.tog
 async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){setSync('Sin conexión · se guardará al volver',true);return}
   setSync('Guardando…');const{error}=await sb.from('cuadernos').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
   if(error){dirty=true;setSync('No se pudo guardar en la nube · reintentando',true);clearTimeout(syncT);syncT=setTimeout(pushCloud,8000)}else{dirty=false;setSync('Guardado en la nube ✓')}}
-const save=()=>{try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
+const save=()=>{if(demo)return;try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
 window.addEventListener('online',()=>{if(dirty)pushCloud()});
 window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
 const ui={view:'inicio',sec:'7-3',per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
@@ -453,10 +453,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b
 $('#aEye').addEventListener('click',()=>{const i=$('#aPass'),v=i.type==='password';i.type=v?'text':'password';$('#aEye').textContent=v?'Ocultar':'Ver';$('#aEye').setAttribute('aria-pressed',v)});
 document.addEventListener('click',async e=>{if(!e.target.closest('#aResend'))return;const mail=$('#aMail').value.trim();if(!mail){authMode('login','Escriba su correo para reenviar la confirmación.');return}
   const r=await sb.auth.resend({type:'signup',email:mail,options:{emailRedirectTo:location.origin+location.pathname}});authMode('login',r.error?tr(r.error):'Le reenviamos el correo de confirmación. Use el más reciente.',!r.error)});
-$('#aDemo').addEventListener('click',()=>{demo=true;try{S=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){S=null}if(!S||S.v!==3)S=seed();
-  $('#auth').hidden=true;$('#infoUser').hidden=false;$('#infoMail').textContent='Modo demostración · datos ficticios en este navegador';$('#infoLogout').textContent='Salir de la demostración';
-  $('#infoMode').textContent='Está usando la demostración: los datos son ficticios y se guardan solo en este navegador. Para guardar en la nube, cree una cuenta.';
-  setSync('Modo demostración');ui.view='inicio';render()});
+$('#aDemo').addEventListener('click',()=>{demo=true;S=seed();
+  $('#auth').hidden=true;$('#infoUser').hidden=false;$('#infoMail').textContent='Modo demostración · los datos no se guardan';$('#infoLogout').textContent='Salir de la demostración';
+  $('#infoMode').textContent='Está usando la demostración con datos ficticios: los cambios se pierden al salir o al recargar la página. Para guardar su información, cree una cuenta.';
+  setSync('Modo demostración · no se guarda');ui.view='inicio';render()});
 $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$('#aMail').value.trim(),pass=$('#aPass').value,nom=$('#aName').value.trim().replace(/\s+/g,' '),btn=$('#aBtn');
   if(aMode==='signup'&&nom.length<3){authMode('signup','Escriba su nombre completo.');$('#aName').focus();return}
   if(aMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){authMode(aMode,'Escriba un correo válido.');return}
