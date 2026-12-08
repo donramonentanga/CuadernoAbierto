@@ -469,7 +469,7 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$(
     else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;$('#aPass').value='';if(aMode!=='signup')$('#aName').value=''}});
 async function loadUser(u){user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
-  $('#infoMode').textContent='Sus datos se guardan en la nube (Supabase) y solo usted puede verlos. No hay integración con el MEP ni con el SEA.';
+  $('#infoMode').textContent='Sus datos se guardan en la nube.';
   setSync('Cargando…');let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
   const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle();
   if(error){S=cache&&cache.v===3?cache:seed();setSync('Sin conexión · trabajando con la copia local',true)}
