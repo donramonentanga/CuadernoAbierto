@@ -1,0 +1,21 @@
+# Cuaderno Abierto · prototipo
+
+Prototipo interactivo de una plataforma de registro docente para Costa Rica (MVP).
+Todo está en un solo archivo `index.html`: no necesita servidor, base de datos ni instalación.
+
+Funciones: pasar lista por lección (presente, ausente, justificada, tardía, fuga, lección sin clase),
+historial y resumen de asistencia, gestión de estudiantes con papelera, configuración de componentes
+y porcentajes, registro de notas con cálculo automático y validación, y reporte de notas por período
+con descarga en PDF y CSV (UTF-8, separado por punto y coma).
+
+Los datos son ficticios y se guardan solo en el navegador de cada persona (localStorage).
+Las reglas de evaluación (porcentajes, redondeo, nota mínima) son ejemplos y deben confirmarse.
+No existe integración con el MEP ni con el SEA: la carga al SEA es manual.
+
+## Publicar en GitHub Pages
+
+1. Cree un repositorio nuevo en GitHub (por ejemplo `registro-docente`).
+2. Suba `index.html` y este `README.md` a la rama `main`.
+3. En el repositorio, abra Settings › Pages.
+4. En "Build and deployment", elija "Deploy from a branch", rama `main` y carpeta `/ (root)`. Guarde.
+5. En uno o dos minutos la página queda en `https://donramonentanga.github.io/registro-docente/`.
