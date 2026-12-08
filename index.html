@@ -103,7 +103,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <div class="row" style="justify-content:space-between"><h2 id="infoT">Acerca de Cuaderno Abierto</h2><button class="gear" data-act="closeInfo" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p style="margin:0">Prototipo de plataforma de registro docente para Costa Rica: asistencia, estudiantes, evaluación y reportes.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:14px"><p class="kick">Desarrollado por</p><p style="margin:0;font-weight:700;font-size:18px">Ing. Mauricio Araya</p><p style="margin:0"><a href="mailto:mauricioarro@gmail.com" style="color:var(--pri);font-weight:700">mauricioarro@gmail.com</a></p></div>
-<p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador. No hay integración con el MEP ni con el SEA.</p>
+<p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador.</p>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:14px"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
 </div></div>
@@ -356,7 +356,7 @@ function vRep(){
   ${bad?`<div class="note w">${bad} identificaciones por revisar.</div>`:''}
   <button class="btn pri" data-act="pdf" ${compSum(c)!==100?'disabled':''}>Descargar PDF</button>
   <button class="btn pri" style="background:var(--card);color:var(--pri)" data-act="csv" ${compSum(c)!==100?'disabled':''}>Descargar CSV</button>
-  <p class="kick">CSV en UTF-8, separado por punto y coma, con identificaciones nacionales sin guiones. La carga al SEA es manual: no hay integración oficial y el formato exacto debe confirmarse.</p>
+  <p class="kick">CSV en UTF-8, separado por punto y coma, con identificaciones nacionales sin guiones.</p>
   <details class="card"><summary style="cursor:pointer;font-weight:700">Ver el CSV</summary><pre class="csv">${esc(csvText().slice(1))}</pre><button class="btn" data-act="copy">Copiar CSV</button></details>
   </aside></div>`}
 
