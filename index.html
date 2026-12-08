@@ -96,6 +96,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <button type="button" class="lnk" data-am="signup">Crear una cuenta</button>
 <button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button>
 </div>
+<div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px"><button type="button" class="btn" id="aDemo" style="width:100%">Probar la demostración sin cuenta</button><p class="kick" style="text-align:center">Datos ficticios; nada se guarda en la nube.</p></div>
 <p class="kick">Desarrollado por Ing. Mauricio Araya · mauricioarro@gmail.com</p>
 </div></div>
 <div class="ovl" id="info" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="infoT">
@@ -103,7 +104,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <p style="margin:0">Prototipo de plataforma de registro docente para Costa Rica: asistencia, estudiantes, evaluación y reportes.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:14px"><p class="kick">Desarrollado por</p><p style="margin:0;font-weight:700;font-size:18px">Ing. Mauricio Araya</p><p style="margin:0"><a href="mailto:mauricioarro@gmail.com" style="color:var(--pri);font-weight:700">mauricioarro@gmail.com</a></p></div>
 <p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador. No hay integración con el MEP ni con el SEA.</p>
-<div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:14px"></span><button class="btn" data-act="logout">Cerrar sesión</button></div>
+<div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:14px"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastU" hidden>Deshacer</button></div>
@@ -199,7 +200,8 @@ const SB_KEY='sb_publishable_HEzfQN-31rTI-HlBzuL5ng_478xGjTP';
 const CLOUD=!!(SB_URL&&SB_KEY&&window.supabase&&!window.claude);
 const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
 let user=null,S=null,syncT=0,dirty=false;
-const lsKey=()=>KEY+(user?':'+user.id:'');
+let demo=false;
+const lsKey=()=>KEY+(demo?':demo':user?':'+user.id:'');
 function setSync(t,err){const e=$('#sync');if(e){e.textContent=t;e.classList.toggle('err',!!err)}}
 async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){setSync('Sin conexión · se guardará al volver',true);return}
   setSync('Guardando…');const{error}=await sb.from('cuadernos').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
@@ -395,7 +397,7 @@ document.addEventListener('click',e=>{
   const A=d.act;if(!A)return;
   if(A==='info'){$('#info').hidden=false;$('#info [data-act=closeInfo]').focus();return}
   if(A==='closeInfo'){$('#info').hidden=true;return}
-  if(A==='logout'){$('#info').hidden=true;if(dirty)pushCloud();sb.auth.signOut();return}
+  if(A==='logout'){$('#info').hidden=true;if(demo){demo=false;S=null;$('#infoUser').hidden=true;$('#infoLogout').textContent='Cerrar sesión';setSync('');$('#view').innerHTML='';authMode('login');return}if(dirty)pushCloud();sb.auth.signOut();return}
   if(A==='reset'){$('#info').hidden=true;const old=S;S=seed();ui.edit=null;ui.draft=null;save();toast('Datos de demostración restablecidos.',()=>{S=old});render()}
   if(A==='saveList'){const L=curLesson(),prev=L?JSON.parse(JSON.stringify(L)):null;const rec={id:L?.id||uid(),sec:ui.sec,date:ui.date,lec:ui.lec,sin:ui.draft.sin,motivo:ui.draft.sin?ui.draft.motivo||'Feriado':'',marks:ui.draft.sin?{}:{...ui.draft.marks}};
     if(L)Object.assign(L,rec);else S.lessons.push(rec);save();
@@ -448,6 +450,10 @@ function authMode(m,msg,ok){aMode=m;$('#auth').hidden=false;$('#authT').textCont
 const ERR={'Invalid login credentials':'Correo o contraseña incorrectos.','Email not confirmed':'Primero confirme su correo con el enlace que le enviamos.','User already registered':'Ya existe una cuenta con ese correo.'};
 const tr=e=>ERR[e?.message]||(/rate limit/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am)});
+$('#aDemo').addEventListener('click',()=>{demo=true;try{S=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){S=null}if(!S||S.v!==3)S=seed();
+  $('#auth').hidden=true;$('#infoUser').hidden=false;$('#infoMail').textContent='Modo demostración · datos ficticios en este navegador';$('#infoLogout').textContent='Salir de la demostración';
+  $('#infoMode').textContent='Está usando la demostración: los datos son ficticios y se guardan solo en este navegador. Para guardar en la nube, cree una cuenta.';
+  setSync('Modo demostración');ui.view='inicio';render()});
 $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$('#aMail').value.trim(),pass=$('#aPass').value,nom=$('#aName').value.trim().replace(/\s+/g,' '),btn=$('#aBtn');
   if(aMode==='signup'&&nom.length<3){authMode('signup','Escriba su nombre completo.');$('#aName').focus();return}
   if(aMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){authMode(aMode,'Escriba un correo válido.');return}
