@@ -16,7 +16,7 @@
    LAYOUT: barra lateral en computadora, barra inferior en teléfono. */
 :root{color-scheme:light dark;--bg:light-dark(#FAF8F3,#141A1C);--card:light-dark(#FFFFFF,#1D2528);--ink:light-dark(#1E2A2E,#E8ECEC);--mut:light-dark(#5B6469,#A7B1B4);--line:light-dark(#E6E1D6,#2F3A3E);--pri:light-dark(#1F5F6B,#7CC3CF);--pri-ink:light-dark(#FFFFFF,#0E2227);--pri-t:light-dark(#E3EEF0,#1F3A40);--warn:light-dark(#FBF0D6,#3A3016);--warn-i:light-dark(#6B4E0E,#F2CF7A);--bad:light-dark(#FBE4E2,#3D1E1C);--bad-i:light-dark(#8C1D17,#F4A49D);--ok:light-dark(#E2F1E7,#183324);--ok-i:light-dark(#1E5C38,#8FD4A8);--mus:#E0A526}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(26px,3vw,34px)}h2{font-size:20px}
 button,input,select{font:inherit;color:inherit}
@@ -86,6 +86,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <p class="logo" style="margin:0">Cuaderno Abierto</p>
 <h2 id="authT">Iniciar sesión</h2>
 <form id="authF" style="display:flex;flex-direction:column;gap:12px" novalidate>
+<label id="aNameL" hidden style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Nombre completo<input class="inp" id="aName" type="text" autocomplete="name" maxlength="80" placeholder="Ej.: Ana Rodríguez Mora"></label>
 <label id="aMailL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Correo electrónico<input class="inp" id="aMail" type="email" autocomplete="email" required></label>
 <label id="aPassL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Contraseña<input class="inp" id="aPass" type="password" autocomplete="current-password" minlength="8" required></label>
 <p id="aMsg" role="alert" style="margin:0;font-size:14px"></p>
@@ -245,6 +246,8 @@ function weekDays(){const t=new Date(),d=new Date(t);d.setDate(t.getDate()-((t.g
 
 function navHtml(){return VIEWS.map(([k,l])=>`<button class="nav" data-go="${k}"${ui.view===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('')}
 
+function saludo(){const h=new Date().getHours();return h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches'}
+function nombreCorto(){const n=(user?.user_metadata?.nombre||'').trim();return n?n.split(' ')[0]:'profe'}
 function vInicio(){
   const today=ymd(new Date()),c=cfgOf(),gi=gradeIssues(),inc=secStu(true).filter(s=>stuIssues(s).length);
   const wk=weekDays().map(d=>{const ls=S.lessons.filter(l=>l.sec===ui.sec&&l.date===d);const dd=parse(d);const cls=ls.some(l=>l.sin)?'sc':ls.length?'ok':d<today?'no':'';
@@ -255,7 +258,7 @@ function vInicio(){
   if(gi.bad)pend.push(['evaluacion',gi.bad+' notas fuera de rango']);
   if(compSum(c)!==100)pend.push(['config','Los componentes suman '+compSum(c)+' %, no 100 %']);
   if(inc.length)pend.push(['estudiantes',inc.length+' estudiantes con datos incompletos']);
-  return`<div><p class="kick">${esc(largo(today).replace(/^./,m=>m.toUpperCase()))}</p><h1>Buenos días, profe</h1></div>
+  return`<div><p class="kick">${esc(largo(today).replace(/^./,m=>m.toUpperCase()))}</p><h1>${esc(saludo())}, ${esc(nombreCorto())}</h1></div>
   <div class="hero"><div><p style="font-size:13px;opacity:.85">Lección de ahora</p><p class="big">${esc(ui.sec)} · Matemática</p><p>${secStu().length} estudiantes activos${hoyHecha?' · lista de hoy ya registrada':''}</p></div><button class="btn" data-go="lista">${hoyHecha?'Ver o corregir lista':'Pasar lista'}</button></div>
   <div class="grid2"><section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Esta semana</h2><div class="week">${wk}</div></section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Pendientes</h2><div class="pend">${pend.length?pend.map(([g,t])=>`<button data-go="${g==='config'?'evaluacion':g}">${esc(t)}</button>`).join(''):'<button class="okp" disabled>Todo al día en esta sección.</button>'}</div></section></div>`}
@@ -439,23 +442,24 @@ let qt=0;$('#q').addEventListener('input',e=>{if(!S)return;clearTimeout(qt);qt=s
 let aMode='login';
 const AM={login:['Iniciar sesión','Entrar'],signup:['Crear una cuenta','Crear cuenta'],reset:['Recuperar contraseña','Enviar enlace'],newpass:['Nueva contraseña','Guardar contraseña']};
 function authMode(m,msg,ok){aMode=m;$('#auth').hidden=false;$('#authT').textContent=AM[m][0];$('#aBtn').textContent=AM[m][1];
-  $('#aMailL').hidden=m==='newpass';$('#aPassL').hidden=m==='reset';$('#aPass').autocomplete=m==='login'?'current-password':'new-password';
+  $('#aNameL').hidden=m!=='signup';$('#aMailL').hidden=m==='newpass';$('#aPassL').hidden=m==='reset';$('#aPass').autocomplete=m==='login'?'current-password':'new-password';
   $('#aLinks').innerHTML=m==='login'?'<button type="button" class="lnk" data-am="signup">Crear una cuenta</button><button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button>':m==='newpass'?'':'<button type="button" class="lnk" data-am="login">Volver a iniciar sesión</button>';
   const e=$('#aMsg');e.textContent=msg||'';e.style.color=ok?'var(--ok-i)':'var(--bad-i)'}
 const ERR={'Invalid login credentials':'Correo o contraseña incorrectos.','Email not confirmed':'Primero confirme su correo con el enlace que le enviamos.','User already registered':'Ya existe una cuenta con ese correo.'};
 const tr=e=>ERR[e?.message]||(/rate limit/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am)});
-$('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$('#aMail').value.trim(),pass=$('#aPass').value,btn=$('#aBtn');
+$('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$('#aMail').value.trim(),pass=$('#aPass').value,nom=$('#aName').value.trim().replace(/\s+/g,' '),btn=$('#aBtn');
+  if(aMode==='signup'&&nom.length<3){authMode('signup','Escriba su nombre completo.');$('#aName').focus();return}
   if(aMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){authMode(aMode,'Escriba un correo válido.');return}
   if(aMode!=='reset'&&pass.length<8){authMode(aMode,'La contraseña debe tener al menos 8 caracteres.');return}
   btn.disabled=true;const back=location.origin+location.pathname;let r;
   try{
     if(aMode==='login'){r=await sb.auth.signInWithPassword({email:mail,password:pass});if(r.error)authMode('login',tr(r.error))}
-    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla; después inicie sesión.',true)}
+    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla; después inicie sesión.',true)}
     else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
     else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
-  }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;$('#aPass').value=''}});
-async function loadUser(u){user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+u.email;
+  }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;$('#aPass').value='';if(aMode!=='signup')$('#aName').value=''}});
+async function loadUser(u){user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
   $('#infoMode').textContent='Sus datos se guardan en la nube (Supabase) y solo usted puede verlos. No hay integración con el MEP ni con el SEA.';
   setSync('Cargando…');let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
   const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle();
