@@ -88,7 +88,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <form id="authF" style="display:flex;flex-direction:column;gap:12px" novalidate>
 <label id="aNameL" hidden style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Nombre completo<input class="inp" id="aName" type="text" autocomplete="name" maxlength="80" placeholder="Ej.: Ana Rodríguez Mora"></label>
 <label id="aMailL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Correo electrónico<input class="inp" id="aMail" type="email" autocomplete="email" required></label>
-<label id="aPassL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Contraseña<input class="inp" id="aPass" type="password" autocomplete="current-password" minlength="8" required></label>
+<label id="aPassL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Contraseña<span style="display:flex;gap:6px"><input class="inp" id="aPass" type="password" autocomplete="current-password" minlength="8" required style="flex:1"><button type="button" class="btn" id="aEye" aria-label="Mostrar contraseña" aria-pressed="false" style="padding:0 12px;font-weight:400">Ver</button></span></label>
 <p id="aMsg" role="alert" style="margin:0;font-size:14px"></p>
 <button class="btn pri" id="aBtn" type="submit">Entrar</button>
 </form>
@@ -445,11 +445,14 @@ let aMode='login';
 const AM={login:['Iniciar sesión','Entrar'],signup:['Crear una cuenta','Crear cuenta'],reset:['Recuperar contraseña','Enviar enlace'],newpass:['Nueva contraseña','Guardar contraseña']};
 function authMode(m,msg,ok){aMode=m;$('#auth').hidden=false;$('#authT').textContent=AM[m][0];$('#aBtn').textContent=AM[m][1];
   $('#aNameL').hidden=m!=='signup';$('#aMailL').hidden=m==='newpass';$('#aPassL').hidden=m==='reset';$('#aPass').autocomplete=m==='login'?'current-password':'new-password';
-  $('#aLinks').innerHTML=m==='login'?'<button type="button" class="lnk" data-am="signup">Crear una cuenta</button><button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button>':m==='newpass'?'':'<button type="button" class="lnk" data-am="login">Volver a iniciar sesión</button>';
+  $('#aLinks').innerHTML=m==='login'?'<button type="button" class="lnk" data-am="signup">Crear una cuenta</button><button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button><button type="button" class="lnk" id="aResend">Reenviar correo de confirmación</button>':m==='newpass'?'':'<button type="button" class="lnk" data-am="login">Volver a iniciar sesión</button>';
   const e=$('#aMsg');e.textContent=msg||'';e.style.color=ok?'var(--ok-i)':'var(--bad-i)'}
-const ERR={'Invalid login credentials':'Correo o contraseña incorrectos.','Email not confirmed':'Primero confirme su correo con el enlace que le enviamos.','User already registered':'Ya existe una cuenta con ese correo.'};
+const ERR={'Invalid login credentials':'Correo o contraseña incorrectos. Si acaba de crear la cuenta, primero confírmela con el enlace del correo.','Email not confirmed':'Primero confirme su correo con el enlace que le enviamos.','User already registered':'Ya existe una cuenta con ese correo.'};
 const tr=e=>ERR[e?.message]||(/rate limit/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am)});
+$('#aEye').addEventListener('click',()=>{const i=$('#aPass'),v=i.type==='password';i.type=v?'text':'password';$('#aEye').textContent=v?'Ocultar':'Ver';$('#aEye').setAttribute('aria-pressed',v)});
+document.addEventListener('click',async e=>{if(!e.target.closest('#aResend'))return;const mail=$('#aMail').value.trim();if(!mail){authMode('login','Escriba su correo para reenviar la confirmación.');return}
+  const r=await sb.auth.resend({type:'signup',email:mail,options:{emailRedirectTo:location.origin+location.pathname}});authMode('login',r.error?tr(r.error):'Le reenviamos el correo de confirmación. Use el más reciente.',!r.error)});
 $('#aDemo').addEventListener('click',()=>{demo=true;try{S=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){S=null}if(!S||S.v!==3)S=seed();
   $('#auth').hidden=true;$('#infoUser').hidden=false;$('#infoMail').textContent='Modo demostración · datos ficticios en este navegador';$('#infoLogout').textContent='Salir de la demostración';
   $('#infoMode').textContent='Está usando la demostración: los datos son ficticios y se guardan solo en este navegador. Para guardar en la nube, cree una cuenta.';
