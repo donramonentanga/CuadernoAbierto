@@ -23,3 +23,15 @@ No existe integración con el MEP ni con el SEA: la carga al SEA es manual.
 3. En el repositorio, abra Settings › Pages.
 4. En "Build and deployment", elija "Deploy from a branch", rama `main` y carpeta `/ (root)`. Guarde.
 5. En uno o dos minutos la página queda en `https://donramonentanga.github.io/CuadernoAbierto/`.
+
+## Cuentas de usuario (Supabase)
+
+El prototipo puede usar inicio de sesión con correo y contraseña y guardar los datos en Supabase.
+Sin configurar, funciona en modo demostración local.
+
+1. Cree un proyecto en https://supabase.com.
+2. En SQL Editor, ejecute el archivo `supabase.sql` de este repositorio.
+3. En Authentication › URL Configuration, ponga como Site URL `https://donramonentanga.github.io/CuadernoAbierto/`
+   y agréguela también en Redirect URLs.
+4. En `index.html`, complete `SB_URL` (Project URL) y `SB_KEY` (clave pública "publishable" o "anon").
+   Nunca use la clave "secret" ni "service_role" en la página.

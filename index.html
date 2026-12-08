@@ -58,6 +58,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .toast button{background:none;border:0;color:var(--mus);font-weight:700;height:32px}
 .bottom{display:none}
 .gear{width:44px;height:44px;flex:none;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;padding:0}.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}.auth[hidden]{display:none}.lnk{border:0;background:none;color:var(--pri);font-weight:700;padding:8px 0;min-height:44px}
+.sync{font-size:13px;color:var(--mut);white-space:nowrap}.sync.err{color:var(--bad-i);font-weight:700}
 .ovl{position:fixed;inset:0;background:rgba(10,20,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}.ovl[hidden]{display:none}.dlg{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 @media(max-width:820px){.side{display:none}.bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:6}.bottom .nav{flex-direction:column;height:auto;padding:8px 0 10px;gap:2px;font-size:12px;justify-content:center;border-radius:0}.search{max-width:none;margin-left:0}.top label span{display:none}}
 </style>
@@ -73,17 +75,34 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <label><span>Sección</span><select class="sel" id="fSec" aria-label="Sección"></select></label>
 <label><span>Período</span><select class="sel" id="fPer" aria-label="Período"><option value="1">I período</option><option value="2">II período</option></select></label>
 <input class="inp search" id="q" type="search" placeholder="Buscar estudiante" aria-label="Buscar estudiante por nombre o identificación">
+<span class="sync" id="sync" role="status"></span>
 <button class="gear" data-act="info" aria-label="Información y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main id="view" class="view" aria-live="polite"><p class="kick">Cargando el cuaderno…</p></main>
 <nav class="bottom" id="nav2" aria-label="Navegación principal"></nav>
 </div>
 </div>
+<div class="auth" id="auth" hidden><div class="dlg" style="max-width:420px">
+<p class="logo" style="margin:0">Cuaderno Abierto</p>
+<h2 id="authT">Iniciar sesión</h2>
+<form id="authF" style="display:flex;flex-direction:column;gap:12px" novalidate>
+<label id="aMailL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Correo electrónico<input class="inp" id="aMail" type="email" autocomplete="email" required></label>
+<label id="aPassL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Contraseña<input class="inp" id="aPass" type="password" autocomplete="current-password" minlength="8" required></label>
+<p id="aMsg" role="alert" style="margin:0;font-size:14px"></p>
+<button class="btn pri" id="aBtn" type="submit">Entrar</button>
+</form>
+<div class="row" style="justify-content:space-between;font-size:14px" id="aLinks">
+<button type="button" class="lnk" data-am="signup">Crear una cuenta</button>
+<button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button>
+</div>
+<p class="kick">Desarrollado por Mauricio Araya · mauricioarro@gmail.com</p>
+</div></div>
 <div class="ovl" id="info" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="infoT">
 <div class="row" style="justify-content:space-between"><h2 id="infoT">Acerca de Cuaderno Abierto</h2><button class="gear" data-act="closeInfo" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p style="margin:0">Prototipo de plataforma de registro docente para Costa Rica: asistencia, estudiantes, evaluación y reportes.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:14px"><p class="kick">Desarrollado por</p><p style="margin:0;font-weight:700;font-size:18px">Mauricio Araya</p><p style="margin:0"><a href="mailto:mauricioarro@gmail.com" style="color:var(--pri);font-weight:700">mauricioarro@gmail.com</a></p></div>
-<p class="kick">Versión de demostración · datos ficticios guardados solo en este navegador. No hay integración con el MEP ni con el SEA.</p>
+<p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador. No hay integración con el MEP ni con el SEA.</p>
+<div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:14px"></span><button class="btn" data-act="logout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastU" hidden>Deshacer</button></div>
@@ -127,6 +146,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 pre.csv{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:220px;overflow:auto;white-space:pre}
 </style>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
 <script>
@@ -170,9 +190,22 @@ function seed(){
     ['7-3','8-1'].forEach((sec,j)=>{if(back===2&&sec==='8-1')return;const marks={};stu.filter(s=>s.sec===sec&&ACTIVOS.includes(s.estado)).forEach((s,i)=>{const r=(i*7+back*3+j)%17;marks[s.id]=r===0?'A':r===5?'T':r===9&&back>4?'J':'P'});lessons.push({id:uid(),sec,date:ymd(d),lec:'1-2',sin:false,motivo:'',marks})})}
   return {v:3,stu,cfg,grades,lessons,trash:[]};
 }
-let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==3)S=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ===== Configuración de Supabase =====
+   Pegue aquí la "Project URL" y la clave pública ("publishable" o "anon public") de su proyecto.
+   Nunca use la clave "secret" ni "service_role" en esta página. Sin estos datos, la página funciona en modo demostración local. */
+const SB_URL='';
+const SB_KEY='';
+const CLOUD=!!(SB_URL&&SB_KEY&&window.supabase&&!window.claude);
+const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
+let user=null,S=null,syncT=0,dirty=false;
+const lsKey=()=>KEY+(user?':'+user.id:'');
+function setSync(t,err){const e=$('#sync');if(e){e.textContent=t;e.classList.toggle('err',!!err)}}
+async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){setSync('Sin conexión · se guardará al volver',true);return}
+  setSync('Guardando…');const{error}=await sb.from('cuadernos').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
+  if(error){dirty=true;setSync('No se pudo guardar en la nube · reintentando',true);clearTimeout(syncT);syncT=setTimeout(pushCloud,8000)}else{dirty=false;setSync('Guardado en la nube ✓')}}
+const save=()=>{try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
+window.addEventListener('online',()=>{if(dirty)pushCloud()});
+window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
 const ui={view:'inicio',sec:'7-3',per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
 try{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}catch(e){}
 
@@ -345,7 +378,7 @@ function pdf(){const J=window.jspdf;if(!J){toast('El generador de PDF aún está
   dl(`notas-${ui.sec}-periodo-${ui.per}.pdf`,doc.output('arraybuffer'))}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,[data-edit]');if(!t)return;const d=t.dataset;const c=cfgOf();
+  if(!S)return;const t=e.target.closest('button,[data-edit]');if(!t)return;const d=t.dataset;const c=cfgOf();
   if(d.go){go(d.go);return}
   if(d.mark){ui.draft.marks[d.s]=d.mark;render();return}
   if(d.open){const l=S.lessons.find(x=>x.id===d.open);ui.date=l.date;ui.lec=l.lec;ui.draft=null;render();window.scrollTo(0,0);return}
@@ -359,6 +392,7 @@ document.addEventListener('click',e=>{
   const A=d.act;if(!A)return;
   if(A==='info'){$('#info').hidden=false;$('#info [data-act=closeInfo]').focus();return}
   if(A==='closeInfo'){$('#info').hidden=true;return}
+  if(A==='logout'){$('#info').hidden=true;if(dirty)pushCloud();sb.auth.signOut();return}
   if(A==='reset'){$('#info').hidden=true;const old=S;S=seed();ui.edit=null;ui.draft=null;save();toast('Datos de demostración restablecidos.',()=>{S=old});render()}
   if(A==='saveList'){const L=curLesson(),prev=L?JSON.parse(JSON.stringify(L)):null;const rec={id:L?.id||uid(),sec:ui.sec,date:ui.date,lec:ui.lec,sin:ui.draft.sin,motivo:ui.draft.sin?ui.draft.motivo||'Feriado':'',marks:ui.draft.sin?{}:{...ui.draft.marks}};
     if(L)Object.assign(L,rec);else S.lessons.push(rec);save();
@@ -373,7 +407,7 @@ document.addEventListener('click',e=>{
   if(A==='pdf')pdf();
   if(A==='copy'){navigator.clipboard?.writeText(csvText().slice(1)).then(()=>toast('CSV copiado.'),()=>toast('No se pudo copiar; seleccione el texto.'))}
 });
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset,c=cfgOf();
+document.addEventListener('change',e=>{if(!S)return;const t=e.target,d=t.dataset,c=cfgOf();
   if(t.id==='fSec'){ui.sec=t.value;ui.edit=null;ui.draft=null;render();return}
   if(t.id==='fPer'){ui.per=t.value;render();return}
   if(t.id==='fDate'){ui.date=t.value||ymd(new Date());ui.draft=null;render();return}
@@ -400,8 +434,46 @@ document.addEventListener('submit',e=>{if(e.target.id!=='stuForm')return;e.preve
   if(!E.nombre||!E.apellidos||!E.ident){toast('Complete identificación, nombre y apellidos.');return}
   if(S.stu.some(s=>s.id!==E.id&&normId(s)===normId(E))){toast('Ya existe un estudiante con esa identificación.');return}
   const{isNew,...rec}=E;const i=S.stu.findIndex(s=>s.id===E.id);if(i<0)S.stu.push(rec);else S.stu[i]=rec;save();ui.edit=null;toast(isNew?'Estudiante agregado.':'Cambios guardados.');render()});
-let qt=0;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value.trim();if(ui.view==='inicio')ui.view='estudiantes';render()},200)});
-render();
+let qt=0;$('#q').addEventListener('input',e=>{if(!S)return;clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value.trim();if(ui.view==='inicio')ui.view='estudiantes';render()},200)});
+/* ===== Inicio de sesión ===== */
+let aMode='login';
+const AM={login:['Iniciar sesión','Entrar'],signup:['Crear una cuenta','Crear cuenta'],reset:['Recuperar contraseña','Enviar enlace'],newpass:['Nueva contraseña','Guardar contraseña']};
+function authMode(m,msg,ok){aMode=m;$('#auth').hidden=false;$('#authT').textContent=AM[m][0];$('#aBtn').textContent=AM[m][1];
+  $('#aMailL').hidden=m==='newpass';$('#aPassL').hidden=m==='reset';$('#aPass').autocomplete=m==='login'?'current-password':'new-password';
+  $('#aLinks').innerHTML=m==='login'?'<button type="button" class="lnk" data-am="signup">Crear una cuenta</button><button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button>':m==='newpass'?'':'<button type="button" class="lnk" data-am="login">Volver a iniciar sesión</button>';
+  const e=$('#aMsg');e.textContent=msg||'';e.style.color=ok?'var(--ok-i)':'var(--bad-i)'}
+const ERR={'Invalid login credentials':'Correo o contraseña incorrectos.','Email not confirmed':'Primero confirme su correo con el enlace que le enviamos.','User already registered':'Ya existe una cuenta con ese correo.'};
+const tr=e=>ERR[e?.message]||(/rate limit/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am)});
+$('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$('#aMail').value.trim(),pass=$('#aPass').value,btn=$('#aBtn');
+  if(aMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){authMode(aMode,'Escriba un correo válido.');return}
+  if(aMode!=='reset'&&pass.length<8){authMode(aMode,'La contraseña debe tener al menos 8 caracteres.');return}
+  btn.disabled=true;const back=location.origin+location.pathname;let r;
+  try{
+    if(aMode==='login'){r=await sb.auth.signInWithPassword({email:mail,password:pass});if(r.error)authMode('login',tr(r.error))}
+    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla; después inicie sesión.',true)}
+    else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
+    else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
+  }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;$('#aPass').value=''}});
+async function loadUser(u){user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+u.email;
+  $('#infoMode').textContent='Sus datos se guardan en la nube (Supabase) y solo usted puede verlos. No hay integración con el MEP ni con el SEA.';
+  setSync('Cargando…');let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
+  const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle();
+  if(error){S=cache&&cache.v===3?cache:seed();setSync('Sin conexión · trabajando con la copia local',true)}
+  else if(data&&data.data&&data.data.v===3){S=data.data;setSync('Guardado en la nube ✓')}
+  else{S=seed();save()}
+  $('#auth').hidden=true;render()}
+if(CLOUD){
+  sb.auth.onAuthStateChange((ev,ses)=>{
+    if(ev==='PASSWORD_RECOVERY'){authMode('newpass','Escriba su nueva contraseña.',true);return}
+    if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
+    if(ev==='SIGNED_OUT'){user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login')}});
+  sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass')authMode('login')});
+}else{
+  try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+  if(!S||S.v!==3)S=seed();
+  render();
+}
 }
 </script>
 </body>
