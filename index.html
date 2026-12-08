@@ -431,7 +431,7 @@ document.addEventListener('click',e=>{
   if(d.dela){const[gid,aid]=d.dela.split('|'),g=grupo(gid),i=g.asigs.findIndex(a=>a.id===aid),[a]=g.asigs.splice(i,1);save();
     toast('Se quitó '+a.nombre+' de '+g.nombre+'.',()=>{g.asigs.splice(i,0,a)});render();return}
   if(d.delg){const i=S.grupos.findIndex(g=>g.id===d.delg),[g]=S.grupos.splice(i,1);save();toast('Grupo '+g.nombre+' eliminado.',()=>{S.grupos.splice(i,0,g)});render();return}
-  if(d.golista){ui.lsel={g:ui.sec,a:ui.asig};go('lista',true);return}
+  if(d.golista){go('lista');return}
   if(d.lg){ui.sec=d.lg;ui.asig=null;ui.lsel={g:d.lg,a:null};ui.draft=null;render();return}
   if(d.la){ui.asig=d.la;ui.lsel.a=d.la;ui.draft=null;render();window.scrollTo(0,0);return}
   if(d.lreset){ui.lsel={g:null,a:null};ui.draft=null;render();return}
