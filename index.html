@@ -120,6 +120,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .gridn td{padding:6px 8px}.gridn .emp input{background:var(--warn);border-color:var(--mus)}.gridn .bad input{background:var(--bad);border-color:#B3261E;color:var(--bad-i);font-weight:700}
 .gridn th{text-align:center;vertical-align:bottom}.gridn th small{display:block;font-weight:400}
 .gridn .fin{background:var(--pri-t);font-weight:700;text-align:center;white-space:nowrap}
+.gridn small.sub{display:block;font-size:11.5px;color:var(--mut);margin-top:2px;white-space:nowrap}.gridn small.sub.hi{color:var(--ok-i);font-weight:700}
+.gridn .flag{text-align:center;background:var(--pri-t)}.chk{display:inline-flex;width:24px;height:24px;border-radius:6px;border:2px solid var(--line);background:var(--card);align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:15px}.chk.on{background:#2E7D4F;border-color:#2E7D4F}.chk.on.bad{background:#B3261E;border-color:#B3261E}.gridn .flag.ap{background:var(--bad)}
 .gridn .nmc{white-space:nowrap;font-weight:700;position:sticky;left:0;background:var(--card)}
 .paper{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 pre.csv{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:220px;overflow:auto;white-space:pre}
@@ -154,21 +156,22 @@ function seed(){
   N1.forEach(([n,a],i)=>stu.push({id:uid(),sec:'7-3',tipo:'nac',ident:'0'+String(12340000+i+1),nombre:n,apellidos:a,nac:i%4?'2013-0'+(1+i%9)+'-1'+i:'',acs:i===3,estado:i===6?'Suspendido':i===5?'Ingreso por traslado':'Activo'}));
   N2.forEach(([n,a],i)=>stu.push({id:uid(),sec:'8-1',tipo:'nac',ident:'0'+String(12350000+i+1),nombre:n,apellidos:a,nac:'2012-05-1'+i,acs:false,estado:'Activo'}));
   stu[5].tipo='ext';stu[5].ident='EXT-AB12345';
-  const mk=()=>({modo:'puntos',redondeo:'entero',min:'',comps:[
-    {id:uid(),name:'Trabajo cotidiano',pct:45,acts:[{id:uid(),name:'Indicadores (% logrado)',pts:100,w:45}]},
-    {id:uid(),name:'Tareas',pct:10,acts:[{id:uid(),name:'Tarea 1',pts:20,w:5},{id:uid(),name:'Tarea 2',pts:15,w:5}]},
-    {id:uid(),name:'Pruebas',pct:35,acts:[{id:uid(),name:'Prueba 1',pts:40,w:17.5},{id:uid(),name:'Prueba 2',pts:40,w:17.5}]},
-    {id:uid(),name:'Proyecto',pct:10,acts:[{id:uid(),name:'Rúbrica (% logrado)',pts:100,w:10}]}]});
+  const mk=()=>({modo:'puntos',redondeo:'entero',min:'65',exim:'90',comps:[
+    {id:uid(),name:'Trabajo cotidiano',pct:50,tipo:'nota',acts:[1,2,3,4,5].map(n=>({id:uid(),name:'Cotidiano '+n,pts:100,w:10}))},
+    {id:uid(),name:'Tareas',pct:10,tipo:'puntos',acts:[{id:uid(),name:'Tarea 1',pts:20,w:5},{id:uid(),name:'Tarea 2',pts:15,w:5}]},
+    {id:uid(),name:'Pruebas',pct:30,tipo:'puntos',acts:[{id:uid(),name:'Prueba 1',pts:40,w:15},{id:uid(),name:'Prueba 2',pts:40,w:15}]},
+    {id:uid(),name:'Proyecto',pct:10,tipo:'puntos',acts:[{id:uid(),name:'Rúbrica',pts:100,w:10}]}]});
   const cfg={};['7-3','8-1'].forEach(s=>[1,2].forEach(p=>cfg[s+'|'+p]=mk()));
   const grades={};let k=0;
-  stu.forEach(s=>{const c=cfg[s.sec+'|1'];c.comps.forEach(co=>co.acts.forEach(a=>{k++;if(k%23===0)return;const base=.55+((k*37)%45)/100;grades[s.sec+'|1|'+a.id+'|'+s.id]=Math.min(a.pts,Math.round(a.pts*base))}))});
+  const lvl=[.93,.72,.97,.66,.84,.78,.9,.5,.81,.75,.88,.7,.96,.62,.8,.74,.92,.58];
+  stu.forEach((s,si)=>{const c=cfg[s.sec+'|1'];c.comps.forEach(co=>co.acts.forEach(a=>{k++;if(k%31===0)return;const j=(((k*37)%9)-4)/100;grades[s.sec+'|1|'+a.id+'|'+s.id]=Math.max(0,Math.min(a.pts,Math.round(a.pts*Math.min(1,lvl[si%lvl.length]+j))))}))});
   const lessons=[];const t=new Date();
   for(let back=1;back<=8;back++){const d=new Date(t);d.setDate(t.getDate()-back);if(d.getDay()===0||d.getDay()===6)continue;
     ['7-3','8-1'].forEach((sec,j)=>{if(back===2&&sec==='8-1')return;const marks={};stu.filter(s=>s.sec===sec&&ACTIVOS.includes(s.estado)).forEach((s,i)=>{const r=(i*7+back*3+j)%17;marks[s.id]=r===0?'A':r===5?'T':r===9&&back>4?'J':'P'});lessons.push({id:uid(),sec,date:ymd(d),lec:'1-2',sin:false,motivo:'',marks})})}
-  return {v:2,stu,cfg,grades,lessons,trash:[]};
+  return {v:3,stu,cfg,grades,lessons,trash:[]};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||S.v!==2)S=seed();
+if(!S||S.v!==3)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ui={view:'inicio',sec:'7-3',per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
 try{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}catch(e){}
@@ -183,14 +186,27 @@ const fullName=s=>s.apellidos+', '+s.nombre;
 const normId=s=>s.tipo==='nac'?s.ident.replace(/\D/g,''):s.ident.trim();
 function idIssue(s){if(!s.ident.trim())return'Falta identificación';if(s.tipo==='nac'&&normId(s).length!==9)return'Cédula debe tener 9 dígitos';return''}
 function stuIssues(s){const r=[];const i=idIssue(s);if(i)r.push(i);if(!s.nac)r.push('Falta fecha de nacimiento');return r}
-const gkey=(a,s)=>ui.sec+'|'+ui.per+'|'+a.id+'|'+s.id;
-function cell(a,s){const v=S.grades[gkey(a,s)];if(v==null||v==='')return{st:'emp'};if(isNaN(v)||v<0||v>a.pts)return{st:'bad',v};return{st:'ok',v:+v}}
+const gkey=(a,s,per)=>ui.sec+'|'+(per||ui.per)+'|'+a.id+'|'+s.id;
+function cell(a,s,per){const v=S.grades[gkey(a,s,per)];if(v==null||v==='')return{st:'emp'};if(isNaN(v)||v<0||v>a.pts)return{st:'bad',v};return{st:'ok',v:+v}}
 function compSum(c){return c.comps.reduce((t,x)=>t+(+x.pct||0),0)}
 function round(x,r){return r==='entero'?Math.floor(x+0.5):r==='decimal'?Math.round(x*10)/10:Math.round(x*100)/100}
-function calc(s){const c=cfgOf();let tot=0,inc=false;const parts=c.comps.map(co=>{let sObt=0,sMax=0,val=0,ok=true;
-  co.acts.forEach(a=>{const x=cell(a,s);if(x.st!=='ok'){ok=false;return}sObt+=x.v;sMax+=a.pts;val+=x.v/a.pts*(+a.w||0)});
-  if(!co.acts.length)ok=false;const p=ok?(c.modo==='puntos'?sObt/sMax*co.pct:val):null;if(!ok)inc=true;else tot+=p;return p});
-  return{parts,final:inc?null:round(tot,c.redondeo),inc}}
+const usaW=(c,co)=>co.tipo==='nota'||c.modo==='manual';
+const wSum=co=>Math.round(co.acts.reduce((t,a)=>t+(+a.w||0),0)*100)/100;
+const notaDe=(x,a)=>x.v/a.pts*100;
+const nTxt=n=>fmt(Math.round(n*10)/10);
+function calc(s,per){per=per||ui.per;const c=S.cfg[ui.sec+'|'+per];let tot=0,inc=false,minN=Infinity;const parts=c.comps.map(co=>{let sObt=0,sMax=0,val=0,ok=true;
+  co.acts.forEach(a=>{const x=cell(a,s,per);if(x.st!=='ok'){ok=false;return}sObt+=x.v;sMax+=a.pts;val+=x.v/a.pts*(+a.w||0);minN=Math.min(minN,notaDe(x,a))});
+  if(!co.acts.length)ok=false;const p=ok?(usaW(c,co)?val:sObt/sMax*co.pct):null;if(!ok)inc=true;else tot+=p;return p});
+  return{parts,final:inc?null:round(tot,c.redondeo),inc,minN}}
+/* Eximido: cada ítem (tarea, cotidiano, prueba...) y la nota final con nota >= umbral, y la nota final del I período también.
+   Aplazado: el promedio de las notas finales de los períodos completos es menor que la nota mínima. Reglas por confirmar. */
+function cond(s){const c=cfgOf(),ex=c.exim===''||c.exim==null?90:+c.exim,mn=c.min===''||c.min==null?65:+c.min;
+  const r=calc(s),r1=calc(s,'1'),r2=calc(s,'2');
+  const exi=!r.inc&&r.minN>=ex&&r.final>=ex&&!r1.inc&&r1.final>=ex&&r1.minN>=ex;
+  const fin=[r1,r2].filter(x=>!x.inc).map(x=>x.final);const prom=fin.length?fin.reduce((a,b)=>a+b,0)/fin.length:null;
+  const apl=prom!=null&&prom<mn;
+  const why=exi?'Todos los ítems y la nota final ≥ '+ex:r.inc?'Faltan notas':'Algún ítem o la nota final < '+ex;
+  return{r,exi,apl,prom,ex,mn,why,whyA:prom==null?'Sin nota final completa':'Promedio '+nTxt(prom)+(apl?' < ':' ≥ ')+mn}}
 function gradeIssues(){let emp=0,bad=0;const c=cfgOf();secStu().forEach(s=>c.comps.forEach(co=>co.acts.forEach(a=>{const x=cell(a,s);if(x.st==='emp')emp++;if(x.st==='bad')bad++})));return{emp,bad}}
 function weekDays(){const t=new Date(),d=new Date(t);d.setDate(t.getDate()-((t.getDay()+6)%7));return[0,1,2,3,4].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})}
 
@@ -259,30 +275,33 @@ function vEst(){
 function vEval(){
   const c=cfgOf(),sum=compSum(c),gi=gradeIssues(),st=secStu(),qq=ui.q.toLowerCase();
   const cols=['#1F5F6B','#3C8A97','#8A6212','#5B3A8C','#2E7D4F','#B3261E'];
-  const wErr=c.modo==='manual'?c.comps.filter(co=>Math.abs(co.acts.reduce((t,a)=>t+(+a.w||0),0)-co.pct)>0.01):[];
+  const wErr=c.comps.filter(co=>usaW(c,co)&&Math.abs(wSum(co)-co.pct)>0.01);
+  const exT=c.exim===''||c.exim==null?90:+c.exim;
   const head1=c.comps.map(co=>`<th colspan="${Math.max(1,co.acts.length)}" style="color:var(--pri)">${esc(co.name)} · ${fmt(+co.pct)} %</th>`).join('');
-  const head2=c.comps.map(co=>co.acts.length?co.acts.map(a=>`<th>${esc(a.name)}<small>${a.pts} pts</small></th>`).join(''):'<th><small>sin actividades</small></th>').join('');
+  const head2=c.comps.map(co=>co.acts.length?co.acts.map(a=>`<th>${esc(a.name)}<small>${co.tipo==='nota'?'nota · '+fmt(+a.w)+' %':a.pts+' pts'+(usaW(c,co)?' · '+fmt(+a.w)+' %':'')}</small></th>`).join(''):'<th><small>sin entradas</small></th>').join('');
   return`<div><p class="kick">Evaluación · ${esc(ui.sec)} · Matemática · ${ui.per==='1'?'I':'II'} período</p><h1>Configuración y registro de notas</h1></div>
   <section class="card" style="display:flex;flex-direction:column;gap:14px">
   <div class="row" style="justify-content:space-between"><h2>Componentes</h2><span class="pill" style="background:${sum===100?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">Suma ${fmt(sum)} %${sum===100?' ✓':' · debe dar 100 %'}</span></div>
   <div class="bar">${c.comps.map((co,i)=>`<span style="width:${Math.max(0,+co.pct||0)}%;background:${cols[i%cols.length]}" title="${esc(co.name)}"></span>`).join('')}</div>
-  ${c.comps.map((co,i)=>`<div class="comp"><div class="head"><span style="width:12px;height:12px;border-radius:3px;background:${cols[i%cols.length]}"></span><input class="inp" style="flex:1 1 180px" value="${esc(co.name)}" data-cn="${co.id}" aria-label="Nombre del componente"><label class="row" style="gap:4px">%<input class="inp sm" type="number" min="0" max="100" value="${co.pct}" data-cp="${co.id}" aria-label="Porcentaje de ${esc(co.name)}"></label><button class="btn" data-addact="${co.id}">+ Actividad</button><button class="btn danger" data-delcomp="${co.id}" aria-label="Eliminar componente ${esc(co.name)}">Eliminar</button></div>
-  <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad"><label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>${c.modo==='manual'?`<label class="row" style="gap:4px">%<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>`).join('')||'<p class="kick">Agregue al menos una actividad.</p>'}</div></div>`).join('')}
-  ${wErr.length?`<div class="note b">En modo manual, las actividades de ${esc(wErr.map(x=>x.name).join(', '))} no suman el porcentaje del componente.</div>`:''}
+  ${c.comps.map((co,i)=>`<div class="comp"><div class="head"><span style="width:12px;height:12px;border-radius:3px;background:${cols[i%cols.length]}"></span><input class="inp" style="flex:1 1 180px" value="${esc(co.name)}" data-cn="${co.id}" aria-label="Nombre del componente"><label class="row" style="gap:4px">%<input class="inp sm" type="number" min="0" max="100" value="${co.pct}" data-cp="${co.id}" aria-label="Porcentaje de ${esc(co.name)}"></label><select class="sel" style="height:40px" data-ct="${co.id}" aria-label="Forma de registro de ${esc(co.name)}"><option value="puntos"${co.tipo!=='nota'?' selected':''}>Registro por puntos</option><option value="nota"${co.tipo==='nota'?' selected':''}>Nota y porcentaje</option></select><button class="btn" data-addact="${co.id}">+ ${co.tipo==='nota'?'Entrada':'Actividad'}</button><button class="btn danger" data-delcomp="${co.id}" aria-label="Eliminar componente ${esc(co.name)}">Eliminar</button></div>
+  <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad">${co.tipo==='nota'?'':`<label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>`}${usaW(c,co)?`<label class="row" style="gap:4px">Porcentaje<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>`).join('')||'<p class="kick">Agregue al menos una entrada.</p>'}</div>${usaW(c,co)?`<div class="row" style="font-size:14px"><span class="pill" style="background:${Math.abs(wSum(co)-co.pct)<=0.01?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">${co.acts.length} entradas · suman ${fmt(wSum(co))} % de ${fmt(+co.pct)} %</span>${co.acts.length?`<button class="btn" style="height:36px" data-split="${co.id}">Repartir ${fmt(+co.pct)} % en partes iguales</button>`:''}</div>`:''}</div>`).join('')}
+  ${wErr.length?`<div class="note b">${wErr.map(x=>`Las entradas de ${esc(x.name)} suman ${fmt(wSum(x))} %; deben sumar ${fmt(+x.pct)} %.`).join(' ')}</div>`:''}
   <div class="row"><button class="btn ghost" data-act="addComp">+ Componente</button><button class="btn" data-act="copyCfg">Copiar a la otra sección</button></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
   <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Valor de las actividades<select class="sel" id="cModo"><option value="puntos"${c.modo==='puntos'?' selected':''}>Repartir según los puntos</option><option value="manual"${c.modo==='manual'?' selected':''}>Porcentaje manual por actividad</option></select></label>
   <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Redondeo de la nota<select class="sel" id="cRed"><option value="entero"${c.redondeo==='entero'?' selected':''}>A entero (0,5 sube)</option><option value="decimal"${c.redondeo==='decimal'?' selected':''}>A un decimal</option><option value="ninguno"${c.redondeo==='ninguno'?' selected':''}>Sin redondeo</option></select></label>
-  <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Nota mínima de aprobación<input class="inp" id="cMin" type="number" min="0" max="100" placeholder="Por confirmar" value="${esc(c.min)}" style="${c.min===''?'background:var(--warn)':''}"></label></div>
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Nota mínima (promedio menor = aplazado)<input class="inp" id="cMin" type="number" min="0" max="100" placeholder="65" value="${esc(c.min??'')}"></label>
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Nota para eximir (cada ítem y la final)<input class="inp" id="cExim" type="number" min="0" max="100" placeholder="90" value="${esc(c.exim??'')}"></label></div>
   <p class="kick">Los valores iniciales son ejemplos editables. Confirme las reglas con su centro educativo y la normativa vigente.</p></section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px;padding:18px 12px">
-  <div class="row" style="justify-content:space-between;padding:0 6px"><h2>Registro de notas</h2><span class="kick">Se guarda al salir de cada celda</span></div>
+  <div class="row" style="justify-content:space-between;padding:0 6px"><h2>Registro de notas</h2><div class="row">${c.comps.filter(co=>co.tipo==='nota').map(co=>`<button class="btn" data-addact="${co.id}">+ Entrada de ${esc(co.name.toLowerCase())}</button>`).join('')}<span class="kick">Se guarda al salir de cada celda</span></div></div>
   ${gi.emp||gi.bad?`<div class="note w">Antes de cerrar el período: ${gi.emp} notas vacías y ${gi.bad} fuera de rango. Las celdas están marcadas.</div>`:'<div class="note o">No faltan notas en este período.</div>'}
-  <div class="scroll"><table class="gridn"><thead><tr><th rowspan="2" style="text-align:left">Estudiante</th>${head1}<th rowspan="2">Nota</th></tr><tr>${head2}</tr></thead><tbody>
-  ${st.filter(s=>!qq||fullName(s).toLowerCase().includes(qq)).map(s=>{const r=calc(s);const m=+c.min;return`<tr><td class="nmc">${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td>${c.comps.map(co=>co.acts.length?co.acts.map(a=>{const x=cell(a,s);return`<td class="${x.st}" style="text-align:center"><input inputmode="decimal" value="${x.v??''}" data-g="${a.id}" data-s="${s.id}" aria-label="${esc(a.name)} de ${esc(fullName(s))}, máximo ${a.pts}" title="${x.st==='bad'?'Fuera de rango: máximo '+a.pts:x.st==='emp'?'Nota vacía':''}"></td>`}).join(''):'<td></td>').join('')}<td class="fin" style="${r.final!=null&&c.min!==''&&r.final<m?'color:var(--bad-i)':''}">${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmt(r.final,c.redondeo!=='entero')}</td></tr>`}).join('')}</tbody></table></div>
-  <p class="kick" style="padding:0 6px">Nombres ficticios. ACS: la evaluación diferenciada llega en una fase posterior.</p></section>`}
+  <div class="scroll"><table class="gridn"><thead><tr><th rowspan="2" style="text-align:left">Estudiante</th>${head1}<th rowspan="2">Nota</th><th rowspan="2">Eximido</th><th rowspan="2">Aplazado</th></tr><tr>${head2}</tr></thead><tbody>
+  ${st.filter(s=>!qq||fullName(s).toLowerCase().includes(qq)).map(s=>{const k=cond(s),r=k.r,m=k.mn;return`<tr><td class="nmc">${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td>${c.comps.map(co=>co.acts.length?co.acts.map(a=>{const x=cell(a,s);const n=x.st==='ok'?notaDe(x,a):null;const sub=n==null?'&nbsp;':co.tipo==='nota'?nTxt(n/100*(+a.w||0))+' %':'nota '+nTxt(n);return`<td class="${x.st}" style="text-align:center"><input inputmode="decimal" value="${x.v??''}" data-g="${a.id}" data-s="${s.id}" aria-label="${esc(a.name)} de ${esc(fullName(s))}, ${co.tipo==='nota'?'nota de 0 a 100':'máximo '+a.pts+' puntos'}" title="${x.st==='bad'?'Fuera de rango: máximo '+a.pts:x.st==='emp'?'Nota vacía':''}"><small class="sub${n!=null&&n>=exT?' hi':''}">${sub}</small></td>`}).join(''):'<td></td>').join('')}<td class="fin" style="${r.final!=null&&r.final<m?'color:var(--bad-i)':''}">${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmt(r.final,c.redondeo!=='entero')}</td><td class="flag" title="${esc(k.why)}"><span class="chk${k.exi?' on':''}" role="img" aria-label="Eximido: ${k.exi?'sí':'no'}. ${esc(k.why)}">${k.exi?'✓':''}</span></td><td class="flag${k.apl?' ap':''}" title="${esc(k.whyA)}"><span class="chk${k.apl?' on bad':''}" role="img" aria-label="Aplazado: ${k.apl?'sí':'no'}. ${esc(k.whyA)}">${k.apl?'✓':''}</span></td></tr>`}).join('')}</tbody></table></div>
+  <p class="kick" style="padding:0 6px">Debajo de cada casilla se ve la nota del ítem (o el porcentaje obtenido en cotidiano); en verde las que alcanzan ${exT}. Eximido: todos los ítems y la nota final ≥ ${exT}, incluida la final del I período. Aplazado: promedio de las notas finales menor que ${c.min===''||c.min==null?65:esc(c.min)}. Nombres ficticios; reglas por confirmar.</p></section>`}
 
-function reportData(){const c=cfgOf(),st=secStu();return{c,rows:st.map(s=>({s,r:calc(s)}))}}
+function reportData(){const c=cfgOf(),st=secStu();return{c,rows:st.map(s=>{const k=cond(s);return{s,r:k.r,k}})}}
+const condTxt=k=>k.exi?'Eximido':k.apl?'Aplazado':k.r.inc?'Pendiente':'Aprobado';
 function csvText(){const{c,rows}=reportData();const h=['Identificación','Nombre',...c.comps.map(x=>x.name),'Nota final'];
   const q=v=>/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
   return'﻿'+[h,...rows.map(({s,r})=>[normId(s),fullName(s),...r.parts.map(p=>p==null?'':fmt(Math.round(p*100)/100).replace(/\.?0+$/,'')),r.final==null?'':fmt(r.final)])].map(l=>l.map(x=>q(String(x))).join(';')).join('\r\n')}
@@ -291,8 +310,8 @@ function vRep(){
   return`<div><p class="kick">Reportes</p><h1>Notas por período</h1></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
   <section class="paper scroll" style="grid-column:span 2;min-width:min(100%,560px)"><p style="margin:0;font-weight:700">Escuela Ejemplo (institución ficticia)</p><p class="kick">Reporte de notas · ${ui.per==='1'?'I':'II'} período · Curso lectivo ${today.slice(0,4)} · Sección ${esc(ui.sec)} · Matemática · generado ${esc(corto(today))}</p>
-  <table style="margin-top:12px"><thead><tr><th>Identificación</th><th>Estudiante</th>${c.comps.map(x=>`<th class="n">${esc(x.name)} (${fmt(+x.pct)} %)</th>`).join('')}<th class="n">Nota</th></tr></thead><tbody>
-  ${rows.map(({s,r})=>`<tr><td style="font-variant-numeric:tabular-nums">${esc(normId(s))}</td><td>${esc(fullName(s))}</td>${r.parts.map(p=>`<td class="n">${p==null?'—':fmt(p,true)}</td>`).join('')}<td class="n"><b>${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmt(r.final,c.redondeo!=='entero')}</b></td></tr>`).join('')}</tbody></table></section>
+  <table style="margin-top:12px"><thead><tr><th>Identificación</th><th>Estudiante</th>${c.comps.map(x=>`<th class="n">${esc(x.name)} (${fmt(+x.pct)} %)</th>`).join('')}<th class="n">Nota</th><th>Condición</th></tr></thead><tbody>
+  ${rows.map(({s,r,k})=>`<tr><td style="font-variant-numeric:tabular-nums">${esc(normId(s))}</td><td style="white-space:nowrap">${esc(fullName(s))}</td>${r.parts.map(p=>`<td class="n">${p==null?'—':fmt(p,true)}</td>`).join('')}<td class="n"><b>${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmt(r.final,c.redondeo!=='entero')}</b></td><td><span class="pill" style="background:${k.exi?'var(--ok);color:var(--ok-i)':k.apl?'var(--bad);color:var(--bad-i)':'var(--line)'}">${condTxt(k)}</span></td></tr>`).join('')}</tbody></table><p class="kick" style="margin-top:10px">${rows.filter(x=>x.k.exi).length} eximidos · ${rows.filter(x=>x.k.apl).length} aplazados</p></section>
   <aside style="display:flex;flex-direction:column;gap:12px">
   ${compSum(c)!==100?'<div class="note b">Los componentes no suman 100 %. Corrija la configuración antes de exportar.</div>':''}
   ${inc?`<div class="note w"><span>${inc} estudiantes con nota incompleta. Puede exportar igual; quedarán en blanco. <button class="btn" style="height:34px;margin-top:6px" data-go="evaluacion">Completar notas</button></span></div>`:''}
@@ -322,7 +341,7 @@ function pdf(){const J=window.jspdf;if(!J){toast('El generador de PDF aún está
   const{c,rows}=reportData(),doc=new J.jsPDF({orientation:'landscape'}),t=ymd(new Date());
   doc.setFontSize(14);doc.text('Escuela Ejemplo (institución ficticia)',14,16);doc.setFontSize(10);
   doc.text(`Reporte de notas · ${ui.per==='1'?'I':'II'} período · Curso lectivo ${t.slice(0,4)} · Sección ${ui.sec} · Matemática · generado ${corto(t)}`,14,23);
-  doc.autoTable({startY:28,head:[['Identificación','Estudiante',...c.comps.map(x=>x.name+' ('+x.pct+' %)'),'Nota']],body:rows.map(({s,r})=>[normId(s),fullName(s),...r.parts.map(p=>p==null?'—':fmt(p,true)),r.final==null?'Incompleta':fmt(r.final,c.redondeo!=='entero')]),styles:{fontSize:9},headStyles:{fillColor:[31,95,107]}});
+  doc.autoTable({startY:28,head:[['Identificación','Estudiante',...c.comps.map(x=>x.name+' ('+x.pct+' %)'),'Nota','Condición']],body:rows.map(({s,r,k})=>[normId(s),fullName(s),...r.parts.map(p=>p==null?'—':fmt(p,true)),r.final==null?'Incompleta':fmt(r.final,c.redondeo!=='entero'),condTxt(k)]),styles:{fontSize:9},headStyles:{fillColor:[31,95,107]}});
   dl(`notas-${ui.sec}-periodo-${ui.per}.pdf`,doc.output('arraybuffer'))}
 
 document.addEventListener('click',e=>{
@@ -333,7 +352,8 @@ document.addEventListener('click',e=>{
   if(d.chip){ui.chip=d.chip;render();return}
   if(d.edit){const s=S.stu.find(x=>x.id===d.edit);ui.edit={...s};render();return}
   if(d.restore){const i=S.trash.findIndex(x=>x.id===d.restore);const[s]=S.trash.splice(i,1);S.stu.push(s);save();toast('Estudiante recuperado.');render();return}
-  if(d.addact){find(d.addact).co.acts.push({id:uid(),name:'Nueva actividad',pts:10,w:0});save();render();return}
+  if(d.addact){const co=find(d.addact).co;const rest=Math.max(0,Math.round((co.pct-wSum(co))*100)/100);co.acts.push(co.tipo==='nota'?{id:uid(),name:(co.name.split(' ').pop()||'Entrada').replace(/^./,m=>m.toUpperCase())+' '+(co.acts.length+1),pts:100,w:rest}:{id:uid(),name:'Nueva actividad',pts:10,w:rest});save();toast(co.tipo==='nota'&&!rest?'Entrada agregada con 0 %. Ajuste los porcentajes o use "Repartir en partes iguales".':'Entrada agregada.');render();return}
+  if(d.split){const co=find(d.split).co;const n=co.acts.length;let acc=0;co.acts.forEach((a,i)=>{a.w=i<n-1?Math.round(co.pct/n*100)/100:Math.round((co.pct-acc)*100)/100;acc+=a.w});save();toast('Porcentaje repartido entre '+n+' entradas.');render();return}
   if(d.delact){const{co,a}=find(d.delact);const i=co.acts.indexOf(a);co.acts.splice(i,1);save();toast('Actividad eliminada.',()=>co.acts.splice(i,0,a));render();return}
   if(d.delcomp){const i=c.comps.findIndex(x=>x.id===d.delcomp);const[co]=c.comps.splice(i,1);save();toast('Componente eliminado.',()=>c.comps.splice(i,0,co));render();return}
   const A=d.act;if(!A)return;
@@ -360,9 +380,11 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset,c=cfgOf();
   if(t.id==='fLec'){ui.lec=t.value;ui.draft=null;render();return}
   if(t.id==='fSin'){ui.draft.sin=t.checked;render();return}
   if(t.id==='fMot'){ui.draft.motivo=t.value;return}
-  if(t.id==='cModo'){c.modo=t.value;if(t.value==='manual')c.comps.forEach(co=>{const tp=co.acts.reduce((s,a)=>s+a.pts,0);co.acts.forEach(a=>a.w=tp?Math.round(a.pts/tp*co.pct*10)/10:0)})}
+  if(t.id==='cModo'){c.modo=t.value;if(t.value==='manual')c.comps.filter(co=>co.tipo!=='nota').forEach(co=>{const tp=co.acts.reduce((s,a)=>s+a.pts,0);co.acts.forEach(a=>a.w=tp?Math.round(a.pts/tp*co.pct*10)/10:0)})}
   else if(t.id==='cRed')c.redondeo=t.value;
   else if(t.id==='cMin')c.min=t.value;
+  else if(t.id==='cExim')c.exim=t.value;
+  else if(d.ct){const co=find(d.ct).co;co.tipo=t.value;if(t.value==='nota'){const n=co.acts.length;co.acts.forEach(a=>{a.pts=100;a.w=n?Math.round(co.pct/n*100)/100:0});toast('Ahora cada entrada se registra con nota de 0 a 100 y su porcentaje.')}}
   else if(d.cn)find(d.cn).co.name=t.value.trim()||'Componente';
   else if(d.cp)find(d.cp).co.pct=Math.max(0,+t.value||0);
   else if(d.an)find(d.an).a.name=t.value.trim()||'Actividad';
