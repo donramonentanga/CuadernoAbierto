@@ -10,6 +10,10 @@ create table if not exists public.cuadernos (
 
 alter table public.cuadernos enable row level security;
 
+-- Permiso de la API solo para usuarios con sesión iniciada (las reglas de abajo limitan cada uno a su fila)
+revoke all on public.cuadernos from anon;
+grant select, insert, update, delete on public.cuadernos to authenticated;
+
 create policy "ver mi cuaderno" on public.cuadernos
   for select to authenticated using ((select auth.uid()) = user_id);
 
