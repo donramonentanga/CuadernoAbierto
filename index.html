@@ -193,8 +193,8 @@ function seed(){
 /* ===== Configuración de Supabase =====
    Pegue aquí la "Project URL" y la clave pública ("publishable" o "anon public") de su proyecto.
    Nunca use la clave "secret" ni "service_role" en esta página. Sin estos datos, la página funciona en modo demostración local. */
-const SB_URL='';
-const SB_KEY='';
+const SB_URL='https://jdclfmlehqyedrwunoll.supabase.co';
+const SB_KEY='sb_publishable_HEzfQN-31rTI-HlBzuL5ng_478xGjTP';
 const CLOUD=!!(SB_URL&&SB_KEY&&window.supabase&&!window.claude);
 const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
 let user=null,S=null,syncT=0,dirty=false;
