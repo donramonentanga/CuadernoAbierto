@@ -195,19 +195,26 @@ function seed(){
   const lessons=[];const t=new Date();
   for(let back=1;back<=8;back++){const d=new Date(t);d.setDate(t.getDate()-back);if(d.getDay()===0||d.getDay()===6)continue;
     ['7-3','8-1'].forEach((sec,j)=>{if(back===2&&sec==='8-1')return;const marks={};stu.filter(s=>s.sec===sec&&ACTIVOS.includes(s.estado)).forEach((s,i)=>{const r=(i*7+back*3+j)%17;marks[s.id]=r===0?'A':r===5?'T':r===9&&back>4?'J':'P'});lessons.push({id:uid(),sec,asig:'mat',date:ymd(d),lec:'1-2',sin:false,motivo:'',marks})})}
-  return {v:4,grupos,stu,cfg,grades,lessons,trash:[]};
+  return {v:5,grupos,stu,cfg,grades,lessons,trash:[]};
 }
-function mkCfg(){return{modo:'puntos',redondeo:'entero',min:'65',exim:'90',comps:[
+function mkCfg(){return{modo:'manual',redondeo:'entero',min:'65',exim:'90',comps:[
     {id:uid(),name:'Trabajo cotidiano',pct:50,tipo:'nota',acts:[1,2,3,4,5].map(n=>({id:uid(),name:'Cotidiano '+n,pts:100,w:10}))},
-    {id:uid(),name:'Tareas',pct:10,tipo:'puntos',acts:[{id:uid(),name:'Tarea 1',pts:20,w:5},{id:uid(),name:'Tarea 2',pts:15,w:5}]},
-    {id:uid(),name:'Pruebas',pct:30,tipo:'puntos',acts:[{id:uid(),name:'Prueba 1',pts:40,w:15},{id:uid(),name:'Prueba 2',pts:40,w:15}]},
-    {id:uid(),name:'Proyecto',pct:10,tipo:'puntos',acts:[{id:uid(),name:'Rúbrica',pts:100,w:10}]}]}}
+    {id:uid(),name:'Tareas',pct:10,tipo:'puntos',acts:[{id:uid(),name:'Tarea 1',pts:20,w:4},{id:uid(),name:'Tarea 2',pts:15,w:3},{id:uid(),name:'Tarea 3',pts:15,w:3}]},
+    {id:uid(),name:'Pruebas',pct:35,tipo:'puntos',acts:[{id:uid(),name:'Prueba 1',pts:40,w:20},{id:uid(),name:'Prueba 2',pts:40,w:15}]},
+    {id:uid(),name:'Asistencia',pct:5,tipo:'nota',acts:[{id:uid(),name:'Asistencia',pts:100,w:5}]}]}}
+/* Actualiza una configuración que aún tiene el esquema de ejemplo anterior (con Proyecto) al esquema nuevo.
+   Conserva las notas de cotidianos, tareas y pruebas; Proyecto se reemplaza por Asistencia. */
+function updScheme(c){const n=c.comps.map(x=>x.name).join('|');if(n!=='Trabajo cotidiano|Tareas|Pruebas|Proyecto')return;
+  const[,t,pr]=c.comps;c.modo='manual';c.comps[0].acts.forEach(a=>{if(a.w==null)a.w=0});
+  t.pct=10;t.tipo='puntos';const tw=[4,3,3];if(t.acts.length<3)t.acts.push({id:uid(),name:'Tarea '+(t.acts.length+1),pts:15,w:3});t.acts.forEach((a,i)=>a.w=tw[i]??0);
+  pr.pct=35;pr.tipo='puntos';const pw=[20,15];pr.acts.forEach((a,i)=>a.w=pw[i]??0);
+  c.comps[3]={id:uid(),name:'Asistencia',pct:5,tipo:'nota',acts:[{id:uid(),name:'Asistencia',pts:100,w:5}]}}
 /* Convierte cuadernos guardados con la versión anterior (una sola asignatura) sin perder datos */
-function migrate(d){if(!d)return null;if(d.v===4&&Array.isArray(d.grupos))return d;if(d.v!==3)return null;
+function migrate(d){if(!d)return null;if(d.v===5&&Array.isArray(d.grupos))return d;if(d.v===4&&Array.isArray(d.grupos)){Object.values(d.cfg||{}).forEach(updScheme);d.v=5;return d}if(d.v!==3)return null;
   const secs=[...new Set([...Object.keys(d.cfg||{}).map(k=>k.split('|')[0]),...(d.stu||[]).map(s=>s.sec)])];
   d.grupos=secs.map(s=>({id:s,nombre:s,asigs:[{id:'mat',nombre:'Matemática'}]}));
   const cfg={};Object.entries(d.cfg||{}).forEach(([k,v])=>{const[s,p]=k.split('|');cfg[s+'|mat|'+p]=v});d.cfg=cfg;
-  (d.lessons||[]).forEach(l=>{if(!l.asig)l.asig='mat'});d.v=4;return d}
+  (d.lessons||[]).forEach(l=>{if(!l.asig)l.asig='mat'});d.v=4;return migrate(d)}
 /* ===== Configuración de Supabase =====
    Pegue aquí la "Project URL" y la clave pública ("publishable" o "anon public") de su proyecto.
    Nunca use la clave "secret" ni "service_role" en esta página. Sin estos datos, la página funciona en modo demostración local. */
@@ -361,7 +368,7 @@ function vEval(){
   <div class="row" style="justify-content:space-between"><h2>Componentes</h2><span class="pill" style="background:${sum===100?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">Suma ${fmt(sum)} %${sum===100?' ✓':' · debe dar 100 %'}</span></div>
   <div class="bar">${c.comps.map((co,i)=>`<span style="width:${Math.max(0,+co.pct||0)}%;background:${cols[i%cols.length]}" title="${esc(co.name)}"></span>`).join('')}</div>
   ${c.comps.map((co,i)=>`<div class="comp"><div class="head"><span style="width:12px;height:12px;border-radius:3px;background:${cols[i%cols.length]}"></span><input class="inp" style="flex:1 1 180px" value="${esc(co.name)}" data-cn="${co.id}" aria-label="Nombre del componente"><label class="row" style="gap:4px">%<input class="inp sm" type="number" min="0" max="100" value="${co.pct}" data-cp="${co.id}" aria-label="Porcentaje de ${esc(co.name)}"></label><select class="sel" style="height:40px" data-ct="${co.id}" aria-label="Forma de registro de ${esc(co.name)}"><option value="puntos"${co.tipo!=='nota'?' selected':''}>Registro por puntos</option><option value="nota"${co.tipo==='nota'?' selected':''}>Nota y porcentaje</option></select><button class="btn" data-addact="${co.id}">+ ${co.tipo==='nota'?'Entrada':'Actividad'}</button><button class="btn danger" data-delcomp="${co.id}" aria-label="Eliminar componente ${esc(co.name)}">Eliminar</button></div>
-  <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad">${co.tipo==='nota'?'':`<label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>`}${usaW(c,co)?`<label class="row" style="gap:4px">Porcentaje<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>`).join('')||'<p class="kick">Agregue al menos una entrada.</p>'}</div>${usaW(c,co)?`<div class="row" style="font-size:14px"><span class="pill" style="background:${Math.abs(wSum(co)-co.pct)<=0.01?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">${co.acts.length} entradas · suman ${fmt(wSum(co))} % de ${fmt(+co.pct)} %</span>${co.acts.length?`<button class="btn" style="height:36px" data-split="${co.id}">Repartir ${fmt(+co.pct)} % en partes iguales</button>`:''}</div>`:''}</div>`).join('')}
+  <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad">${co.tipo==='nota'?'':`<label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>`}${usaW(c,co)?`<label class="row" style="gap:4px">Porcentaje<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>`).join('')||'<p class="kick">Agregue al menos una entrada.</p>'}</div>${usaW(c,co)?`<div class="row" style="font-size:14px"><span class="pill" style="background:${Math.abs(wSum(co)-co.pct)<=0.01?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">${co.acts.length} entrada${co.acts.length===1?'':'s'} · suman ${fmt(wSum(co))} % de ${fmt(+co.pct)} %</span>${co.acts.length?`<button class="btn" style="height:36px" data-split="${co.id}">Repartir ${fmt(+co.pct)} % en partes iguales</button>`:''}</div>`:''}</div>`).join('')}
   ${wErr.length?`<div class="note b">${wErr.map(x=>`Las entradas de ${esc(x.name)} suman ${fmt(wSum(x))} %; deben sumar ${fmt(+x.pct)} %.`).join(' ')}</div>`:''}
   <div class="row"><button class="btn ghost" data-act="addComp">+ Componente</button><button class="btn" data-act="copyCfg">Copiar a otros grupos con esta asignatura</button></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
@@ -536,7 +543,7 @@ async function loadUser(u){user=u;$('#infoUser').hidden=false;$('#infoMail').tex
   setSync('Cargando…');let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
   const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle();
   if(error){S=migrate(cache)||seed();setSync('Sin conexión · trabajando con la copia local',true)}
-  else if(data&&data.data&&(data.data.v===3||data.data.v===4)){const wasOld=data.data.v===3;S=migrate(data.data);setSync('Guardado en la nube ✓');if(wasOld)setTimeout(save,0)}
+  else if(data&&data.data&&[3,4,5].includes(data.data.v)){const wasOld=data.data.v<5;S=migrate(data.data);setSync('Guardado en la nube ✓');if(wasOld)setTimeout(save,0)}
   else{S=seed();save()}
   $('#auth').hidden=true;render()}
 if(CLOUD){
