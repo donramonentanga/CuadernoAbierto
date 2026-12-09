@@ -455,7 +455,7 @@ document.addEventListener('click',e=>{
   const A=d.act;if(!A)return;
   if(A==='info'){$('#info').hidden=false;$('#info [data-act=closeInfo]').focus();return}
   if(A==='closeInfo'){$('#info').hidden=true;return}
-  if(A==='logout'){$('#info').hidden=true;if(demo){demo=false;S=null;$('#infoUser').hidden=true;$('#infoLogout').textContent='Cerrar sesión';setSync('');$('#view').innerHTML='';authMode('login');return}if(dirty)pushCloud();sb.auth.signOut();return}
+  if(A==='logout'){$('#info').hidden=true;if(demo){demo=false;S=null;$('#infoUser').hidden=true;$('#infoLogout').textContent='Cerrar sesión';setSync('');$('#view').innerHTML='';authMode('login');return}cerrarSesion();return}
   if(A==='reset'){$('#info').hidden=true;const old=S;S=seed();ui.edit=null;ui.draft=null;save();toast('Datos de demostración restablecidos.',()=>{S=old});render()}
   if(A==='saveList'){const L=curLesson(),prev=L?JSON.parse(JSON.stringify(L)):null;const rec={id:L?.id||uid(),sec:ui.sec,asig:ui.asig,date:ui.date,lec:ui.lec,sin:ui.draft.sin,motivo:ui.draft.sin?ui.draft.motivo||'Feriado':'',marks:ui.draft.sin?{}:{...ui.draft.marks}};
     if(L)Object.assign(L,rec);else S.lessons.push(rec);save();
@@ -510,6 +510,11 @@ document.addEventListener('submit',e=>{if(e.target.id!=='stuForm')return;e.preve
   if(S.stu.some(s=>s.id!==E.id&&normId(s)===normId(E))){toast('Ya existe un estudiante con esa identificación.');return}
   const{isNew,...rec}=E;const i=S.stu.findIndex(s=>s.id===E.id);if(i<0)S.stu.push(rec);else S.stu[i]=rec;save();ui.edit=null;toast(isNew?'Estudiante agregado.':'Cambios guardados.');render()});
 let qt=0;$('#q').addEventListener('input',e=>{if(!S)return;clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value.trim();if(ui.view==='inicio')ui.view='estudiantes';render()},200)});
+/* ===== Cierre de sesión: guarda lo pendiente y borra la copia local del cuaderno ===== */
+function borrarCopias(){try{Object.keys(localStorage).filter(k=>k===KEY||k.startsWith(KEY+':')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+async function cerrarSesion(){
+  if(dirty){clearTimeout(syncT);await pushCloud();if(dirty){toast('No se pudo guardar en la nube. Revise su conexión antes de cerrar sesión para no perder cambios.');return}}
+  borrarCopias();await sb.auth.signOut()}
 /* ===== Inicio de sesión ===== */
 let aMode='login';
 const AM={login:['Iniciar sesión','Entrar'],signup:['Crear una cuenta','Crear cuenta'],reset:['Recuperar contraseña','Enviar enlace'],newpass:['Nueva contraseña','Guardar contraseña']};
@@ -550,7 +555,7 @@ if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'){authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
-    if(ev==='SIGNED_OUT'){user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login')}});
+    if(ev==='SIGNED_OUT'){borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login')}});
   sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass')authMode('login')});
 }else{
   try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
