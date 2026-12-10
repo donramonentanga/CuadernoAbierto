@@ -90,6 +90,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <label id="aNameL" hidden style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Nombre completo<input class="inp" id="aName" type="text" autocomplete="name" maxlength="80" placeholder="Ej.: Ana Rodríguez Mora"></label>
 <label id="aMailL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Correo electrónico<input class="inp" id="aMail" type="email" autocomplete="email" required></label>
 <label id="aPassL" style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Contraseña<span style="display:flex;gap:6px"><input class="inp" id="aPass" type="password" autocomplete="current-password" minlength="8" required style="flex:1"><button type="button" class="btn" id="aEye" aria-label="Mostrar contraseña" aria-pressed="false" style="padding:0 12px;font-weight:400">Ver</button></span></label>
+<label id="aPrivL" hidden style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4"><input type="checkbox" id="aPriv" style="width:20px;height:20px;margin-top:1px;accent-color:var(--pri);flex:none"><span>He leído y acepto el <button type="button" class="lnk" data-act="openPriv" style="min-height:0;padding:0">Aviso de privacidad</button>.</span></label>
 <p id="aMsg" role="alert" style="margin:0;font-size:14px"></p>
 <button class="btn pri" id="aBtn" type="submit">Entrar</button>
 </form>
@@ -100,10 +101,27 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px"><button type="button" class="btn" id="aDemo" style="width:100%">Probar la demostración sin cuenta</button><p class="kick" style="text-align:center">Modo demostración: los datos no se guardan.</p></div>
 <p class="kick">Desarrollado por Ing. Mauricio Araya · mauricioarro@gmail.com</p>
 </div></div>
+<div class="ovl" id="privOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="privT" style="max-width:640px;max-height:88vh;overflow:auto">
+<div class="row" style="justify-content:space-between"><h2 id="privT">Aviso de privacidad</h2><button class="gear" data-act="closePriv" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="priv">
+<p class="kick">Versión 1 · 10 de diciembre de 2026</p>
+<p><strong>Responsable.</strong> Cuaderno Abierto es administrado por el Ing. Mauricio Araya. Contacto: <strong>mauricioarro@gmail.com</strong>.</p>
+<p><strong>Qué datos se guardan.</strong> De cada docente: nombre, correo electrónico y contraseña (cifrada; nadie puede leerla). De los estudiantes que el docente registre: identificación, nombre y apellidos, fecha de nacimiento (opcional), si tiene adecuación curricular significativa, estado de matrícula, grupo, asistencia y calificaciones. No se piden direcciones, fotografías ni datos de salud.</p>
+<p><strong>Para qué se usan.</strong> Solo para que cada docente lleve su registro académico: pasar lista, calcular notas y generar reportes. Los datos no se venden, no se comparten con terceros y no se usan para publicidad.</p>
+<p><strong>Quién puede verlos.</strong> Únicamente el docente dueño de la cuenta. La base de datos impide que una cuenta lea los datos de otra. El administrador técnico solo accede para dar soporte o mantenimiento, cuando sea necesario.</p>
+<p><strong>Dónde se guardan.</strong> En Supabase, un servicio de base de datos con servidores de Amazon Web Services ubicados en Ohio, Estados Unidos. Al usar la plataforma, usted acepta que los datos se almacenen fuera de Costa Rica. La conexión y el almacenamiento están cifrados.</p>
+<p><strong>Datos de personas menores de edad.</strong> El docente es responsable de registrar solo los datos necesarios y de contar con la autorización que corresponda según las disposiciones de su centro educativo.</p>
+<p><strong>Sus derechos.</strong> Según la Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales, usted puede pedir el acceso a sus datos, su corrección o su eliminación. Escriba a mauricioarro@gmail.com. Si considera que sus derechos no fueron respetados, puede acudir a la Agencia de Protección de Datos de los Habitantes (Prodhab).</p>
+<p><strong>Cuánto tiempo se guardan.</strong> Mientras la cuenta exista. Si solicita eliminar su cuenta, se borran su cuaderno y sus datos de acceso.</p>
+<p><strong>Cambios.</strong> Si este aviso cambia, se le pedirá aceptarlo de nuevo al iniciar sesión.</p>
+</div>
+<div id="privBtns" class="row"><button class="btn pri" data-act="closePriv">Cerrar</button></div>
+</div></div>
 <div class="ovl" id="info" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="infoT">
 <div class="row" style="justify-content:space-between"><h2 id="infoT">Acerca de Cuaderno Abierto</h2><button class="gear" data-act="closeInfo" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p style="margin:0">Prototipo de plataforma de registro docente para Costa Rica: asistencia, estudiantes, evaluación y reportes.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:14px"><p class="kick">Desarrollado por</p><p style="margin:0;font-weight:700;font-size:18px">Ing. Mauricio Araya</p><p style="margin:0"><a href="mailto:mauricioarro@gmail.com" style="color:var(--pri);font-weight:700">mauricioarro@gmail.com</a></p></div>
+<button class="lnk" data-act="openPriv" style="align-self:flex-start">Ver el Aviso de privacidad</button>
 <p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador.</p>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:14px"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
@@ -132,6 +150,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .err{color:var(--bad-i);font-size:13px;font-weight:700}
 .step{display:inline-flex;width:28px;height:28px;border-radius:14px;background:var(--pri);color:var(--pri-ink);font-family:'Atkinson Hyperlegible',sans-serif;font-size:15px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px}
 .chip.big{height:48px;padding:0 20px;font-size:16px}
+.priv p{margin:0 0 12px;font-size:15px;line-height:1.55}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .gcard{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}.gcard.on{border:2px solid var(--pri)}
 .gname{border:0;background:none;font:inherit;font-weight:700;font-size:20px;padding:0;color:var(--ink);min-height:44px}
@@ -223,7 +242,7 @@ const SB_KEY='sb_publishable_HEzfQN-31rTI-HlBzuL5ng_478xGjTP';
 const CLOUD=!!(SB_URL&&SB_KEY&&window.supabase&&!window.claude);
 const sb=CLOUD?window.supabase.createClient(SB_URL,SB_KEY):null;
 let user=null,S=null,syncT=0,dirty=false;
-let demo=false;
+let demo=false;const PRIV_V=1;
 const lsKey=()=>KEY+(demo?':demo':user?':'+user.id:'');
 function setSync(t,err){const e=$('#sync');if(e){e.textContent=t;e.classList.toggle('err',!!err)}}
 async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){setSync('Sin conexión · se guardará al volver',true);return}
@@ -515,16 +534,26 @@ function borrarCopias(){try{Object.keys(localStorage).filter(k=>k===KEY||k.start
 async function cerrarSesion(){
   if(dirty){clearTimeout(syncT);await pushCloud();if(dirty){toast('No se pudo guardar en la nube. Revise su conexión antes de cerrar sesión para no perder cambios.');return}}
   borrarCopias();await sb.auth.signOut()}
+/* ===== Aviso de privacidad ===== */
+function abrirAviso(consent){$('#info').hidden=true;$('#privOv').hidden=false;$('#privT').nextElementSibling.hidden=!!consent;$('#privBtns').innerHTML=consent?'<button class="btn pri" data-act="aceptoPriv">Acepto el aviso</button><button class="btn" data-act="logout">No acepto y cerrar sesión</button>':'<button class="btn pri" data-act="closePriv">Cerrar</button>';$('#privOv .dlg').scrollTop=0}
+let pendU=null;
+function pedirConsentimiento(u){pendU=u;$('#auth').hidden=true;abrirAviso(true)}
+async function aceptarAviso(){const md={...(pendU.user_metadata||{}),privacidad:{version:PRIV_V,fecha:new Date().toISOString()}};
+  const r=await sb.auth.updateUser({data:{privacidad:md.privacidad}});if(r.error){toast('No se pudo guardar la aceptación. Revise su conexión.');return}
+  $('#privOv').hidden=true;const u=r.data?.user||{...pendU,user_metadata:md};pendU=null;loadUser(u)}
 /* ===== Inicio de sesión ===== */
 let aMode='login';
 const AM={login:['Iniciar sesión','Entrar'],signup:['Crear una cuenta','Crear cuenta'],reset:['Recuperar contraseña','Enviar enlace'],newpass:['Nueva contraseña','Guardar contraseña']};
 function authMode(m,msg,ok){aMode=m;$('#auth').hidden=false;$('#authT').textContent=AM[m][0];$('#aBtn').textContent=AM[m][1];
-  $('#aNameL').hidden=m!=='signup';$('#aMailL').hidden=m==='newpass';$('#aPassL').hidden=m==='reset';$('#aPass').autocomplete=m==='login'?'current-password':'new-password';
+  $('#aNameL').hidden=m!=='signup';$('#aPrivL').hidden=m!=='signup';$('#aMailL').hidden=m==='newpass';$('#aPassL').hidden=m==='reset';$('#aPass').autocomplete=m==='login'?'current-password':'new-password';
   $('#aLinks').innerHTML=m==='login'?'<button type="button" class="lnk" data-am="signup">Crear una cuenta</button><button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button><button type="button" class="lnk" id="aResend">Reenviar correo de confirmación</button>':m==='newpass'?'':'<button type="button" class="lnk" data-am="login">Volver a iniciar sesión</button>';
   const e=$('#aMsg');e.textContent=msg||'';e.style.color=ok?'var(--ok-i)':'var(--bad-i)'}
 const ERR={'Invalid login credentials':'Correo o contraseña incorrectos. Si acaba de crear la cuenta, primero confírmela con el enlace del correo.','Email not confirmed':'Primero confirme su correo con el enlace que le enviamos.','User already registered':'Ya existe una cuenta con ese correo.'};
 const tr=e=>ERR[e?.message]||(/email rate limit/i.test(e?.message||'')?'No se pudo enviar el correo de confirmación: se alcanzó el límite de correos por hora del servicio. Intente más tarde.':/rate limit|only request this after/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am);
+  const a=e.target.closest('[data-act]');if(!a)return;const x=a.dataset.act;
+  if(x==='openPriv')abrirAviso(false);if(x==='closePriv')$('#privOv').hidden=true;if(x==='aceptoPriv')aceptarAviso();
+  if(x==='logout'&&pendU){$('#privOv').hidden=true;pendU=null;sb.auth.signOut()}});
 $('#aEye').addEventListener('click',()=>{const i=$('#aPass'),v=i.type==='password';i.type=v?'text':'password';$('#aEye').textContent=v?'Ocultar':'Ver';$('#aEye').setAttribute('aria-pressed',v)});
 document.addEventListener('click',async e=>{if(!e.target.closest('#aResend'))return;const mail=$('#aMail').value.trim();if(!mail){authMode('login','Escriba su correo para reenviar la confirmación.');return}
   const r=await sb.auth.resend({type:'signup',email:mail,options:{emailRedirectTo:location.origin+location.pathname}});authMode('login',r.error?tr(r.error):'Le reenviamos el correo de confirmación. Use el más reciente.',!r.error)});
@@ -534,16 +563,17 @@ $('#aDemo').addEventListener('click',()=>{demo=true;S=seed();
   setSync('Modo demostración · no se guarda');ui.view='inicio';render()});
 $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$('#aMail').value.trim(),pass=$('#aPass').value,nom=$('#aName').value.trim().replace(/\s+/g,' '),btn=$('#aBtn');
   if(aMode==='signup'&&nom.length<3){authMode('signup','Escriba su nombre completo.');$('#aName').focus();return}
+  if(aMode==='signup'&&!$('#aPriv').checked){authMode('signup','Para crear la cuenta debe aceptar el Aviso de privacidad.');return}
   if(aMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){authMode(aMode,'Escriba un correo válido.');return}
   if(aMode!=='reset'&&pass.length<8){authMode(aMode,'La contraseña debe tener al menos 8 caracteres.');return}
   btn.disabled=true;const back=location.origin+location.pathname;let r;
   try{
     if(aMode==='login'){r=await sb.auth.signInWithPassword({email:mail,password:pass});if(r.error)authMode('login',tr(r.error))}
-    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla; después inicie sesión.',true)}
+    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom,privacidad:{version:PRIV_V,fecha:new Date().toISOString()}}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla; después inicie sesión.',true)}
     else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
     else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;$('#aPass').value='';if(aMode!=='signup')$('#aName').value=''}});
-async function loadUser(u){user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
+async function loadUser(u){if(user&&user.id===u.id)return;if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
   $('#infoMode').textContent='Sus datos se guardan en la nube.';
   setSync('Cargando…');let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
   const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle();
