@@ -72,6 +72,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </nav>
 <div class="main">
 <header class="top">
+<label><span>Institución</span><select class="sel" id="fInst" aria-label="Institución" style="max-width:220px"></select></label>
 <label><span>Grupo</span><select class="sel" id="fSec" aria-label="Grupo"></select></label>
 <label><span>Asignatura</span><select class="sel" id="fAsig" aria-label="Asignatura"></select></label>
 <label><span>Período</span><select class="sel" id="fPer" aria-label="Período"><option value="1">I período</option><option value="2">II período</option></select></label>
@@ -151,6 +152,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .step{display:inline-flex;width:28px;height:28px;border-radius:14px;background:var(--pri);color:var(--pri-ink);font-family:'Atkinson Hyperlegible',sans-serif;font-size:15px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px}
 .chip.big{height:48px;padding:0 20px;font-size:16px}
 .priv p{margin:0 0 8px;font-size:8pt;line-height:1.45}.priv .kick{font-size:8pt}
+.icard{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}.icard.on{border-color:var(--pri)}.iname{font-weight:700;font-size:17px;flex:1 1 260px;max-width:520px}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .gcard{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}.gcard.on{border:2px solid var(--pri)}
 .gname{border:0;background:none;font:inherit;font-weight:700;font-size:20px;padding:0;color:var(--ink);min-height:44px}
@@ -192,6 +194,7 @@ const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 const largo=s=>{const d=parse(s);return DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]};
 const corto=s=>{const d=parse(s);return d.getDate()+'/'+(d.getMonth()+1)};
 const fmt=(x,dec)=>x==null?'—':(dec?x.toFixed(1):String(x)).replace('.',',');
+const fmtN=(x,red)=>x==null?'—':(red==='entero'?String(x):red==='decimal'?x.toFixed(1):x.toFixed(2)).replace('.',',');
 const ICON={inicio:'<path d="M3 11l9-7 9 7v9H3z"/>',lista:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 11l2 2 4-4M8 17h8"/>',estudiantes:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/>',evaluacion:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',reportes:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h7M9 17h5"/>'};
 const VIEWS=[['inicio','Inicio'],['lista','Asistencia'],['estudiantes','Grupos'],['evaluacion','Evaluación'],['reportes','Reportes']];
 const ESTADOS=['Activo','Ingreso por traslado','Cambio de sección','Suspendido','Retirado','Trasladado','Inactivo'];
@@ -206,7 +209,8 @@ function seed(){
   N2.forEach(([n,a],i)=>stu.push({id:uid(),sec:'8-1',tipo:'nac',ident:'0'+String(12350000+i+1),nombre:n,apellidos:a,nac:'2012-05-1'+i,acs:false,estado:'Activo'}));
   stu[5].tipo='ext';stu[5].ident='EXT-AB12345';
   const mk=mkCfg;
-  const grupos=[{id:'7-3',nombre:'7-3',asigs:[{id:'mat',nombre:'Matemática'},{id:'cie',nombre:'Ciencias'}]},{id:'8-1',nombre:'8-1',asigs:[{id:'mat',nombre:'Matemática'}]}];
+  const insts=[{id:'i1',nombre:'Escuela Ejemplo (ficticia)'},{id:'i2',nombre:'Liceo Ejemplo (ficticio)'}];
+  const grupos=[{id:'7-3',nombre:'7-3',inst:'i1',asigs:[{id:'mat',nombre:'Matemática'},{id:'cie',nombre:'Ciencias'}]},{id:'8-1',nombre:'8-1',inst:'i2',asigs:[{id:'mat',nombre:'Matemática'}]}];
   const cfg={};grupos.forEach(g=>g.asigs.forEach(a=>[1,2].forEach(p=>cfg[g.id+'|'+a.id+'|'+p]=mk())));
   const grades={};let k=0;
   const lvl=[.93,.72,.97,.66,.84,.78,.9,.5,.81,.75,.88,.7,.96,.62,.8,.74,.92,.58];
@@ -214,7 +218,7 @@ function seed(){
   const lessons=[];const t=new Date();
   for(let back=1;back<=8;back++){const d=new Date(t);d.setDate(t.getDate()-back);if(d.getDay()===0||d.getDay()===6)continue;
     ['7-3','8-1'].forEach((sec,j)=>{if(back===2&&sec==='8-1')return;const marks={};stu.filter(s=>s.sec===sec&&ACTIVOS.includes(s.estado)).forEach((s,i)=>{const r=(i*7+back*3+j)%17;marks[s.id]=r===0?'A':r===5?'T':r===9&&back>4?'J':'P'});lessons.push({id:uid(),sec,asig:'mat',date:ymd(d),lec:'1-2',sin:false,motivo:'',marks})})}
-  return {v:5,grupos,stu,cfg,grades,lessons,trash:[]};
+  return {v:6,insts,grupos,stu,cfg,grades,lessons,trash:[]};
 }
 function mkCfg(){return{modo:'manual',redondeo:'entero',min:'65',exim:'90',comps:[
     {id:uid(),name:'Trabajo cotidiano',pct:50,tipo:'nota',acts:[1,2,3,4,5].map(n=>({id:uid(),name:'Cotidiano '+n,pts:100,w:10}))},
@@ -229,7 +233,7 @@ function updScheme(c){const n=c.comps.map(x=>x.name).join('|');if(n!=='Trabajo c
   pr.pct=35;pr.tipo='puntos';const pw=[20,15];pr.acts.forEach((a,i)=>a.w=pw[i]??0);
   c.comps[3]={id:uid(),name:'Asistencia',pct:5,tipo:'nota',acts:[{id:uid(),name:'Asistencia',pts:100,w:5}]}}
 /* Convierte cuadernos guardados con la versión anterior (una sola asignatura) sin perder datos */
-function migrate(d){if(!d)return null;if(d.v===5&&Array.isArray(d.grupos))return d;if(d.v===4&&Array.isArray(d.grupos)){Object.values(d.cfg||{}).forEach(updScheme);d.v=5;return d}if(d.v!==3)return null;
+function migrate(d){if(!d)return null;if(d.v===6&&Array.isArray(d.insts))return d;if(d.v===5&&Array.isArray(d.grupos)){d.insts=[{id:'i1',nombre:'Mi institución'}];d.grupos.forEach(g=>{if(!g.inst)g.inst='i1'});d.v=6;return d}if(d.v===4&&Array.isArray(d.grupos)){Object.values(d.cfg||{}).forEach(updScheme);d.v=5;return migrate(d)}if(d.v!==3)return null;
   const secs=[...new Set([...Object.keys(d.cfg||{}).map(k=>k.split('|')[0]),...(d.stu||[]).map(s=>s.sec)])];
   d.grupos=secs.map(s=>({id:s,nombre:s,asigs:[{id:'mat',nombre:'Matemática'}]}));
   const cfg={};Object.entries(d.cfg||{}).forEach(([k,v])=>{const[s,p]=k.split('|');cfg[s+'|mat|'+p]=v});d.cfg=cfg;
@@ -251,7 +255,7 @@ async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){set
 const save=()=>{if(demo)return;try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
 window.addEventListener('online',()=>{if(dirty)pushCloud()});
 window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
-const ui={view:'inicio',sec:'7-3',asig:'mat',lsel:{g:null,a:null},per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
+const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
 try{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}catch(e){}
 
 let undoFn=null,tt=0;
@@ -259,10 +263,14 @@ function toast(msg,undo){$('#toastT').textContent=msg;undoFn=undo||null;$('#toas
 $('#toastU').onclick=()=>{if(undoFn){undoFn();save();render()}$('#toast').style.display='none'};
 
 const grupo=id=>S.grupos.find(g=>g.id===id);
+const inst=id=>S.insts.find(i=>i.id===id);
+const iName=()=>inst(ui.inst)?.nombre||'';
+const gOf=iid=>S.grupos.filter(g=>g.inst===iid);
 const gName=()=>grupo(ui.sec)?.nombre||'';
 const aName=()=>grupo(ui.sec)?.asigs.find(a=>a.id===ui.asig)?.nombre||'';
 const ckey=per=>ui.sec+'|'+ui.asig+'|'+(per||ui.per);
-function ensureCtx(){if(!S.grupos.length){ui.sec=null;ui.asig=null;return}if(!grupo(ui.sec))ui.sec=S.grupos[0].id;const g=grupo(ui.sec);
+function ensureCtx(){if(!S.insts.length){ui.inst=null;ui.sec=null;ui.asig=null;return}if(!inst(ui.inst))ui.inst=grupo(ui.sec)?.inst||S.insts[0].id;
+  const gs=gOf(ui.inst);if(!gs.some(g=>g.id===ui.sec))ui.sec=gs[0]?.id||null;if(!ui.sec){ui.asig=null;return}const g=grupo(ui.sec);
   if(!g.asigs.some(a=>a.id===ui.asig))ui.asig=g.asigs[0]?.id||null;if(ui.asig)['1','2'].forEach(p=>{if(!S.cfg[ckey(p)])S.cfg[ckey(p)]=mkCfg()})}
 const cfgOf=()=>S.cfg[ckey()];
 const secStu=(all)=>S.stu.filter(s=>s.sec===ui.sec&&(all||ACTIVOS.includes(s.estado))).sort((a,b)=>a.apellidos.localeCompare(b.apellidos));
@@ -317,18 +325,20 @@ function vInicio(){
 
 function curLesson(){return S.lessons.find(l=>l.sec===ui.sec&&l.asig===ui.asig&&l.date===ui.date&&l.lec===ui.lec)}
 function vLista(){
-  if(!ui.lsel.g||!ui.lsel.a){const g=grupo(ui.lsel.g);
+  if(!ui.lsel.i||!ui.lsel.g||!ui.lsel.a){const I=inst(ui.lsel.i),g=ui.lsel.i?grupo(ui.lsel.g):null;
     return`<div><p class="kick">Asistencia</p><h1>Pasar lista</h1></div>
-    <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2><span class="step">1</span> Elija el grupo</h2>
-      <div class="chips">${S.grupos.map(x=>`<button class="chip big" data-lg="${esc(x.id)}" aria-pressed="${x.id===ui.lsel.g}">${esc(x.nombre)}</button>`).join('')||'<span class="kick">No tiene grupos. Créelos en Grupos.</span>'}</div></section>
-    <section class="card" style="display:flex;flex-direction:column;gap:12px;${g?'':'opacity:.55'}"><h2><span class="step">2</span> Elija la materia</h2>
+    <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2><span class="step">1</span> Elija la institución</h2>
+      <div class="chips">${S.insts.map(x=>`<button class="chip big" data-li="${esc(x.id)}" aria-pressed="${x.id===ui.lsel.i}">${esc(x.nombre)}</button>`).join('')||'<span class="kick">No tiene instituciones. Créelas en Grupos.</span>'}</div></section>
+    <section class="card" style="display:flex;flex-direction:column;gap:12px;${I?'':'opacity:.55'}"><h2><span class="step">2</span> Elija el grupo</h2>
+      ${I?`<div class="chips">${gOf(I.id).map(x=>`<button class="chip big" data-lg="${esc(x.id)}" aria-pressed="${x.id===ui.lsel.g}">${esc(x.nombre)}</button>`).join('')||'<span class="kick">Esta institución no tiene grupos. Créelos en Grupos.</span>'}</div>`:'<p class="kick">Primero elija la institución.</p>'}</section>
+    <section class="card" style="display:flex;flex-direction:column;gap:12px;${g?'':'opacity:.55'}"><h2><span class="step">3</span> Elija la materia</h2>
       ${g?`<div class="chips">${g.asigs.map(a=>`<button class="chip big" data-la="${esc(a.id)}">${esc(a.nombre)}</button>`).join('')||'<span class="kick">Este grupo no tiene materias. Agréguelas en Grupos.</span>'}</div>`:'<p class="kick">Primero elija el grupo.</p>'}</section>`}
   const L=curLesson();if(!ui.draft||ui.draft.key!==ui.sec+ui.asig+ui.date+ui.lec){const m={};secStu().forEach(s=>m[s.id]=L?.marks[s.id]||'P');ui.draft={key:ui.sec+ui.asig+ui.date+ui.lec,marks:m,sin:L?.sin||false,motivo:L?.motivo||''}}
   const D=ui.draft,st=secStu(),cnt={P:0,A:0,J:0,T:0,F:0};st.forEach(s=>cnt[D.marks[s.id]||'P']++);
   const hist=S.lessons.filter(l=>l.sec===ui.sec&&l.asig===ui.asig).sort((a,b)=>b.date.localeCompare(a.date)||b.lec.localeCompare(a.lec));
   const sum={};secStu(true).forEach(s=>sum[s.id]={s,A:0,J:0,T:0,F:0});hist.forEach(l=>{if(l.sin)return;Object.entries(l.marks).forEach(([id,m])=>{if(sum[id]&&m!=='P')sum[id][m]++})});
   const qq=ui.q.toLowerCase();const rows=Object.values(sum).filter(r=>!qq||fullName(r.s).toLowerCase().includes(qq)).sort((a,b)=>(b.A+b.F)-(a.A+a.F));
-  return`<div class="row" style="justify-content:space-between"><div><p class="kick">Asistencia</p><h1>Pasar lista · ${esc(gName())} · ${esc(aName())}</h1></div><button class="btn" data-lreset="1">Cambiar grupo o materia</button></div>
+  return`<div class="row" style="justify-content:space-between"><div><p class="kick">Asistencia</p><h1>Pasar lista · ${esc(gName())} · ${esc(aName())}</h1><p class="kick" style="margin-top:4px">${esc(iName())}</p></div><button class="btn" data-lreset="1">Cambiar grupo o materia</button></div>
   <div class="card" style="display:flex;flex-direction:column;gap:14px">
   <div class="row"><label class="row" style="gap:6px;font-size:14px">Fecha <input class="inp" type="date" id="fDate" value="${esc(ui.date)}"></label>
   <label class="row" style="gap:6px;font-size:14px">Lecciones <select class="sel" id="fLec">${['1-2','3-4','5-6','Día completo'].map(x=>`<option${x===ui.lec?' selected':''}>${x}</option>`).join('')}</select></label>
@@ -349,15 +359,24 @@ function vEst(){
   const list=all.filter(F[ui.chip]).filter(s=>!qq||(fullName(s)+' '+s.ident).toLowerCase().includes(qq));
   const E=ui.edit;const dup=E&&S.stu.some(s=>s.id!==E.id&&normId(s)===normId(E)&&E.ident.trim());
   const chips=[['todos','Todos',all.length],['activos','Activos',all.filter(F.activos).length],['inc','Datos incompletos',all.filter(F.inc).length],['mov','Movimientos',all.filter(F.mov).length]];
-  const gc=S.grupos.map(g=>{const n=S.stu.filter(s=>s.sec===g.id).length,cur=g.id===ui.sec;return`<div class="gcard${cur?' on':''}">
+  const _gcOld=[].map(g=>{const n=S.stu.filter(s=>s.sec===g.id).length,cur=g.id===ui.sec;return`<div class="gcard${cur?' on':''}">
     <div class="row" style="justify-content:space-between"><button class="gname" data-pickg="${esc(g.id)}">${esc(g.nombre)}</button><span class="kick">${n} estudiantes</span></div>
     <div class="chips">${g.asigs.map(a=>`<span class="achip${cur&&a.id===ui.asig?' on':''}"><button data-pick="${esc(g.id)}|${esc(a.id)}">${esc(a.nombre)}</button><button class="x" data-dela="${esc(g.id)}|${esc(a.id)}" aria-label="Quitar ${esc(a.nombre)} de ${esc(g.nombre)}">✕</button></span>`).join('')||'<span class="kick">Sin asignaturas</span>'}</div>
     <form class="row aForm" data-g="${esc(g.id)}" style="gap:6px"><input class="inp" name="a" placeholder="Nueva asignatura" aria-label="Nueva asignatura para ${esc(g.nombre)}" maxlength="40" style="flex:1 1 140px;height:40px"><button class="btn" style="height:40px">+ Asignatura</button>${n?'':`<button type="button" class="btn danger" style="height:40px" data-delg="${esc(g.id)}">Eliminar grupo</button>`}</form></div>`}).join('');
-  const groupsCard=`<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:space-between"><h2>Mis grupos y asignaturas</h2>
-    <form class="row" id="gForm" style="gap:6px"><input class="inp" name="g" placeholder="Nuevo grupo, p. ej. 9-2" aria-label="Nombre del nuevo grupo" maxlength="20" style="width:200px"><button class="btn pri">+ Grupo</button></form></div>
-    <div class="ggrid">${gc||'<p class="kick">Todavía no tiene grupos. Cree el primero.</p>'}</div></section>`;
-  if(!ui.sec)return`<div><p class="kick">Grupos</p><h1>Mis grupos</h1></div>${groupsCard}`;
-  return`<div><p class="kick">Grupos</p><h1>Mis grupos</h1></div>${groupsCard}<div class="row" style="justify-content:space-between"><div><p class="kick">Grupo ${esc(gName())} · ${all.length} estudiantes</p><h2 style="font-size:24px">Estudiantes de ${esc(gName())}</h2></div><button class="btn pri" data-act="newStu">+ Estudiante</button></div>
+  const gcard=g=>{const n=S.stu.filter(s=>s.sec===g.id).length,cur=g.id===ui.sec;return`<div class="gcard${cur?' on':''}">
+    <div class="row" style="justify-content:space-between"><button class="gname" data-pickg="${esc(g.id)}">${esc(g.nombre)}</button><span class="kick">${n} estudiantes</span></div>
+    <div class="chips">${g.asigs.map(a=>`<span class="achip${cur&&a.id===ui.asig?' on':''}"><button data-pick="${esc(g.id)}|${esc(a.id)}">${esc(a.nombre)}</button><button class="x" data-dela="${esc(g.id)}|${esc(a.id)}" aria-label="Quitar ${esc(a.nombre)} de ${esc(g.nombre)}">✕</button></span>`).join('')||'<span class="kick">Sin asignaturas</span>'}</div>
+    <form class="row aForm" data-g="${esc(g.id)}" style="gap:6px"><input class="inp" name="a" placeholder="Nueva asignatura" aria-label="Nueva asignatura para ${esc(g.nombre)}" maxlength="40" style="flex:1 1 140px;height:40px"><button class="btn" style="height:40px">+ Asignatura</button>${n?'':`<button type="button" class="btn danger" style="height:40px" data-delg="${esc(g.id)}">Eliminar grupo</button>`}</form></div>`};
+  const icards=S.insts.map(I=>{const gs=gOf(I.id);return`<div class="icard${I.id===ui.inst?' on':''}">
+    <div class="row" style="justify-content:space-between"><input class="inp iname" data-iname="${esc(I.id)}" value="${esc(I.nombre)}" aria-label="Nombre de la institución" maxlength="80"><div class="row"><span class="kick">${gs.length} grupo${gs.length===1?'':'s'}</span>${gs.length?'':`<button class="btn danger" style="height:40px" data-deli="${esc(I.id)}">Eliminar institución</button>`}</div></div>
+    <div class="ggrid">${gs.map(gcard).join('')||'<p class="kick">Sin grupos todavía.</p>'}</div>
+    <form class="row gForm" data-i="${esc(I.id)}" style="gap:6px"><input class="inp" name="g" placeholder="Nuevo grupo, p. ej. CUARTO AÑO-1" aria-label="Nuevo grupo para ${esc(I.nombre)}" maxlength="30" style="flex:1 1 220px"><button class="btn pri">+ Grupo</button></form></div>`}).join('');
+  const groupsCard=`<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:space-between"><h2>Mis instituciones y grupos</h2>
+    <form class="row" id="iForm" style="gap:6px"><input class="inp" name="i" placeholder="Nueva institución, p. ej. Liceo de …" aria-label="Nombre de la nueva institución" maxlength="80" style="width:260px"><button class="btn pri">+ Institución</button></form></div>
+    <div style="display:flex;flex-direction:column;gap:14px">${icards||'<p class="kick">Todavía no tiene instituciones. Cree la primera.</p>'}</div></section>`;
+  if(!ui.sec)return`<div><p class="kick">Grupos</p><h1>Instituciones y grupos</h1></div>${groupsCard}`;
+  return`<div><p class="kick">Grupos</p><h1>Instituciones y grupos</h1></div>${groupsCard}<div class="row" style="justify-content:space-between"><div><p class="kick">${esc(iName())} · Grupo ${esc(gName())} · ${all.length} estudiantes</p><h2 style="font-size:24px">Estudiantes de ${esc(gName())}</h2></div><div class="row"><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Importar lista (CSV)<input type="file" id="impFile" accept=".csv,.txt,text/csv" hidden></label><button class="btn pri" data-act="newStu">+ Estudiante</button></div></div>
+  <p class="kick" style="margin-top:-8px">Puede importar el archivo CSV que descarga del SEA o cualquier lista con columnas de identificación y nombre (APELLIDOS NOMBRE).</p>
   <div class="chips">${chips.map(([k,l,n])=>`<button class="chip" data-chip="${k}" aria-pressed="${ui.chip===k}">${l} ${n}</button>`).join('')}</div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
   <section class="card scroll" style="padding:6px 6px 10px"><table><thead><tr><th>Identificación</th><th>Nombre</th><th>Matrícula</th><th>Datos</th></tr></thead><tbody>
@@ -392,7 +411,7 @@ function vEval(){
   <div class="row"><button class="btn ghost" data-act="addComp">+ Componente</button><button class="btn" data-act="copyCfg">Copiar a otros grupos con esta asignatura</button></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
   <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Valor de las actividades<select class="sel" id="cModo"><option value="puntos"${c.modo==='puntos'?' selected':''}>Repartir según los puntos</option><option value="manual"${c.modo==='manual'?' selected':''}>Porcentaje manual por actividad</option></select></label>
-  <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Redondeo de la nota<select class="sel" id="cRed"><option value="entero"${c.redondeo==='entero'?' selected':''}>A entero (0,5 sube)</option><option value="decimal"${c.redondeo==='decimal'?' selected':''}>A un decimal</option><option value="ninguno"${c.redondeo==='ninguno'?' selected':''}>Sin redondeo</option></select></label>
+  <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Redondeo de la nota<select class="sel" id="cRed"><option value="entero"${c.redondeo==='entero'?' selected':''}>A entero (0,5 sube)</option><option value="decimal"${c.redondeo==='decimal'?' selected':''}>A un decimal</option><option value="ninguno"${c.redondeo==='ninguno'?' selected':''}>A dos decimales (como el SEA)</option></select></label>
   <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Nota mínima (promedio menor = aplazado)<input class="inp" id="cMin" type="number" min="0" max="100" placeholder="65" value="${esc(c.min??'')}"></label>
   <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">Nota para eximir (cada ítem y la final)<input class="inp" id="cExim" type="number" min="0" max="100" placeholder="90" value="${esc(c.exim??'')}"></label></div>
   <p class="kick">Los valores iniciales son ejemplos editables. Confirme las reglas con su centro educativo y la normativa vigente.</p></section>
@@ -400,41 +419,46 @@ function vEval(){
   <div class="row" style="justify-content:space-between;padding:0 6px"><h2>Registro de notas</h2><div class="row">${c.comps.filter(co=>co.tipo==='nota').map(co=>`<button class="btn" data-addact="${co.id}">+ Entrada de ${esc(co.name.toLowerCase())}</button>`).join('')}<span class="kick">Se guarda al salir de cada celda</span></div></div>
   ${gi.emp||gi.bad?`<div class="note w">Antes de cerrar el período: ${gi.emp} notas vacías y ${gi.bad} fuera de rango. Las celdas están marcadas.</div>`:'<div class="note o">No faltan notas en este período.</div>'}
   <div class="scroll"><table class="gridn"><thead><tr><th rowspan="2" style="text-align:left">Estudiante</th>${head1}<th rowspan="2">Nota</th><th rowspan="2">Eximido</th><th rowspan="2">Aplazado</th></tr><tr>${head2}</tr></thead><tbody>
-  ${st.filter(s=>!qq||fullName(s).toLowerCase().includes(qq)).map(s=>{const k=cond(s),r=k.r,m=k.mn;return`<tr><td class="nmc">${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td>${c.comps.map(co=>co.acts.length?co.acts.map(a=>{const x=cell(a,s);const n=x.st==='ok'?notaDe(x,a):null;const sub=n==null?'&nbsp;':co.tipo==='nota'?nTxt(n/100*(+a.w||0))+' %':'nota '+nTxt(n);return`<td class="${x.st}" style="text-align:center"><input inputmode="decimal" value="${x.v??''}" data-g="${a.id}" data-s="${s.id}" aria-label="${esc(a.name)} de ${esc(fullName(s))}, ${co.tipo==='nota'?'nota de 0 a 100':'máximo '+a.pts+' puntos'}" title="${x.st==='bad'?'Fuera de rango: máximo '+a.pts:x.st==='emp'?'Nota vacía':''}"><small class="sub${n!=null&&n>=exT?' hi':''}">${sub}</small></td>`}).join(''):'<td></td>').join('')}<td class="fin" style="${r.final!=null&&r.final<m?'color:var(--bad-i)':''}">${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmt(r.final,c.redondeo!=='entero')}</td><td class="flag" title="${esc(k.why)}"><span class="chk${k.exi?' on':''}" role="img" aria-label="Eximido: ${k.exi?'sí':'no'}. ${esc(k.why)}">${k.exi?'✓':''}</span></td><td class="flag${k.apl?' ap':''}" title="${esc(k.whyA)}"><span class="chk${k.apl?' on bad':''}" role="img" aria-label="Aplazado: ${k.apl?'sí':'no'}. ${esc(k.whyA)}">${k.apl?'✓':''}</span></td></tr>`}).join('')}</tbody></table></div>
+  ${st.filter(s=>!qq||fullName(s).toLowerCase().includes(qq)).map(s=>{const k=cond(s),r=k.r,m=k.mn;return`<tr><td class="nmc">${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td>${c.comps.map(co=>co.acts.length?co.acts.map(a=>{const x=cell(a,s);const n=x.st==='ok'?notaDe(x,a):null;const sub=n==null?'&nbsp;':co.tipo==='nota'?nTxt(n/100*(+a.w||0))+' %':'nota '+nTxt(n);return`<td class="${x.st}" style="text-align:center"><input inputmode="decimal" value="${x.v??''}" data-g="${a.id}" data-s="${s.id}" aria-label="${esc(a.name)} de ${esc(fullName(s))}, ${co.tipo==='nota'?'nota de 0 a 100':'máximo '+a.pts+' puntos'}" title="${x.st==='bad'?'Fuera de rango: máximo '+a.pts:x.st==='emp'?'Nota vacía':''}"><small class="sub${n!=null&&n>=exT?' hi':''}">${sub}</small></td>`}).join(''):'<td></td>').join('')}<td class="fin" style="${r.final!=null&&r.final<m?'color:var(--bad-i)':''}">${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmtN(r.final,c.redondeo)}</td><td class="flag" title="${esc(k.why)}"><span class="chk${k.exi?' on':''}" role="img" aria-label="Eximido: ${k.exi?'sí':'no'}. ${esc(k.why)}">${k.exi?'✓':''}</span></td><td class="flag${k.apl?' ap':''}" title="${esc(k.whyA)}"><span class="chk${k.apl?' on bad':''}" role="img" aria-label="Aplazado: ${k.apl?'sí':'no'}. ${esc(k.whyA)}">${k.apl?'✓':''}</span></td></tr>`}).join('')}</tbody></table></div>
   <p class="kick" style="padding:0 6px">Debajo de cada casilla se ve la nota del ítem (o el porcentaje obtenido en cotidiano); en verde las que alcanzan ${exT}. Eximido: todos los ítems y la nota final ≥ ${exT}, incluida la final del I período. Aplazado: promedio de las notas finales menor que ${c.min===''||c.min==null?65:esc(c.min)}. Nombres ficticios; reglas por confirmar.</p></section>`}
 
 function reportData(){const c=cfgOf(),st=secStu();return{c,rows:st.map(s=>{const k=cond(s);return{s,r:k.r,k}})}}
 const condTxt=k=>k.exi?'Eximido':k.apl?'Aplazado':k.r.inc?'Pendiente':'Aprobado';
-function csvText(){const{c,rows}=reportData();const h=['Identificación','Nombre',...c.comps.map(x=>x.name),'Nota final'];
-  const q=v=>/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-  return'﻿'+[h,...rows.map(({s,r})=>[normId(s),fullName(s),...r.parts.map(p=>p==null?'':fmt(Math.round(p*100)/100).replace(/\.?0+$/,'')),r.final==null?'':fmt(r.final)])].map(l=>l.map(x=>q(String(x))).join(';')).join('\r\n')}
+/* CSV con el formato que acepta el SEA: UTF-8 con BOM, campos entre comillas, separado por punto y coma,
+   "Id";"Nombre";una columna por componente con los puntos obtenidos (punto decimal, hasta 2 decimales). */
+const sinTilde=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const seaComp=n=>{const k=sinTilde(n).toLowerCase().trim();return k.startsWith('trabajo cotidiano')?'Trabajo cotidiano':k.startsWith('tarea')?'Tareas':k.startsWith('prueba')?'Prueba':k.startsWith('asistencia')?'Asistencia':n};
+function csvText(){const{c,rows}=reportData();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const num=p=>p==null?'':String(Math.round(p*100)/100);
+  return'\ufeff'+[['Id','Nombre',...c.comps.map(x=>seaComp(x.name))],...rows.map(({s,r})=>[normId(s),sinTilde(s.apellidos+' '+s.nombre).toUpperCase().replace(/\s+/g,' ').trim(),...r.parts.map(num)])].map(l=>l.map(q).join(';')).join('\n')}
 function vRep(){
   const{c,rows}=reportData(),inc=rows.filter(x=>x.r.inc).length,bad=rows.filter(x=>idIssue(x.s)).length,today=ymd(new Date());
   return`<div><p class="kick">Reportes</p><h1>Notas por período</h1></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
-  <section class="paper scroll" style="grid-column:span 2;min-width:min(100%,560px)"><p style="margin:0;font-weight:700">Escuela Ejemplo (institución ficticia)</p><p class="kick">Reporte de notas · ${ui.per==='1'?'I':'II'} período · Curso lectivo ${today.slice(0,4)} · Grupo ${esc(gName())} · ${esc(aName())} · generado ${esc(corto(today))}</p>
+  <section class="paper scroll" style="grid-column:span 2;min-width:min(100%,560px)"><p style="margin:0;font-weight:700">${esc(iName())}</p><p class="kick">Reporte de notas · ${ui.per==='1'?'I':'II'} período · Curso lectivo ${today.slice(0,4)} · Grupo ${esc(gName())} · ${esc(aName())} · generado ${esc(corto(today))}</p>
   <table style="margin-top:12px"><thead><tr><th>Identificación</th><th>Estudiante</th>${c.comps.map(x=>`<th class="n">${esc(x.name)} (${fmt(+x.pct)} %)</th>`).join('')}<th class="n">Nota</th><th>Condición</th></tr></thead><tbody>
-  ${rows.map(({s,r,k})=>`<tr><td style="font-variant-numeric:tabular-nums">${esc(normId(s))}</td><td style="white-space:nowrap">${esc(fullName(s))}</td>${r.parts.map(p=>`<td class="n">${p==null?'—':fmt(p,true)}</td>`).join('')}<td class="n"><b>${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmt(r.final,c.redondeo!=='entero')}</b></td><td><span class="pill" style="background:${k.exi?'var(--ok);color:var(--ok-i)':k.apl?'var(--bad);color:var(--bad-i)':'var(--line)'}">${condTxt(k)}</span></td></tr>`).join('')}</tbody></table><p class="kick" style="margin-top:10px">${rows.filter(x=>x.k.exi).length} eximidos · ${rows.filter(x=>x.k.apl).length} aplazados</p></section>
+  ${rows.map(({s,r,k})=>`<tr><td style="font-variant-numeric:tabular-nums">${esc(normId(s))}</td><td style="white-space:nowrap">${esc(fullName(s))}</td>${r.parts.map(p=>`<td class="n">${p==null?'—':fmt(p,true)}</td>`).join('')}<td class="n"><b>${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmtN(r.final,c.redondeo)}</b></td><td><span class="pill" style="background:${k.exi?'var(--ok);color:var(--ok-i)':k.apl?'var(--bad);color:var(--bad-i)':'var(--line)'}">${condTxt(k)}</span></td></tr>`).join('')}</tbody></table><p class="kick" style="margin-top:10px">${rows.filter(x=>x.k.exi).length} eximidos · ${rows.filter(x=>x.k.apl).length} aplazados</p></section>
   <aside style="display:flex;flex-direction:column;gap:12px">
   ${compSum(c)!==100?'<div class="note b">Los componentes no suman 100 %. Corrija la configuración antes de exportar.</div>':''}
   ${inc?`<div class="note w"><span>${inc} estudiantes con nota incompleta. Puede exportar igual; quedarán en blanco. <button class="btn" style="height:34px;margin-top:6px" data-go="evaluacion">Completar notas</button></span></div>`:''}
   ${bad?`<div class="note w">${bad} identificaciones por revisar.</div>`:''}
   <button class="btn pri" data-act="pdf" ${compSum(c)!==100?'disabled':''}>Descargar PDF</button>
   <button class="btn pri" style="background:var(--card);color:var(--pri)" data-act="csv" ${compSum(c)!==100?'disabled':''}>Descargar CSV</button>
-  <p class="kick">CSV en UTF-8, separado por punto y coma, con identificaciones nacionales sin guiones.</p>
+  <p class="kick">CSV con el formato del SEA: columnas Id, Nombre y una por componente, con los puntos obtenidos de cada estudiante. Súbalo en el SEA con "Subir archivo" en Calificaciones.</p>
   <details class="card"><summary style="cursor:pointer;font-weight:700">Ver el CSV</summary><pre class="csv">${esc(csvText().slice(1))}</pre><button class="btn" data-act="copy">Copiar CSV</button></details>
   </aside></div>`}
 
 function render(){
   ensureCtx();const g=grupo(ui.sec);
-  $('#fSec').innerHTML=S.grupos.length?S.grupos.map(x=>`<option value="${esc(x.id)}"${x.id===ui.sec?' selected':''}>${esc(x.nombre)}</option>`).join(''):'<option>—</option>';
+  $('#fInst').innerHTML=S.insts.length?S.insts.map(x=>`<option value="${esc(x.id)}"${x.id===ui.inst?' selected':''}>${esc(x.nombre)}</option>`).join(''):'<option>—</option>';
+  $('#fSec').innerHTML=gOf(ui.inst).length?gOf(ui.inst).map(x=>`<option value="${esc(x.id)}"${x.id===ui.sec?' selected':''}>${esc(x.nombre)}</option>`).join(''):'<option>—</option>';
   $('#fAsig').innerHTML=g&&g.asigs.length?g.asigs.map(x=>`<option value="${esc(x.id)}"${x.id===ui.asig?' selected':''}>${esc(x.nombre)}</option>`).join(''):'<option>—</option>';
   $('#fPer').value=ui.per;$('#nav1').innerHTML=navHtml();$('#nav2').innerHTML=navHtml();
-  if((!ui.sec||!ui.asig)&&ui.view!=='estudiantes'&&!(ui.view==='lista'&&!ui.lsel.a)){$('#view').innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><h1>Empiece por sus grupos</h1><p style="margin:0">${S.grupos.length?'Agregue al menos una asignatura al grupo '+esc(g?.nombre||'')+'.':'Cree su primer grupo y sus asignaturas.'}</p><button class="btn pri" data-go="estudiantes">Ir a Grupos</button></div>`;return}
+  if((!ui.sec||!ui.asig)&&ui.view!=='estudiantes'&&!(ui.view==='lista'&&!ui.lsel.a)){$('#view').innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><h1>Empiece por sus grupos</h1><p style="margin:0">${!S.insts.length?'Cree su institución, luego sus grupos y asignaturas.':!g?'Cree un grupo en la institución '+esc(iName())+'.':'Agregue al menos una asignatura al grupo '+esc(g.nombre)+'.'}</p><button class="btn pri" data-go="estudiantes">Ir a Grupos</button></div>`;return}
   $('#view').innerHTML=({inicio:vInicio,lista:vLista,estudiantes:vEst,evaluacion:vEval,reportes:vRep})[ui.view]();
 }
-function go(v,keep){if(v==='lista'&&!keep)ui.lsel={g:null,a:null};ui.view=v;try{history.replaceState(null,'','#'+v)}catch(e){try{location.hash=v}catch(_){}}render();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==ui.view&&VIEWS.some(v=>v[0]===h)){if(h==='lista')ui.lsel={g:null,a:null};ui.view=h;render()}});
+function go(v,keep){if(v==='lista'&&!keep)ui.lsel={i:null,g:null,a:null};ui.view=v;try{history.replaceState(null,'','#'+v)}catch(e){try{location.hash=v}catch(_){}}render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==ui.view&&VIEWS.some(v=>v[0]===h)){if(h==='lista')ui.lsel={i:null,g:null,a:null};ui.view=h;render()}});
 
 const find=(id)=>{for(const co of cfgOf().comps){if(co.id===id)return{co};const a=co.acts.find(a=>a.id===id);if(a)return{co,a}}return{}};
 async function dl(name,data){
@@ -445,22 +469,24 @@ async function dl(name,data){
   try{await d.save({filename:name,data});toast('Archivo listo: '+name)}catch(e){toast(e?.code==='declined'?'Descarga cancelada.':'No se pudo descargar ('+(e?.code||'error')+').')}}
 function pdf(){const J=window.jspdf;if(!J){toast('El generador de PDF aún está cargando; intente de nuevo.');return}
   const{c,rows}=reportData(),doc=new J.jsPDF({orientation:'landscape'}),t=ymd(new Date());
-  doc.setFontSize(14);doc.text('Escuela Ejemplo (institución ficticia)',14,16);doc.setFontSize(10);
+  doc.setFontSize(14);doc.text(iName(),14,16);doc.setFontSize(10);
   doc.text(`Reporte de notas · ${ui.per==='1'?'I':'II'} período · Curso lectivo ${t.slice(0,4)} · Grupo ${gName()} · ${aName()} · generado ${corto(t)}`,14,23);
-  doc.autoTable({startY:28,head:[['Identificación','Estudiante',...c.comps.map(x=>x.name+' ('+x.pct+' %)'),'Nota','Condición']],body:rows.map(({s,r,k})=>[normId(s),fullName(s),...r.parts.map(p=>p==null?'—':fmt(p,true)),r.final==null?'Incompleta':fmt(r.final,c.redondeo!=='entero'),condTxt(k)]),styles:{fontSize:9},headStyles:{fillColor:[31,95,107]}});
+  doc.autoTable({startY:28,head:[['Identificación','Estudiante',...c.comps.map(x=>x.name+' ('+x.pct+' %)'),'Nota','Condición']],body:rows.map(({s,r,k})=>[normId(s),fullName(s),...r.parts.map(p=>p==null?'—':fmt(p,true)),r.final==null?'Incompleta':fmtN(r.final,c.redondeo),condTxt(k)]),styles:{fontSize:9},headStyles:{fillColor:[31,95,107]}});
   dl(`notas-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${ui.per}.pdf`,doc.output('arraybuffer'))}
 
 document.addEventListener('click',e=>{
   if(!S)return;const t=e.target.closest('button,[data-edit]');if(!t)return;const d=t.dataset;const c=cfgOf();
-  if(d.pick){const[g,a]=d.pick.split('|');ui.sec=g;ui.asig=a;ui.draft=null;ui.edit=null;render();return}
-  if(d.pickg){ui.sec=d.pickg;ui.asig=null;ui.draft=null;ui.edit=null;render();return}
+  if(d.pick){const[g,a]=d.pick.split('|');ui.inst=grupo(g)?.inst||ui.inst;ui.sec=g;ui.asig=a;ui.draft=null;ui.edit=null;render();return}
+  if(d.pickg){ui.inst=grupo(d.pickg)?.inst||ui.inst;ui.sec=d.pickg;ui.asig=null;ui.draft=null;ui.edit=null;render();return}
   if(d.dela){const[gid,aid]=d.dela.split('|'),g=grupo(gid),i=g.asigs.findIndex(a=>a.id===aid),[a]=g.asigs.splice(i,1);save();
     toast('Se quitó '+a.nombre+' de '+g.nombre+'.',()=>{g.asigs.splice(i,0,a)});render();return}
+  if(d.deli){const i=S.insts.findIndex(x=>x.id===d.deli),[I]=S.insts.splice(i,1);save();toast('Institución '+I.nombre+' eliminada.',()=>{S.insts.splice(i,0,I)});render();return}
   if(d.delg){const i=S.grupos.findIndex(g=>g.id===d.delg),[g]=S.grupos.splice(i,1);save();toast('Grupo '+g.nombre+' eliminado.',()=>{S.grupos.splice(i,0,g)});render();return}
   if(d.golista){go('lista');return}
-  if(d.lg){ui.sec=d.lg;ui.asig=null;ui.lsel={g:d.lg,a:null};ui.draft=null;render();return}
+  if(d.li){ui.inst=d.li;ui.sec=null;ui.asig=null;ui.lsel={i:d.li,g:null,a:null};ui.draft=null;render();return}
+  if(d.lg){ui.sec=d.lg;ui.asig=null;ui.lsel={i:ui.lsel.i,g:d.lg,a:null};ui.draft=null;render();return}
   if(d.la){ui.asig=d.la;ui.lsel.a=d.la;ui.draft=null;render();window.scrollTo(0,0);return}
-  if(d.lreset){ui.lsel={g:null,a:null};ui.draft=null;render();return}
+  if(d.lreset){ui.lsel={i:null,g:null,a:null};ui.draft=null;render();return}
   if(d.go){go(d.go);return}
   if(d.mark){ui.draft.marks[d.s]=d.mark;render();return}
   if(d.open){const l=S.lessons.find(x=>x.id===d.open);ui.date=l.date;ui.lec=l.lec;ui.draft=null;render();window.scrollTo(0,0);return}
@@ -493,8 +519,9 @@ document.addEventListener('click',e=>{
   if(A==='copy'){navigator.clipboard?.writeText(csvText().slice(1)).then(()=>toast('CSV copiado.'),()=>toast('No se pudo copiar; seleccione el texto.'))}
 });
 document.addEventListener('change',e=>{if(!S)return;const t=e.target,d=t.dataset,c=cfgOf();
-  if(t.id==='fSec'){ui.sec=t.value;ui.asig=null;ui.edit=null;ui.draft=null;if(ui.view==='lista')ui.lsel={g:t.value,a:null};render();return}
-  if(t.id==='fAsig'){ui.asig=t.value;ui.draft=null;if(ui.view==='lista')ui.lsel={g:ui.sec,a:t.value};render();return}
+  if(t.id==='fInst'){ui.inst=t.value;ui.sec=null;ui.asig=null;ui.edit=null;ui.draft=null;if(ui.view==='lista')ui.lsel={i:t.value,g:null,a:null};render();return}
+  if(t.id==='fSec'){ui.sec=t.value;ui.asig=null;ui.edit=null;ui.draft=null;if(ui.view==='lista')ui.lsel={i:ui.inst,g:t.value,a:null};render();return}
+  if(t.id==='fAsig'){ui.asig=t.value;ui.draft=null;if(ui.view==='lista')ui.lsel={i:ui.inst,g:ui.sec,a:t.value};render();return}
   if(t.id==='fPer'){ui.per=t.value;render();return}
   if(t.id==='fDate'){ui.date=t.value||ymd(new Date());ui.draft=null;render();return}
   if(t.id==='fLec'){ui.lec=t.value;ui.draft=null;render();return}
@@ -504,6 +531,7 @@ document.addEventListener('change',e=>{if(!S)return;const t=e.target,d=t.dataset
   else if(t.id==='cRed')c.redondeo=t.value;
   else if(t.id==='cMin')c.min=t.value;
   else if(t.id==='cExim')c.exim=t.value;
+  else if(d.iname){const I=inst(d.iname),n=t.value.trim().replace(/\s+/g,' ');if(n)I.nombre=n;save();render();return}
   else if(d.ct){const co=find(d.ct).co;co.tipo=t.value;if(t.value==='nota'){const n=co.acts.length;co.acts.forEach(a=>{a.pts=100;a.w=n?Math.round(co.pct/n*100)/100:0});toast('Ahora cada entrada se registra con nota de 0 a 100 y su porcentaje.')}}
   else if(d.cn)find(d.cn).co.name=t.value.trim()||'Componente';
   else if(d.cp)find(d.cp).co.pct=Math.max(0,+t.value||0);
@@ -516,9 +544,12 @@ document.addEventListener('change',e=>{if(!S)return;const t=e.target,d=t.dataset
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#info').hidden=true});
 $('#info').addEventListener('click',e=>{if(e.target.id==='info')$('#info').hidden=true});
 document.addEventListener('submit',e=>{if(!S)return;const f=e.target;
-  if(f.id==='gForm'){e.preventDefault();const n=f.g.value.trim().replace(/\s+/g,' ');if(!n){toast('Escriba el nombre del grupo.');return}
-    if(S.grupos.some(g=>g.nombre.toLowerCase()===n.toLowerCase())){toast('Ya existe el grupo '+n+'.');return}
-    const g={id:uid(),nombre:n,asigs:[]};S.grupos.push(g);ui.sec=g.id;ui.asig=null;save();toast('Grupo '+n+' creado. Ahora agregue sus asignaturas.');render();return}
+  if(f.id==='iForm'){e.preventDefault();const n=f.i.value.trim().replace(/\s+/g,' ');if(!n){toast('Escriba el nombre de la institución.');return}
+    if(S.insts.some(i=>i.nombre.toLowerCase()===n.toLowerCase())){toast('Ya existe la institución '+n+'.');return}
+    const I={id:uid(),nombre:n};S.insts.push(I);ui.inst=I.id;ui.sec=null;ui.asig=null;save();toast('Institución creada. Ahora agregue sus grupos.');render();return}
+  if(f.classList.contains('gForm')){e.preventDefault();const iid=f.dataset.i,n=f.g.value.trim().replace(/\s+/g,' ');if(!n){toast('Escriba el nombre del grupo.');return}
+    if(gOf(iid).some(g=>g.nombre.toLowerCase()===n.toLowerCase())){toast('Esa institución ya tiene el grupo '+n+'.');return}
+    ui.inst=iid;const g={id:uid(),nombre:n,inst:iid,asigs:[]};S.grupos.push(g);ui.sec=g.id;ui.asig=null;save();toast('Grupo '+n+' creado. Ahora agregue sus asignaturas.');render();return}
   if(f.classList.contains('aForm')){e.preventDefault();const g=grupo(f.dataset.g),n=f.a.value.trim().replace(/\s+/g,' ');if(!n){toast('Escriba el nombre de la asignatura.');return}
     if(g.asigs.some(a=>a.nombre.toLowerCase()===n.toLowerCase())){toast(g.nombre+' ya tiene '+n+'.');return}
     const a={id:uid(),nombre:n};g.asigs.push(a);ui.sec=g.id;ui.asig=a.id;ensureCtx();save();toast(n+' agregada a '+g.nombre+'.');render();return}
@@ -528,6 +559,28 @@ document.addEventListener('submit',e=>{if(e.target.id!=='stuForm')return;e.preve
   if(!E.nombre||!E.apellidos||!E.ident){toast('Complete identificación, nombre y apellidos.');return}
   if(S.stu.some(s=>s.id!==E.id&&normId(s)===normId(E))){toast('Ya existe un estudiante con esa identificación.');return}
   const{isNew,...rec}=E;const i=S.stu.findIndex(s=>s.id===E.id);if(i<0)S.stu.push(rec);else S.stu[i]=rec;save();ui.edit=null;toast(isNew?'Estudiante agregado.':'Cambios guardados.');render()});
+/* ===== Importar estudiantes desde CSV (formato del SEA u otra lista) ===== */
+function parseCSV(txt){txt=txt.replace(/^\ufeff/,'');const first=txt.split(/\r?\n/)[0]||'';const del=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?';':(first.includes('\t')?'\t':',');
+  const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===del){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+const titulo=s=>s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Del|La|Las|Los|Y)\b/g,w=>w.toLowerCase());
+/* "APELLIDO1 APELLIDO2 NOMBRES": une partículas (DE, DEL, LA...) al apellido que sigue */
+function partirNombre(nm){const w=nm.split(' '),P=/^(de|del|la|las|los|y|san|santa)$/i;let i=0;const toma=()=>{const a=[];while(i<w.length-1&&P.test(w[i]))a.push(w[i++]);if(i<w.length)a.push(w[i++]);return a.join(' ')};
+  if(w.length<2)return{ap:nm,no:''};const s1=toma();if(w.length-i<=1)return{ap:s1,no:w.slice(i).join(' ')};const s2=toma();return{ap:s1+' '+s2,no:w.slice(i).join(' ')}}
+function importar(txt){if(!ui.sec){toast('Primero elija o cree un grupo.');return}const rows=parseCSV(txt);if(!rows.length){toast('El archivo está vacío.');return}
+  const h=rows[0].map(x=>x.trim().toLowerCase());const hasH=h.some(x=>/^(id|identificaci|c[eé]dula|nombre|estudiante)/.test(x));
+  let ci=hasH?h.findIndex(x=>/^(id|identificaci|c[eé]dula)/.test(x)):0,ni=hasH?h.findIndex(x=>/nombre|estudiante/.test(x)):1;if(ci<0)ci=0;if(ni<0)ni=1;
+  const nuevos=[];let rep=0,mal=0;const ex=new Set(S.stu.filter(s=>s.sec===ui.sec).map(normId));
+  (hasH?rows.slice(1):rows).forEach(r=>{const id=(r[ci]||'').trim(),nm=(r[ni]||'').trim().replace(/\s+/g,' ');if(!id||!nm){mal++;return}
+    const tipo=/^\d{9}$/.test(id.replace(/\D/g,''))&&!/[A-Za-z]/.test(id)?'nac':'ext';const s0={tipo,ident:id};if(ex.has(normId(s0))){rep++;return}ex.add(normId(s0));
+    const{ap,no}=partirNombre(nm);
+    nuevos.push({id:uid(),sec:ui.sec,tipo,ident:tipo==='nac'?id.replace(/\D/g,''):id,nombre:titulo(no),apellidos:titulo(ap),nac:'',acs:false,estado:'Activo'})});
+  if(!nuevos.length){toast(rep?'Todos los estudiantes del archivo ya estaban en el grupo.':'No se encontraron estudiantes en el archivo.');return}
+  S.stu.push(...nuevos);save();const ids=new Set(nuevos.map(x=>x.id));
+  toast(`Se importaron ${nuevos.length} estudiantes a ${gName()}${rep?' · '+rep+' ya existían':''}${mal?' · '+mal+' filas sin datos':''}. Revise que nombres y apellidos queden bien separados.`,()=>{S.stu=S.stu.filter(s=>!ids.has(s.id))});render()}
+document.addEventListener('change',e=>{if(e.target.id!=='impFile'||!S)return;const fl=e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>importar(String(rd.result));rd.readAsText(fl,'utf-8');e.target.value=''});
 let qt=0;$('#q').addEventListener('input',e=>{if(!S)return;clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value.trim();if(ui.view==='inicio')ui.view='estudiantes';render()},200)});
 /* ===== Cierre de sesión: guarda lo pendiente y borra la copia local del cuaderno ===== */
 function borrarCopias(){try{Object.keys(localStorage).filter(k=>k===KEY||k.startsWith(KEY+':')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
@@ -578,7 +631,7 @@ async function loadUser(u){if(user&&user.id===u.id)return;if((u.user_metadata?.p
   setSync('Cargando…');let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
   const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle();
   if(error){S=migrate(cache)||seed();setSync('Sin conexión · trabajando con la copia local',true)}
-  else if(data&&data.data&&[3,4,5].includes(data.data.v)){const wasOld=data.data.v<5;S=migrate(data.data);setSync('Guardado en la nube ✓');if(wasOld)setTimeout(save,0)}
+  else if(data&&data.data&&[3,4,5,6].includes(data.data.v)){const wasOld=data.data.v<6;S=migrate(data.data);setSync('Guardado en la nube ✓');if(wasOld)setTimeout(save,0)}
   else{S=seed();save()}
   $('#auth').hidden=true;render()}
 if(CLOUD){
