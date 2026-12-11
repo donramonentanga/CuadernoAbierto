@@ -233,7 +233,7 @@ function updScheme(c){const n=c.comps.map(x=>x.name).join('|');if(n!=='Trabajo c
   pr.pct=35;pr.tipo='puntos';const pw=[20,15];pr.acts.forEach((a,i)=>a.w=pw[i]??0);
   c.comps[3]={id:uid(),name:'Asistencia',pct:5,tipo:'nota',acts:[{id:uid(),name:'Asistencia',pts:100,w:5}]}}
 /* Convierte cuadernos guardados con la versión anterior (una sola asignatura) sin perder datos */
-function migrate(d){if(!d)return null;if(d.v===6&&Array.isArray(d.insts))return d;if(d.v===5&&Array.isArray(d.grupos)){d.insts=[{id:'i1',nombre:'Mi institución'}];d.grupos.forEach(g=>{if(!g.inst)g.inst='i1'});d.v=6;return d}if(d.v===4&&Array.isArray(d.grupos)){Object.values(d.cfg||{}).forEach(updScheme);d.v=5;return migrate(d)}if(d.v!==3)return null;
+function migrate(d){if(!d)return null;if(d.v===6&&Array.isArray(d.insts))return d;if(d.v===5&&Array.isArray(d.grupos)){d.insts=[{id:'i1',nombre:'Escuela Ficticia El Roble'}];d.grupos.forEach(g=>{if(!g.inst)g.inst='i1'});d.v=6;return d}if(d.v===4&&Array.isArray(d.grupos)){Object.values(d.cfg||{}).forEach(updScheme);d.v=5;return migrate(d)}if(d.v!==3)return null;
   const secs=[...new Set([...Object.keys(d.cfg||{}).map(k=>k.split('|')[0]),...(d.stu||[]).map(s=>s.sec)])];
   d.grupos=secs.map(s=>({id:s,nombre:s,asigs:[{id:'mat',nombre:'Matemática'}]}));
   const cfg={};Object.entries(d.cfg||{}).forEach(([k,v])=>{const[s,p]=k.split('|');cfg[s+'|mat|'+p]=v});d.cfg=cfg;
@@ -372,8 +372,9 @@ function vEst(){
     <div class="ggrid">${gs.map(gcard).join('')||'<p class="kick">Sin grupos todavía.</p>'}</div>
     <form class="row gForm" data-i="${esc(I.id)}" style="gap:6px"><input class="inp" name="g" placeholder="Nuevo grupo, p. ej. CUARTO AÑO-1" aria-label="Nuevo grupo para ${esc(I.nombre)}" maxlength="30" style="flex:1 1 220px"><button class="btn pri">+ Grupo</button></form></div>`}).join('');
   const groupsCard=`<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:space-between"><h2>Mis instituciones y grupos</h2>
-    <form class="row" id="iForm" style="gap:6px"><input class="inp" name="i" placeholder="Nueva institución, p. ej. Liceo de …" aria-label="Nombre de la nueva institución" maxlength="80" style="width:260px"><button class="btn pri">+ Institución</button></form></div>
-    <div style="display:flex;flex-direction:column;gap:14px">${icards||'<p class="kick">Todavía no tiene instituciones. Cree la primera.</p>'}</div></section>`;
+    <form class="row" id="iForm" style="gap:6px"><input class="inp" name="i" placeholder="Nombre de la escuela o colegio" aria-label="Nombre de la nueva escuela o colegio" maxlength="80" style="width:280px"><button class="btn pri">+ Agregar escuela o colegio</button></form></div>
+    <div style="display:flex;flex-direction:column;gap:14px">${icards||'<p class="kick">Todavía no tiene instituciones. Escriba el nombre de su escuela o colegio y agréguela.</p>'}</div>
+    <p class="kick" style="margin:0">¿Trabaja en otra escuela o colegio? Escriba su nombre arriba y toque "+ Agregar escuela o colegio". Para cambiar el nombre de una institución, escriba sobre él.</p></section>`;
   if(!ui.sec)return`<div><p class="kick">Grupos</p><h1>Instituciones y grupos</h1></div>${groupsCard}`;
   return`<div><p class="kick">Grupos</p><h1>Instituciones y grupos</h1></div>${groupsCard}<div class="row" style="justify-content:space-between"><div><p class="kick">${esc(iName())} · Grupo ${esc(gName())} · ${all.length} estudiantes</p><h2 style="font-size:24px">Estudiantes de ${esc(gName())}</h2></div><div class="row">${ui.asig?seaBtn('btn'):''}<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Importar lista (CSV)<input type="file" id="impFile" accept=".csv,.txt,text/csv" hidden></label><button class="btn pri" data-act="newStu">+ Estudiante</button></div></div>
   <p class="kick" style="margin-top:-8px">Puede importar el archivo CSV que descarga del SEA o cualquier lista con columnas de identificación y nombre (APELLIDOS NOMBRE).</p>
@@ -549,7 +550,7 @@ $('#info').addEventListener('click',e=>{if(e.target.id==='info')$('#info').hidde
 document.addEventListener('submit',e=>{if(!S)return;const f=e.target;
   if(f.id==='iForm'){e.preventDefault();const n=f.i.value.trim().replace(/\s+/g,' ');if(!n){toast('Escriba el nombre de la institución.');return}
     if(S.insts.some(i=>i.nombre.toLowerCase()===n.toLowerCase())){toast('Ya existe la institución '+n+'.');return}
-    const I={id:uid(),nombre:n};S.insts.push(I);ui.inst=I.id;ui.sec=null;ui.asig=null;save();toast('Institución creada. Ahora agregue sus grupos.');render();return}
+    const I={id:uid(),nombre:n};S.insts.push(I);ui.inst=I.id;ui.sec=null;ui.asig=null;save();f.i.value='';toast('Se agregó '+n+'. Ahora agregue sus grupos.');render();return}
   if(f.classList.contains('gForm')){e.preventDefault();const iid=f.dataset.i,n=f.g.value.trim().replace(/\s+/g,' ');if(!n){toast('Escriba el nombre del grupo.');return}
     if(gOf(iid).some(g=>g.nombre.toLowerCase()===n.toLowerCase())){toast('Esa institución ya tiene el grupo '+n+'.');return}
     ui.inst=iid;const g={id:uid(),nombre:n,inst:iid,asigs:[]};S.grupos.push(g);ui.sec=g.id;ui.asig=null;save();toast('Grupo '+n+' creado. Ahora agregue sus asignaturas.');render();return}
