@@ -375,7 +375,7 @@ function vEst(){
     <form class="row" id="iForm" style="gap:6px"><input class="inp" name="i" placeholder="Nueva institución, p. ej. Liceo de …" aria-label="Nombre de la nueva institución" maxlength="80" style="width:260px"><button class="btn pri">+ Institución</button></form></div>
     <div style="display:flex;flex-direction:column;gap:14px">${icards||'<p class="kick">Todavía no tiene instituciones. Cree la primera.</p>'}</div></section>`;
   if(!ui.sec)return`<div><p class="kick">Grupos</p><h1>Instituciones y grupos</h1></div>${groupsCard}`;
-  return`<div><p class="kick">Grupos</p><h1>Instituciones y grupos</h1></div>${groupsCard}<div class="row" style="justify-content:space-between"><div><p class="kick">${esc(iName())} · Grupo ${esc(gName())} · ${all.length} estudiantes</p><h2 style="font-size:24px">Estudiantes de ${esc(gName())}</h2></div><div class="row"><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Importar lista (CSV)<input type="file" id="impFile" accept=".csv,.txt,text/csv" hidden></label><button class="btn pri" data-act="newStu">+ Estudiante</button></div></div>
+  return`<div><p class="kick">Grupos</p><h1>Instituciones y grupos</h1></div>${groupsCard}<div class="row" style="justify-content:space-between"><div><p class="kick">${esc(iName())} · Grupo ${esc(gName())} · ${all.length} estudiantes</p><h2 style="font-size:24px">Estudiantes de ${esc(gName())}</h2></div><div class="row">${ui.asig?seaBtn('btn'):''}<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Importar lista (CSV)<input type="file" id="impFile" accept=".csv,.txt,text/csv" hidden></label><button class="btn pri" data-act="newStu">+ Estudiante</button></div></div>
   <p class="kick" style="margin-top:-8px">Puede importar el archivo CSV que descarga del SEA o cualquier lista con columnas de identificación y nombre (APELLIDOS NOMBRE).</p>
   <div class="chips">${chips.map(([k,l,n])=>`<button class="chip" data-chip="${k}" aria-pressed="${ui.chip===k}">${l} ${n}</button>`).join('')}</div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
@@ -401,7 +401,7 @@ function vEval(){
   const exT=c.exim===''||c.exim==null?90:+c.exim;
   const head1=c.comps.map(co=>`<th colspan="${Math.max(1,co.acts.length)}" style="color:var(--pri)">${esc(co.name)} · ${fmt(+co.pct)} %</th>`).join('');
   const head2=c.comps.map(co=>co.acts.length?co.acts.map(a=>`<th>${esc(a.name)}<small>${co.tipo==='nota'?'nota · '+fmt(+a.w)+' %':a.pts+' pts'+(usaW(c,co)?' · '+fmt(+a.w)+' %':'')}</small></th>`).join(''):'<th><small>sin entradas</small></th>').join('');
-  return`<div><p class="kick">Evaluación · ${esc(gName())} · ${esc(aName())} · ${ui.per==='1'?'I':'II'} período</p><h1>Configuración y registro de notas</h1></div>
+  return`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="kick">Evaluación · ${esc(iName())} · ${esc(gName())} · ${esc(aName())} · ${ui.per==='1'?'I':'II'} período</p><h1>Configuración y registro de notas</h1></div>${seaBtn()}</div>
   <section class="card" style="display:flex;flex-direction:column;gap:14px">
   <div class="row" style="justify-content:space-between"><h2>Componentes</h2><span class="pill" style="background:${sum===100?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">Suma ${fmt(sum)} %${sum===100?' ✓':' · debe dar 100 %'}</span></div>
   <div class="bar">${c.comps.map((co,i)=>`<span style="width:${Math.max(0,+co.pct||0)}%;background:${cols[i%cols.length]}" title="${esc(co.name)}"></span>`).join('')}</div>
@@ -428,6 +428,7 @@ const condTxt=k=>k.exi?'Eximido':k.apl?'Aplazado':k.r.inc?'Pendiente':'Aprobado'
    "Id";"Nombre";una columna por componente con los puntos obtenidos (punto decimal, hasta 2 decimales). */
 const sinTilde=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const seaComp=n=>{const k=sinTilde(n).toLowerCase().trim();return k.startsWith('trabajo cotidiano')?'Trabajo cotidiano':k.startsWith('tarea')?'Tareas':k.startsWith('prueba')?'Prueba':k.startsWith('asistencia')?'Asistencia':n};
+const seaBtn=(cls='btn pri')=>{const c=ui.asig?cfgOf():null;return c?`<button class="${cls}" data-act="csv" title="Archivo listo para subir en Calificaciones del SEA" ${compSum(c)!==100?'disabled':''}>Descargar para el SEA (${esc(aName())}, ${ui.per==='1'?'I':'II'} período)</button>`:''};
 function csvText(){const{c,rows}=reportData();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   const num=p=>p==null?'':String(Math.round(p*100)/100);
   return'\ufeff'+[['Id','Nombre',...c.comps.map(x=>seaComp(x.name))],...rows.map(({s,r})=>[normId(s),sinTilde(s.apellidos+' '+s.nombre).toUpperCase().replace(/\s+/g,' ').trim(),...r.parts.map(num)])].map(l=>l.map(q).join(';')).join('\n')}
