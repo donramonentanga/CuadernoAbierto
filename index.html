@@ -442,9 +442,11 @@ function vRep(){
   ${compSum(c)!==100?'<div class="note b">Los componentes no suman 100 %. Corrija la configuración antes de exportar.</div>':''}
   ${inc?`<div class="note w"><span>${inc} estudiantes con nota incompleta. Puede exportar igual; quedarán en blanco. <button class="btn" style="height:34px;margin-top:6px" data-go="evaluacion">Completar notas</button></span></div>`:''}
   ${bad?`<div class="note w">${bad} identificaciones por revisar.</div>`:''}
-  <button class="btn pri" data-act="pdf" ${compSum(c)!==100?'disabled':''}>Descargar PDF</button>
-  <button class="btn pri" style="background:var(--card);color:var(--pri)" data-act="csv" ${compSum(c)!==100?'disabled':''}>Descargar CSV</button>
-  <p class="kick">CSV con el formato del SEA: columnas Id, Nombre y una por componente, con los puntos obtenidos de cada estudiante. Súbalo en el SEA con "Subir archivo" en Calificaciones.</p>
+  <section class="card" style="display:flex;flex-direction:column;gap:10px;border-color:var(--pri)"><h2 style="margin:0">Archivo para el SEA</h2>
+  <p class="kick" style="margin:0">${esc(iName())} · ${esc(gName())} · ${esc(aName())} · ${ui.per==='1'?'I':'II'} período</p>
+  <button class="btn pri" data-act="csv" ${compSum(c)!==100?'disabled':''}>Descargar archivo para el SEA (.csv)</button>
+  <p class="kick" style="margin:0">Listo para subir: columnas Id, Nombre, Trabajo cotidiano, Tareas, Prueba y Asistencia con los puntos obtenidos. En el SEA, entre a Calificaciones, elija el mismo período, institución, asignatura y grupo, y use "Subir archivo".</p></section>
+  <button class="btn" data-act="pdf" ${compSum(c)!==100?'disabled':''}>Descargar PDF</button>
   <details class="card"><summary style="cursor:pointer;font-weight:700">Ver el CSV</summary><pre class="csv">${esc(csvText().slice(1))}</pre><button class="btn" data-act="copy">Copiar CSV</button></details>
   </aside></div>`}
 
@@ -514,7 +516,7 @@ document.addEventListener('click',e=>{
     if(!dest.length){toast('Ningún otro grupo tiene la asignatura '+aName()+'.');return}
     dest.forEach(({g,a})=>{const k=g.id+'|'+a.id+'|'+ui.per;prev[k]=S.cfg[k];S.cfg[k]=JSON.parse(JSON.stringify(c))});save();
     toast('Configuración copiada a '+dest.map(x=>x.g.nombre).join(', ')+'.',()=>{Object.entries(prev).forEach(([k,v])=>S.cfg[k]=v)});render()}
-  if(A==='csv')dl(`notas-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${ui.per}.csv`,csvText());
+  if(A==='csv')dl(`SEA-${fileSafe(iName())}-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${ui.per}.csv`,csvText());
   if(A==='pdf')pdf();
   if(A==='copy'){navigator.clipboard?.writeText(csvText().slice(1)).then(()=>toast('CSV copiado.'),()=>toast('No se pudo copiar; seleccione el texto.'))}
 });
