@@ -939,7 +939,7 @@ async function estadoCuenta(u){try{const{data,error}=await sb.from('perfiles').s
 function mostrarEspera(u,est){const no=est==='rechazado';$('#auth').hidden=true;$('#espIc').className='esp-ic'+(no?' no':'');$('#espIc').textContent=no?'✕':'⏳';
   $('#espT').textContent=no?'Solicitud no aprobada':'Cuenta en revisión';
   const nom=(u.user_metadata?.nombre||'').split(' ')[0];
-  $('#espTx').textContent=no?'Su solicitud para usar Cuaderno Abierto no fue aprobada. Si cree que es un error, comuníquese con el responsable de la plataforma.':`${nom?'Hola, '+nom+'. ':''}Recibimos su solicitud. El administrador debe aprobar su cuenta antes de que pueda empezar. Puede cerrar esta página: cuando sea aprobada, solo inicie sesión de nuevo.`;
+  $('#espTx').textContent=no?'Su solicitud para usar Cuaderno Abierto no fue aprobada. Si cree que es un error, comuníquese con el responsable de la plataforma.':`${nom?'Hola, '+nom+'. ':''}Recibimos su solicitud. El administrador debe aprobar su cuenta antes de que pueda empezar. Puede cerrar esta página: le enviaremos un correo cuando sea aprobada.`;
   $('#espMail').textContent=u.email||'';$('#espera').hidden=false}
 async function revisarAdmin(){try{const{data}=await sb.rpc('es_admin');esAdmin=data===true}catch(e){esAdmin=false}$('#infoAdm').hidden=!esAdmin;if(esAdmin)contarPendientes()}
 async function contarPendientes(){if(!esAdmin)return;const{count}=await sb.from('perfiles').select('user_id',{count:'exact',head:true}).eq('estado','pendiente');const n=count||0;
@@ -1015,7 +1015,7 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$(
   btn.disabled=true;btn.setAttribute('aria-busy','true');const back=location.origin+location.pathname;let r;
   try{
     if(aMode==='login'){r=await sb.auth.signInWithPassword({email:mail,password:pass});if(r.error)authMode('login',tr(r.error))}
-    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom,privacidad:{version:PRIV_V,fecha:new Date().toISOString()}}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla. Después, el administrador debe aprobar su acceso.',true)}
+    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom,privacidad:{version:PRIV_V,fecha:new Date().toISOString()}}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla. Después, el administrador revisará su solicitud y le avisaremos por correo.',true)}
     else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
     else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;btn.removeAttribute('aria-busy');$('#aPass').value='';if(aMode!=='signup')$('#aName').value='';const pf=$('#aPass').closest('.fl');pf.classList.remove('ok','bad','touched');$('#aPassH').textContent=''}});

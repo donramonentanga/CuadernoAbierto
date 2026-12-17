@@ -120,3 +120,7 @@ revoke all on function public.avisar_cambio_cuenta() from public, anon, authenti
 drop trigger if exists al_cambiar_cuenta on public.perfiles;
 create trigger al_cambiar_cuenta after insert or update of estado on public.perfiles
   for each row execute function public.avisar_cambio_cuenta();
+
+-- La función usa el rol interno service_role (nunca llega al navegador)
+grant select, update (aviso_registro, aviso_estado) on public.perfiles to service_role;
+grant select on public.administradores to service_role;
