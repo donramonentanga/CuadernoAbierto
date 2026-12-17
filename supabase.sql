@@ -94,3 +94,29 @@ create policy "editar mi cuaderno" on public.cuadernos for update to authenticat
   with check ((select auth.uid()) = user_id and (select public.esta_aprobado()));
 create policy "borrar mi cuaderno" on public.cuadernos for delete to authenticated
   using ((select auth.uid()) = user_id and (select public.esta_aprobado()));
+
+-- ===== Avisos por correo (función avisos-cuenta) =====
+-- Requiere la función de supabase/functions/avisos-cuenta y sus secretos.
+create extension if not exists pg_net;
+alter table public.perfiles add column if not exists aviso_registro timestamptz;
+alter table public.perfiles add column if not exists aviso_estado text;
+
+create or replace function public.avisar_cambio_cuenta() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' or new.estado is distinct from old.estado then
+    perform net.http_post(
+      url := 'https://jdclfmlehqyedrwunoll.supabase.co/functions/v1/avisos-cuenta',
+      body := jsonb_build_object('user_id', new.user_id),
+      headers := '{"Content-Type":"application/json"}'::jsonb,
+      timeout_milliseconds := 10000
+    );
+  end if;
+  return new;
+end $$;
+revoke all on function public.avisar_cambio_cuenta() from public, anon, authenticated;
+
+drop trigger if exists al_cambiar_cuenta on public.perfiles;
+create trigger al_cambiar_cuenta after insert or update of estado on public.perfiles
+  for each row execute function public.avisar_cambio_cuenta();
