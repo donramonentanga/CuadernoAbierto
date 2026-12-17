@@ -429,8 +429,6 @@ body{letter-spacing:-.008em}
 <button type="button" class="lnk" data-am="signup">Crear una cuenta</button>
 <button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button>
 </div>
-<div class="adiv">o</div>
-<div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn" id="aDemo" style="width:100%;height:48px;border-radius:14px">Probar la demostración sin cuenta</button><p class="kick" style="text-align:center;font-size:0.75rem">Modo demostración: los datos no se guardan.</p></div>
 <p class="secure"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Conexión cifrada · cada docente ve solo sus datos</p>
 <p class="kick" style="text-align:center;font-size:0.75rem">Desarrollado por Mauricio Araya</p>
 </div></div>
@@ -946,7 +944,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='authF')return;['aName',
 $('#aEye').addEventListener('click',()=>{const i=$('#aPass'),v=i.type==='password';i.type=v?'text':'password';$('#aEye').textContent=v?'Ocultar':'Ver';$('#aEye').setAttribute('aria-pressed',v)});
 document.addEventListener('click',async e=>{if(!e.target.closest('#aResend'))return;const mail=$('#aMail').value.trim();if(!mail){authMode('login','Escriba su correo para reenviar la confirmación.');return}
   const r=await sb.auth.resend({type:'signup',email:mail,options:{emailRedirectTo:location.origin+location.pathname}});authMode('login',r.error?tr(r.error):'Le reenviamos el correo de confirmación. Use el más reciente.',!r.error)});
-$('#aDemo').addEventListener('click',()=>{demo=true;S=seed();
+$('#aDemo')?.addEventListener('click',()=>{demo=true;S=seed();
   $('#auth').hidden=true;$('#infoUser').hidden=false;$('#infoMail').textContent='Modo demostración · los datos no se guardan';$('#infoLogout').textContent='Salir de la demostración';
   $('#infoMode').textContent='Está usando la demostración con datos ficticios: los cambios se pierden al salir o al recargar la página. Para guardar su información, cree una cuenta.';
   setSync('Modo demostración · no se guarda');ui.view='inicio';render()});
