@@ -325,6 +325,22 @@ body{letter-spacing:-.008em}
 /* 15. Selector de tema (cambio de tema suave, sin saltos bruscos de brillo) */
 .tema-cambio,.tema-cambio *{transition:background-color .35s ease,color .35s ease,border-color .35s ease!important}
 .segc.tema{grid-template-columns:repeat(3,1fr)}
+/* Encargados legales */
+.estgrid{grid-template-columns:minmax(0,1fr)!important}
+@media(min-width:1360px){.estgrid{grid-template-columns:minmax(0,1fr) minmax(300px,340px)!important}}
+.esttab td:nth-child(2){min-width:10rem}.esttab td:nth-child(4){min-width:8rem}.esttab .pill{white-space:normal}
+.esttab td:last-child,.esttab th:last-child{white-space:nowrap;position:sticky;right:0;background:var(--l1);z-index:1;box-shadow:-10px 0 12px -10px rgba(0,0,0,.18)}
+@media(max-width:640px){.enc-b{width:2.75rem;height:2.75rem;padding:0;justify-content:center;border-radius:50%}.enc-b .enc-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.enc-b svg{width:20px;height:20px}.esttab th:last-child{font-size:0}.esttab th:last-child::after{content:"";}}
+.enc-b{height:2.25rem;padding:0 12px;font-size:.8125rem;display:inline-flex;align-items:center;gap:6px}
+.enc-b svg,.enc-call svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.enc-f{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.enc-f legend{font-weight:700;font-size:1.0625rem;margin-bottom:8px;padding:0}
+.enc-g,.enc-c{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:var(--l2);border:1px solid var(--line)}
+.enc-t{margin:0;font-weight:700;font-size:.9375rem}
+.enc-d{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:.9375rem}
+.enc-d dt{color:var(--mut);font-size:.8125rem;align-self:center}.enc-d dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.enc-call{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;align-self:flex-start}
+@media(max-width:640px){.enc-f{grid-template-columns:1fr}}
 /* ---------- Adaptable ---------- */
 @media(max-width:1080px){.side{width:208px}}
 @media(max-width:820px){
@@ -413,7 +429,7 @@ body{letter-spacing:-.008em}
 <div class="priv">
 <p class="kick">Versión 1 · 10 de diciembre de 2026</p>
 <p><strong>Responsable.</strong> Cuaderno Abierto es administrado por Mauricio Araya.</p>
-<p><strong>Qué datos se guardan.</strong> De cada docente: nombre, correo electrónico y contraseña (cifrada; nadie puede leerla). De los estudiantes que el docente registre: identificación, nombre y apellidos, fecha de nacimiento (opcional), si tiene adecuación curricular significativa, estado de matrícula, grupo, asistencia y calificaciones. No se piden direcciones, fotografías ni datos de salud.</p>
+<p><strong>Qué datos se guardan.</strong> De cada docente: nombre, correo electrónico y contraseña (cifrada; nadie puede leerla). De los estudiantes que el docente registre: identificación, nombre y apellidos, fecha de nacimiento (opcional), si tiene adecuación curricular significativa, estado de matrícula, grupo, asistencia y calificaciones. De sus encargados legales (hasta dos por estudiante): nombre completo, número de identificación y teléfono. No se piden direcciones, fotografías ni datos de salud.</p>
 <p><strong>Para qué se usan.</strong> Solo para que cada docente lleve su registro académico: pasar lista, calcular notas y generar reportes. Los datos no se venden, no se comparten con terceros y no se usan para publicidad.</p>
 <p><strong>Quién puede verlos.</strong> Únicamente el docente dueño de la cuenta. La base de datos impide que una cuenta lea los datos de otra. El administrador técnico solo accede para dar soporte o mantenimiento, cuando sea necesario.</p>
 <p><strong>Dónde se guardan.</strong> En Supabase, un servicio de base de datos con servidores de Amazon Web Services ubicados en Ohio, Estados Unidos. Al usar la plataforma, usted acepta que los datos se almacenen fuera de Costa Rica. La conexión y el almacenamiento están cifrados.</p>
@@ -433,6 +449,11 @@ body{letter-spacing:-.008em}
 <p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador.</p>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:0.875rem"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
+</div></div>
+<div class="ovl" id="tutOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tutT" style="max-width:520px">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Encargado Legal</p><h2 id="tutT">—</h2></div><button class="gear" data-ui="closeTut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="tutBody" style="display:flex;flex-direction:column;gap:10px"></div>
+<div class="row" style="justify-content:flex-end"><button class="btn" data-ui="editTut" id="tutEdit">Editar datos</button><button class="btn pri" data-ui="closeTut">Cerrar</button></div>
 </div></div>
 <div class="ovl" id="ctxOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ctxT">
 <div class="row" style="justify-content:space-between"><h2 id="ctxT">¿Dónde está trabajando?</h2><button class="gear" data-ui="closeCtx" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -475,6 +496,10 @@ function seed(){
   N1.forEach(([n,a],i)=>stu.push({id:uid(),sec:'7-3',tipo:'nac',ident:'0'+String(12340000+i+1),nombre:n,apellidos:a,nac:i%4?'2013-0'+(1+i%9)+'-1'+i:'',acs:i===3,estado:i===6?'Suspendido':i===5?'Ingreso por traslado':'Activo'}));
   N2.forEach(([n,a],i)=>stu.push({id:uid(),sec:'8-1',tipo:'nac',ident:'0'+String(12350000+i+1),nombre:n,apellidos:a,nac:'2012-05-1'+i,acs:false,estado:'Activo'}));
   stu[5].tipo='ext';stu[5].ident='EXT-AB12345';
+  const EN=[['María','Fernández'],['Carlos','Vargas'],['Ana','Mora'],['José','Rojas'],['Laura','Solano'],['Jorge','Campos']];
+  stu.forEach((s,i)=>{if(i%5===4)return;const a=s.apellidos.split(' ')[0],b=EN[i%6],c=EN[(i+3)%6];
+    s.encargados=[{nombre:`${b[0]} ${a} ${b[1]} (ficticio)`,ident:'0'+String(90000000+i*2+1),tel:'0000 '+String(1000+i*2+1)},
+      i%3?{nombre:`${c[0]} ${c[1]} ${a} (ficticio)`,ident:'0'+String(90000000+i*2+2),tel:'0000 '+String(1000+i*2+2)}:{nombre:'',ident:'',tel:''}]});
   const mk=mkCfg;
   const insts=[{id:'i1',nombre:'Escuela Ejemplo (ficticia)'},{id:'i2',nombre:'Liceo Ejemplo (ficticio)'}];
   const grupos=[{id:'7-3',nombre:'7-3',inst:'i1',asigs:[{id:'mat',nombre:'Matemática'},{id:'cie',nombre:'Ciencias'}]},{id:'8-1',nombre:'8-1',inst:'i2',asigs:[{id:'mat',nombre:'Matemática'}]}];
@@ -544,7 +569,10 @@ const secStu=(all)=>S.stu.filter(s=>s.sec===ui.sec&&(all||ACTIVOS.includes(s.est
 const fullName=s=>s.apellidos+', '+s.nombre;
 const normId=s=>s.tipo==='nac'?s.ident.replace(/\D/g,''):s.ident.trim();
 function idIssue(s){if(!s.ident.trim())return'Falta identificación';if(s.tipo==='nac'&&normId(s).length!==9)return'Cédula debe tener 9 dígitos';return''}
-function stuIssues(s){const r=[];const i=idIssue(s);if(i)r.push(i);if(!s.nac)r.push('Falta fecha de nacimiento');return r}
+function stuIssues(s){const r=[];const i=idIssue(s);if(i)r.push(i);if(!s.nac)r.push('Falta fecha de nacimiento');if(!encs(s).some(e=>e.nombre&&e.tel))r.push('Falta encargado legal');return r}
+/* Encargados legales: dos contactos por estudiante (nombre completo, identificación y teléfono) */
+const encs=s=>[0,1].map(i=>({nombre:'',ident:'',tel:'',...((s.encargados||[])[i]||{})}));
+const telHref=t=>{const d=String(t||'').replace(/[^\d+]/g,'');return d?'tel:'+(d.length===8&&!d.startsWith('+')?'+506'+d:d):''};
 const gkey=(a,s,per)=>ui.sec+'|'+(per||ui.per)+'|'+a.id+'|'+s.id;
 function cell(a,s,per){const v=S.grades[gkey(a,s,per)];if(v==null||v==='')return{st:'emp'};if(isNaN(v)||v<0||v>a.pts)return{st:'bad',v};return{st:'ok',v:+v}}
 function compSum(c){return c.comps.reduce((t,x)=>t+(+x.pct||0),0)}
@@ -646,9 +674,9 @@ function vEst(){
   return`<div><p class="kick">Mis grupos</p><h1>Instituciones y grupos</h1></div>${groupsCard}<div class="row" style="justify-content:space-between"><div><p class="kick">${esc(iName())} · Grupo ${esc(gName())} · ${all.length} estudiantes</p><h2 style="font-size:1.5rem">Estudiantes de ${esc(gName())}</h2></div><div class="row">${ui.asig?seaBtn('btn'):''}<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Importar lista (CSV)<input type="file" id="impFile" accept=".csv,.txt,text/csv" hidden></label><button class="btn pri" data-act="newStu">+ Estudiante</button></div></div>
   <p class="kick" style="margin-top:-8px">Puede importar el archivo CSV que descarga del SEA o cualquier lista con columnas de identificación y nombre (APELLIDOS NOMBRE).</p>
   <div class="chips">${chips.map(([k,l,n])=>`<button class="chip" data-chip="${k}" aria-pressed="${ui.chip===k}">${l} ${n}</button>`).join('')}</div>
-  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-  <section class="card scroll" style="padding:6px 6px 10px"><table><thead><tr><th>Identificación</th><th>Nombre</th><th>Matrícula</th><th>Datos</th></tr></thead><tbody>
-  ${list.map(s=>{const is=stuIssues(s);return`<tr style="cursor:pointer${E&&E.id===s.id?';background:var(--pri-t)':''}" data-edit="${s.id}"><td style="font-variant-numeric:tabular-nums">${esc(s.ident||'—')}</td><td><button style="border:0;background:none;padding:0;font-weight:700;text-align:left" data-edit="${s.id}">${esc(fullName(s))}</button>${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td><td><span class="pill" style="background:${ACTIVOS.includes(s.estado)?'var(--ok);color:var(--ok-i)':'var(--fill)'}">${esc(s.estado)}</span></td><td>${is.length?`<span style="color:var(--warn-i);font-size:0.8125rem;font-weight:700">${esc(is.join(' · '))}</span>`:'<span class="kick">Completo</span>'}</td></tr>`}).join('')||'<tr><td colspan="4" class="kick" style="padding:18px">Ningún estudiante coincide con la búsqueda.</td></tr>'}</tbody></table></section>
+  <div class="grid2 estgrid">
+  <section class="card scroll" style="padding:6px 6px 10px"><table class="esttab"><thead><tr><th>Identificación</th><th>Nombre</th><th>Matrícula</th><th>Datos</th><th class="n">Encargados</th></tr></thead><tbody>
+  ${list.map(s=>{const is=stuIssues(s);return`<tr style="cursor:pointer${E&&E.id===s.id?';background:var(--pri-t)':''}" data-edit="${s.id}"><td style="font-variant-numeric:tabular-nums">${esc(s.ident||'—')}</td><td><button style="border:0;background:none;padding:0;font-weight:700;text-align:left" data-edit="${s.id}">${esc(fullName(s))}</button>${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td><td><span class="pill" style="background:${ACTIVOS.includes(s.estado)?'var(--ok);color:var(--ok-i)':'var(--fill)'}">${esc(s.estado)}</span></td><td>${is.length?`<span style="color:var(--warn-i);font-size:0.8125rem;font-weight:700">${esc(is.join(' · '))}</span>`:'<span class="kick">Completo</span>'}</td><td class="n"><button class="btn enc-b" data-tutor="${s.id}" aria-label="Encargado legal de ${esc(fullName(s))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.9.1 5 1.9 5 4.8"/></svg><span class="enc-l">Encargado Legal</span></button></td></tr>`}).join('')||'<tr><td colspan="5" class="kick" style="padding:18px">Ningún estudiante coincide con la búsqueda.</td></tr>'}</tbody></table></section>
   ${E?`<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>${E.isNew?'Nuevo estudiante':esc(fullName(E))}</h2><form class="form" id="stuForm">
   <label>Tipo de identificación<select class="sel" name="tipo"><option value="nac"${E.tipo==='nac'?' selected':''}>Cédula nacional</option><option value="ext"${E.tipo==='ext'?' selected':''}>Extranjera (DIMEX, pasaporte)</option></select></label>
   <label>Identificación<input class="inp" name="ident" value="${esc(E.ident)}" required></label>
@@ -658,6 +686,12 @@ function vEst(){
   <label>Grupo<select class="sel" name="sec">${S.grupos.map(g=>`<option value="${esc(g.id)}"${g.id===E.sec?' selected':''}>${esc(g.nombre)}</option>`).join('')}</select></label>
   <label>Estado de matrícula<select class="sel" name="estado">${ESTADOS.map(x=>`<option${x===E.estado?' selected':''}>${x}</option>`).join('')}</select></label>
   <label class="full" style="flex-direction:row;align-items:center;gap:10px;font-weight:400;font-size:0.9375rem"><input type="checkbox" name="acs" ${E.acs?'checked':''} style="width:20px;height:20px;accent-color:var(--pri)"> Adecuación curricular significativa (ACS)</label>
+  <fieldset class="full enc-f"><legend>Encargados legales</legend>
+  ${encs(E).map((x,i)=>`<div class="enc-g"><p class="enc-t">Encargado ${i+1}</p>
+    <label>Nombre completo<input class="inp" name="enc${i}n" value="${esc(x.nombre)}" autocomplete="off" maxlength="100"></label>
+    <label>Número de identificación<input class="inp" name="enc${i}i" value="${esc(x.ident)}" autocomplete="off" maxlength="30" inputmode="text"></label>
+    <label>Teléfono<input class="inp" name="enc${i}t" type="tel" value="${esc(x.tel)}" autocomplete="off" maxlength="20" inputmode="tel" placeholder="Ej.: 8888 8888"></label></div>`).join('')}
+  </fieldset>
   ${idIssue(E)&&E.ident?`<p class="err full">${esc(idIssue(E))}. Se guarda igual, marcado como incompleto.</p>`:''}${dup?'<p class="err full">Ya existe un estudiante con esa identificación.</p>':''}
   <div class="row full"><button class="btn pri" type="submit">Guardar</button><button class="btn" type="button" data-act="cancelStu">Cancelar</button>${E.isNew?'':'<button class="btn danger" type="button" data-act="trashStu">Enviar a papelera</button>'}</div></form></section>`:
   `<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Papelera</h2>${S.trash.filter(s=>s.sec===ui.sec).map(s=>`<div class="row" style="justify-content:space-between"><span>${esc(fullName(s))}</span><button class="btn" data-restore="${s.id}">Recuperar</button></div>`).join('')||'<p class="kick">La papelera está vacía. Seleccione un estudiante para editarlo.</p>'}</section>`}</div>`}
@@ -763,6 +797,7 @@ document.addEventListener('click',e=>{
   if(d.mark){ui.draft.marks[d.s]=d.mark;render();return}
   if(d.open){const l=S.lessons.find(x=>x.id===d.open);ui.date=l.date;ui.lec=l.lec;ui.draft=null;render();window.scrollTo(0,0);return}
   if(d.chip){ui.chip=d.chip;render();return}
+  if(d.tutor){abrirEncargados(d.tutor);return}
   if(d.edit){const s=S.stu.find(x=>x.id===d.edit);ui.edit={...s};render();return}
   if(d.restore){const i=S.trash.findIndex(x=>x.id===d.restore);const[s]=S.trash.splice(i,1);S.stu.push(s);save();toast('Estudiante recuperado.');render();return}
   if(d.addact){const co=find(d.addact).co;const rest=Math.max(0,Math.round((co.pct-wSum(co))*100)/100);co.acts.push(co.tipo==='nota'?{id:uid(),name:(co.name.split(' ').pop()||'Entrada').replace(/^./,m=>m.toUpperCase())+' '+(co.acts.length+1),pts:100,w:rest}:{id:uid(),name:'Nueva actividad',pts:10,w:rest});save();toast(co.tipo==='nota'&&!rest?'Entrada agregada con 0 %. Ajuste los porcentajes o use "Repartir en partes iguales".':'Entrada agregada.');render();return}
@@ -827,7 +862,8 @@ document.addEventListener('submit',e=>{if(!S)return;const f=e.target;
     const a={id:uid(),nombre:n};g.asigs.push(a);ui.sec=g.id;ui.asig=a.id;ensureCtx();save();toast(n+' agregada a '+g.nombre+'.');render();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='stuForm')return;e.preventDefault();const f=new FormData(e.target),E=ui.edit;
-  Object.assign(E,{tipo:f.get('tipo'),ident:f.get('ident').trim(),nombre:f.get('nombre').trim(),apellidos:f.get('apellidos').trim(),nac:f.get('nac'),estado:f.get('estado'),acs:!!f.get('acs'),sec:f.get('sec')||E.sec});
+  Object.assign(E,{tipo:f.get('tipo'),ident:f.get('ident').trim(),nombre:f.get('nombre').trim(),apellidos:f.get('apellidos').trim(),nac:f.get('nac'),estado:f.get('estado'),acs:!!f.get('acs'),sec:f.get('sec')||E.sec,
+    encargados:[0,1].map(i=>({nombre:(f.get('enc'+i+'n')||'').trim().replace(/\s+/g,' '),ident:(f.get('enc'+i+'i')||'').trim(),tel:(f.get('enc'+i+'t')||'').trim()}))});
   if(!E.nombre||!E.apellidos||!E.ident){toast('Complete identificación, nombre y apellidos.');return}
   if(S.stu.some(s=>s.id!==E.id&&normId(s)===normId(E))){toast('Ya existe un estudiante con esa identificación.');return}
   const{isNew,...rec}=E;const i=S.stu.findIndex(s=>s.id===E.id);if(i<0)S.stu.push(rec);else S.stu[i]=rec;save();ui.edit=null;toast(isNew?'Estudiante agregado.':'Cambios guardados.');render()});
@@ -968,7 +1004,7 @@ function mejorar(ov){const dlg=ov.querySelector('.dlg');if(!dlg||ov._ui)return;o
     else stop=spring(y,0,vel,{response:.35,damping:vel<-300?.8:1},setY,()=>{stop=null})};
   dlg.addEventListener('pointerup',soltar);dlg.addEventListener('pointercancel',soltar);
 }
-function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx]')].find(b=>b.offsetParent!==null)}
+function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut]')].find(b=>b.offsetParent!==null)}
 function cerrable(ov){return!!botonCerrar(ov)}
 function cerrar(ov){const b=botonCerrar(ov);if(b)b.click();else ov.hidden=true}
 document.querySelectorAll('.ovl').forEach(mejorar);
@@ -987,9 +1023,19 @@ function ubicar(){if(ctxMQ.matches)labs.forEach(l=>$('#ctxBody').appendChild(l))
 ctxMQ.addEventListener('change',ubicar);ubicar();
 $('#ctxPill').addEventListener('click',()=>{$('#ctxOv').hidden=false});
 document.addEventListener('click',e=>{if(e.target.closest('[data-ui=closeCtx]'))$('#ctxOv').hidden=true});
+document.addEventListener('click',e=>{if(e.target.closest('[data-ui=closeTut]')){$('#tutOv').hidden=true;return}
+  const ed=e.target.closest('[data-ui=editTut]');if(ed){const s=S&&S.stu.find(x=>x.id===ed.dataset.sid);$('#tutOv').hidden=true;if(!s)return;ui.edit={...s};render();
+    setTimeout(()=>{const f=document.querySelector('.enc-f');if(f){f.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'});f.querySelector('input')?.focus({preventScroll:true})}},60)}});
+$('#tutOv').addEventListener('click',e=>{if(e.target.id==='tutOv')$('#tutOv').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#tutOv').hidden=true});
 $('#ctxOv').addEventListener('click',e=>{if(e.target.id==='ctxOv')$('#ctxOv').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ctxOv').hidden=true});
 })();
+function abrirEncargados(id){const s=S.stu.find(x=>x.id===id);if(!s)return;$('#tutT').textContent=fullName(s);$('#tutEdit').dataset.sid=id;
+  $('#tutBody').innerHTML=encs(s).map((e,i)=>{const vacio=!e.nombre&&!e.ident&&!e.tel,href=telHref(e.tel);return`<section class="enc-c"><p class="enc-t">Encargado ${i+1}</p>
+    ${vacio?'<p class="kick">Sin registrar. Toque "Editar datos" para agregarlo.</p>':`<dl class="enc-d"><dt>Nombre completo</dt><dd>${esc(e.nombre||'—')}</dd><dt>Identificación</dt><dd style="font-variant-numeric:tabular-nums">${esc(e.ident||'—')}</dd><dt>Teléfono</dt><dd style="font-variant-numeric:tabular-nums">${esc(e.tel||'—')}</dd></dl>
+    ${href?`<a class="btn ghost enc-call" href="${esc(href)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Llamar a ${esc((e.nombre||'').split(' ')[0]||'encargado')}</a>`:''}`}</section>`}).join('');
+  $('#tutOv').hidden=false}
 function pintarContexto(){const t=$('#ctxTxt');if(!t)return;const top=document.querySelector('.top');if(top)top.dataset.v=ui.view;
   t.textContent=[iName(),grupo(ui.sec)?gName():'',ui.asig?aName():'',ui.per==='1'?'I período':'II período'].filter(Boolean).join(' · ')}
 }
