@@ -325,6 +325,15 @@ body{letter-spacing:-.008em}
 /* 15. Selector de tema (cambio de tema suave, sin saltos bruscos de brillo) */
 .tema-cambio,.tema-cambio *{transition:background-color .35s ease,color .35s ease,border-color .35s ease!important}
 .segc.tema{grid-template-columns:repeat(3,1fr)}
+/* Aprobación de cuentas */
+.esp-ic{width:64px;height:64px;border-radius:50%;display:grid;place-content:center;font-size:30px;background:var(--warn);color:var(--warn-i)}
+.esp-ic.no{background:var(--bad);color:var(--bad-i)}
+.gear{position:relative}.gear[data-badge]::after{content:attr(data-badge);position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:700;line-height:18px;box-shadow:0 0 0 2px var(--bg)}
+.badge{display:inline-grid;place-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#FF3B30;color:#fff;font-size:.75rem;font-weight:700;margin-left:6px}
+.adm-btn{align-self:flex-start}
+.adm-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.adm-r{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--l2);border:1px solid var(--line)}
+.adm-r p{margin:0}.adm-r .row{gap:8px}
 /* Encargados legales */
 .enc-list{display:flex;flex-direction:column}
 .enc-r{display:grid;grid-template-columns:minmax(10rem,1.1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -455,8 +464,24 @@ body{letter-spacing:-.008em}
 <div style="display:flex;flex-direction:column;gap:6px"><p class="kick" style="font-weight:600">Apariencia</p><div class="segc tema" id="temaSeg" role="group" aria-label="Apariencia"><button type="button" data-tema="light">Claro</button><button type="button" data-tema="dark">Oscuro</button><button type="button" data-tema="auto">Automático</button></div></div>
 <button class="lnk" data-act="openPriv" style="align-self:flex-start">Ver el Aviso de privacidad</button>
 <p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador.</p>
+<button class="btn adm-btn" id="infoAdm" type="button" hidden>Solicitudes de acceso <span class="badge" id="infoAdmN" hidden></span></button>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:0.875rem"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
+</div></div>
+<div class="auth" id="espera" hidden><div class="dlg" role="region" aria-labelledby="espT" style="text-align:center;align-items:center">
+<div class="brand"><p class="logo">Cuaderno Abierto</p></div>
+<div class="esp-ic" id="espIc" aria-hidden="true"></div>
+<h2 id="espT">Cuenta en revisión</h2>
+<p id="espTx" style="margin:0;color:var(--mut)"></p>
+<p class="kick" id="espMail"></p>
+<div class="row" style="justify-content:center;width:100%"><button class="btn" id="espCheck" type="button">Revisar de nuevo</button><button class="btn pri" id="espOut" type="button">Cerrar sesión</button></div>
+<p class="kick" style="font-size:.75rem">Desarrollado por Mauricio Araya</p>
+</div></div>
+<div class="ovl" id="admOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="admT" style="max-width:640px">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Administración</p><h2 id="admT">Solicitudes de acceso</h2></div><button class="gear" data-ui="closeAdm" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="segc tema" id="admSeg" role="group" aria-label="Filtrar solicitudes"><button type="button" data-af="pendiente" aria-pressed="true">Pendientes</button><button type="button" data-af="aprobado" aria-pressed="false">Aprobadas</button><button type="button" data-af="rechazado" aria-pressed="false">Rechazadas</button></div>
+<div id="admBody" class="adm-list" aria-live="polite"></div>
+<div class="row" style="justify-content:space-between"><button class="btn" id="admRef" type="button">Actualizar</button><button class="btn pri" data-ui="closeAdm">Cerrar</button></div>
 </div></div>
 <div class="ovl" id="tutOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tutT" style="max-width:520px">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Encargado Legal</p><h2 id="tutT">—</h2></div><button class="gear" data-ui="closeTut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -821,7 +846,7 @@ document.addEventListener('click',e=>{
   if(d.delact){const{co,a}=find(d.delact);const i=co.acts.indexOf(a);co.acts.splice(i,1);save();toast('Actividad eliminada.',()=>co.acts.splice(i,0,a));render();return}
   if(d.delcomp){const i=c.comps.findIndex(x=>x.id===d.delcomp);const[co]=c.comps.splice(i,1);save();toast('Componente eliminado.',()=>c.comps.splice(i,0,co));render();return}
   const A=d.act;if(!A)return;
-  if(A==='info'){$('#info').hidden=false;$('#info [data-act=closeInfo]').focus();return}
+  if(A==='info'){if(esAdmin)contarPendientes();$('#info').hidden=false;$('#info [data-act=closeInfo]').focus();return}
   if(A==='closeInfo'){$('#info').hidden=true;return}
   if(A==='logout'){$('#info').hidden=true;if(demo){demo=false;S=null;$('#infoUser').hidden=true;$('#infoLogout').textContent='Cerrar sesión';setSync('');$('#view').innerHTML='';authMode('login');return}cerrarSesion();return}
   if(A==='reset'){$('#info').hidden=true;const old=S;S=seed();ui.edit=null;ui.draft=null;save();toast('Datos de demostración restablecidos.',()=>{S=old});render()}
@@ -908,6 +933,40 @@ document.addEventListener('change',e=>{if(e.target.id!=='impFile'||!S)return;con
 let qt=0;$('#q').addEventListener('input',e=>{if(!S)return;clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value.trim();if(ui.view==='inicio')ui.view='estudiantes';render()},200)});
 /* ===== Cierre de sesión: guarda lo pendiente y borra la copia local del cuaderno ===== */
 function borrarCopias(){try{Object.keys(localStorage).filter(k=>k===KEY||k.startsWith(KEY+':')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+/* ===== Aprobación de cuentas (la base de datos lo hace cumplir; esto solo es la interfaz) ===== */
+let esAdmin=false,admFiltro='pendiente',admDatos=[];
+async function estadoCuenta(u){try{const{data,error}=await sb.from('perfiles').select('estado').eq('user_id',u.id).maybeSingle();if(error)return'aprobado';return data?.estado||'pendiente'}catch(e){return'aprobado'}}
+function mostrarEspera(u,est){const no=est==='rechazado';$('#auth').hidden=true;$('#espIc').className='esp-ic'+(no?' no':'');$('#espIc').textContent=no?'✕':'⏳';
+  $('#espT').textContent=no?'Solicitud no aprobada':'Cuenta en revisión';
+  const nom=(u.user_metadata?.nombre||'').split(' ')[0];
+  $('#espTx').textContent=no?'Su solicitud para usar Cuaderno Abierto no fue aprobada. Si cree que es un error, comuníquese con el responsable de la plataforma.':`${nom?'Hola, '+nom+'. ':''}Recibimos su solicitud. El administrador debe aprobar su cuenta antes de que pueda empezar. Puede cerrar esta página: cuando sea aprobada, solo inicie sesión de nuevo.`;
+  $('#espMail').textContent=u.email||'';$('#espera').hidden=false}
+async function revisarAdmin(){try{const{data}=await sb.rpc('es_admin');esAdmin=data===true}catch(e){esAdmin=false}$('#infoAdm').hidden=!esAdmin;if(esAdmin)contarPendientes()}
+async function contarPendientes(){if(!esAdmin)return;const{count}=await sb.from('perfiles').select('user_id',{count:'exact',head:true}).eq('estado','pendiente');const n=count||0;
+  document.querySelectorAll('.gear[data-act=info]').forEach(g=>n?g.setAttribute('data-badge',n):g.removeAttribute('data-badge'));$('#infoAdmN').hidden=!n;$('#infoAdmN').textContent=n}
+async function cargarSolicitudes(){$('#admBody').innerHTML='<p class="kick">Cargando…</p>';const{data,error}=await sb.from('perfiles').select('user_id,nombre,correo,estado,creado,revisado').order('creado',{ascending:false});
+  if(error){$('#admBody').innerHTML='<p class="err">No se pudieron cargar las solicitudes. Revise su conexión.</p>';return}admDatos=data||[];pintarSolicitudes();contarPendientes()}
+function pintarSolicitudes(){document.querySelectorAll('#admSeg [data-af]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.af===admFiltro));
+  const f=d=>new Date(d).toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'});
+  const L=admDatos.filter(p=>p.estado===admFiltro&&p.user_id!==user?.id);
+  $('#admBody').innerHTML=L.map(p=>`<div class="adm-r"><div><p style="font-weight:600">${esc(p.nombre||'Sin nombre')}</p><p class="kick">${esc(p.correo||'')} · solicitó el ${f(p.creado)}</p></div><div class="row">
+    ${p.estado!=='aprobado'?`<button class="btn pri" data-rev="${p.user_id}|aprobado">Aprobar</button>`:''}${p.estado!=='rechazado'?`<button class="btn danger" data-rev="${p.user_id}|rechazado">${p.estado==='aprobado'?'Quitar acceso':'Rechazar'}</button>`:''}</div></div>`).join('')
+    ||`<p class="kick" style="padding:12px 4px">${admFiltro==='pendiente'?'No hay solicitudes pendientes.':admFiltro==='aprobado'?'No hay otras cuentas aprobadas.':'No hay cuentas rechazadas.'}</p>`}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#infoAdm')){$('#info').hidden=true;admFiltro='pendiente';$('#admOv').hidden=false;cargarSolicitudes();return}
+  if(e.target.closest('[data-ui=closeAdm]')){$('#admOv').hidden=true;return}
+  if(e.target.closest('#admRef')){cargarSolicitudes();return}
+  const af=e.target.closest('[data-af]');if(af){admFiltro=af.dataset.af;pintarSolicitudes();return}
+  const rv=e.target.closest('[data-rev]');if(rv){const[id,est]=rv.dataset.rev.split('|');const p=admDatos.find(x=>x.user_id===id);
+    if(est==='rechazado'&&p?.estado==='aprobado'&&!confirm('¿Quitar el acceso a '+(p.nombre||p.correo)+'? No podrá usar su cuaderno hasta que lo apruebe de nuevo. Sus datos no se borran.'))return;
+    rv.disabled=true;const{error}=await sb.rpc('revisar_usuario',{p_user:id,p_estado:est});
+    if(error){toast('No se pudo guardar el cambio: '+error.message);rv.disabled=false;return}
+    if(p)p.estado=est;toast(est==='aprobado'?(p?.nombre||'La cuenta')+' ya puede usar Cuaderno Abierto.':'Acceso '+(p?.estado==='rechazado'?'rechazado':'actualizado')+'.');pintarSolicitudes();contarPendientes();return}
+  if(e.target.closest('#espCheck')){const{data}=await sb.auth.getSession();const u=data.session?.user;if(!u){$('#espera').hidden=true;authMode('login');return}
+    const est=await estadoCuenta(u);if(est==='aprobado'){loadUser(u)}else{mostrarEspera(u,est);toast(est==='rechazado'?'La solicitud no fue aprobada.':'Su cuenta sigue en revisión.')}return}
+  if(e.target.closest('#espOut')){$('#espera').hidden=true;clearTimeout(tt);$('#toast').style.display='none';borrarCopias();await sb.auth.signOut();authMode('login');$('#auth').hidden=false}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#admOv').hidden)$('#admOv').hidden=true});
 async function cerrarSesion(){
   if(dirty){clearTimeout(syncT);await pushCloud();if(dirty){toast('No se pudo guardar en la nube. Revise su conexión antes de cerrar sesión para no perder cambios.');return}}
   borrarCopias();await sb.auth.signOut()}
@@ -956,23 +1015,25 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$(
   btn.disabled=true;btn.setAttribute('aria-busy','true');const back=location.origin+location.pathname;let r;
   try{
     if(aMode==='login'){r=await sb.auth.signInWithPassword({email:mail,password:pass});if(r.error)authMode('login',tr(r.error))}
-    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom,privacidad:{version:PRIV_V,fecha:new Date().toISOString()}}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla; después inicie sesión.',true)}
+    else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom,privacidad:{version:PRIV_V,fecha:new Date().toISOString()}}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla. Después, el administrador debe aprobar su acceso.',true)}
     else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
     else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;btn.removeAttribute('aria-busy');$('#aPass').value='';if(aMode!=='signup')$('#aName').value='';const pf=$('#aPass').closest('.fl');pf.classList.remove('ok','bad','touched');$('#aPassH').textContent=''}});
-async function loadUser(u){if(user&&user.id===u.id)return;if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
+async function loadUser(u){if(user&&user.id===u.id)return;if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}
+  const est=await estadoCuenta(u);if(est!=='aprobado'){user=null;S=null;mostrarEspera(u,est);return}
+  $('#espera').hidden=true;user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
   $('#infoMode').textContent='';
   setSync('Cargando…');if(!$('#view').children.length||!S)$('#view').innerHTML=SKEL;let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
   const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle();
   if(error){S=migrate(cache)||seed();setSync('Sin conexión · trabajando con la copia local',true)}
   else if(data&&data.data&&[3,4,5,6].includes(data.data.v)){const wasOld=data.data.v<6;S=migrate(data.data);setSync('Guardado en la nube ✓');if(wasOld)setTimeout(save,0)}
   else{S=seed();save()}
-  $('#auth').hidden=true;render()}
+  $('#auth').hidden=true;render();revisarAdmin()}
 if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'){authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
-    if(ev==='SIGNED_OUT'){borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login')}});
+    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login')}});
   sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass')authMode('login')});
 }else{
   try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
@@ -1020,7 +1081,7 @@ function mejorar(ov){const dlg=ov.querySelector('.dlg');if(!dlg||ov._ui)return;o
     else stop=spring(y,0,vel,{response:.35,damping:vel<-300?.8:1},setY,()=>{stop=null})};
   dlg.addEventListener('pointerup',soltar);dlg.addEventListener('pointercancel',soltar);
 }
-function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut]')].find(b=>b.offsetParent!==null)}
+function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm]')].find(b=>b.offsetParent!==null)}
 function cerrable(ov){return!!botonCerrar(ov)}
 function cerrar(ov){const b=botonCerrar(ov);if(b)b.click();else ov.hidden=true}
 document.querySelectorAll('.ovl').forEach(mejorar);
