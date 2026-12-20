@@ -325,6 +325,18 @@ body{letter-spacing:-.008em}
 /* 15. Selector de tema (cambio de tema suave, sin saltos bruscos de brillo) */
 .tema-cambio,.tema-cambio *{transition:background-color .35s ease,color .35s ease,border-color .35s ease!important}
 .segc.tema{grid-template-columns:repeat(3,1fr)}
+/* Asistencia: pestañas, día completo, horario y justificaciones */
+.asis-tabs{max-width:440px;grid-template-columns:1fr 1fr!important}.asis-tabs span{display:none}
+.asis-tabs button{height:auto;min-height:2.125rem;padding:6px 10px;line-height:1.2}
+.chip.dia{background:var(--pri-t);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 35%,transparent);font-weight:600}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.jf{display:flex;flex-direction:column;gap:4px;font-size:.8125rem;font-weight:600}
+.jtab td{vertical-align:middle}.jtab .sel{height:2.25rem;font-size:.875rem;padding-left:10px}.jtab tr.jA td:first-child{width:2.5rem}
+.jtab input[type=checkbox]{width:20px;height:20px;accent-color:var(--pri)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hor-grid{display:flex;flex-direction:column;gap:10px}.hor-d{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--l2)}
+.hor-d p{margin:0;font-weight:600}.hor-c{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--l1);border:1px solid var(--line);font-size:.875rem;cursor:pointer}
+.hor-c input{width:18px;height:18px;accent-color:var(--pri)}
 /* Aprobación de cuentas */
 .esp-ic{width:64px;height:64px;border-radius:50%;display:grid;place-content:center;font-size:30px;background:var(--warn);color:var(--warn-i)}
 .esp-ic.no{background:var(--bad);color:var(--bad-i)}
@@ -483,6 +495,12 @@ body{letter-spacing:-.008em}
 <div id="admBody" class="adm-list" aria-live="polite"></div>
 <div class="row" style="justify-content:space-between"><button class="btn" id="admRef" type="button">Actualizar</button><button class="btn pri" data-ui="closeAdm">Cerrar</button></div>
 </div></div>
+<div class="ovl" id="horOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="horT" style="max-width:560px">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Horario del grupo</p><h2 id="horT">—</h2></div><button class="gear" data-ui="closeHor" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p class="kick">Marque qué materias recibe el grupo cada día. Se usa en "Todo el día" para copiar la asistencia a las materias correctas.</p>
+<div id="horBody" class="hor-grid"></div>
+<div class="row" style="justify-content:flex-end"><button class="btn" data-ui="closeHor">Cancelar</button><button class="btn pri" data-ui="saveHor">Guardar horario</button></div>
+</div></div>
 <div class="ovl" id="tutOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tutT" style="max-width:520px">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Encargado Legal</p><h2 id="tutT">—</h2></div><button class="gear" data-ui="closeTut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="tutBody" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -534,8 +552,9 @@ function seed(){
     s.encargados=[{nombre:`${b[0]} ${a} ${b[1]} (ficticio)`,ident:'0'+String(90000000+i*2+1),tel:'0000 '+String(1000+i*2+1)},
       i%3?{nombre:`${c[0]} ${c[1]} ${a} (ficticio)`,ident:'0'+String(90000000+i*2+2),tel:'0000 '+String(1000+i*2+2)}:{nombre:'',ident:'',tel:''}]});
   const mk=mkCfg;
+  const HOR73={1:['mat'],2:['cie'],3:['mat','cie'],4:['mat'],5:['cie']},HOR81={1:['mat'],2:['mat'],3:['mat'],4:['mat'],5:['mat']};
   const insts=[{id:'i1',nombre:'Escuela Ejemplo (ficticia)'},{id:'i2',nombre:'Liceo Ejemplo (ficticio)'}];
-  const grupos=[{id:'7-3',nombre:'7-3',inst:'i1',asigs:[{id:'mat',nombre:'Matemática'},{id:'cie',nombre:'Ciencias'}]},{id:'8-1',nombre:'8-1',inst:'i2',asigs:[{id:'mat',nombre:'Matemática'}]}];
+  const grupos=[{id:'7-3',nombre:'7-3',inst:'i1',horario:HOR73,asigs:[{id:'mat',nombre:'Matemática'},{id:'cie',nombre:'Ciencias'}]},{id:'8-1',nombre:'8-1',inst:'i2',horario:HOR81,asigs:[{id:'mat',nombre:'Matemática'}]}];
   const cfg={};grupos.forEach(g=>g.asigs.forEach(a=>[1,2].forEach(p=>cfg[g.id+'|'+a.id+'|'+p]=mk())));
   const grades={};let k=0;
   const lvl=[.93,.72,.97,.66,.84,.78,.9,.5,.81,.75,.88,.7,.96,.62,.8,.74,.92,.58];
@@ -580,7 +599,7 @@ async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){set
 const save=()=>{if(demo)return;try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
 window.addEventListener('online',()=>{if(dirty)pushCloud()});
 window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
-const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
+const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},asub:'lista',ddate:null,ddraft:null,jf:null,per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
 try{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}catch(e){}
 
 let undoFn=null,tt=0;
@@ -658,22 +677,72 @@ function vInicio(){
   <div class="grid2"><section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Esta semana</h2><div class="week">${wk}</div></section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Pendientes</h2><div class="pend">${pend.length?pend.map(([g,t])=>`<button data-go="${g==='config'?'evaluacion':g}">${esc(t)}</button>`).join(''):'<button class="okp" disabled>Todo al día en esta sección.</button>'}</div></section></div>`}
 
+/* ===== Asistencia: pestañas, pase de lista diario y justificación de ausencias ===== */
+const DIAC=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const asisTabs=()=>`<div class="segc tema asis-tabs" role="tablist" aria-label="Asistencia"><button type="button" role="tab" data-asub="lista" aria-pressed="${ui.asub!=='just'}">Pasar lista</button><button type="button" role="tab" data-asub="just" aria-pressed="${ui.asub==='just'}">Ausencias y justificaciones</button><span></span></div>`;
+const horDe=(g,date)=>{const wd=parse(date).getDay();const hs=g?.horario?.[wd];return Array.isArray(hs)?hs.filter(a=>g.asigs.some(x=>x.id===a)):null};
+function vDia(){const g=grupo(ui.lsel.g);ui.sec=g.id;const date=ui.ddate||(ui.ddate=ymd(new Date()));const wd=parse(date).getDay();
+  const hor=horDe(g,date);
+  const choque=a=>S.lessons.some(l=>l.sec===g.id&&l.asig===a&&l.date===date&&l.lec!=='Día completo');
+  if(!ui.ddraft||ui.ddraft.key!==g.id+date){const base=(hor&&hor.length?hor:(hor?[]:g.asigs.map(a=>a.id))).filter(a=>!choque(a));
+    const prevRec=S.lessons.find(l=>l.sec===g.id&&l.date===date&&l.lec==='Día completo'&&base.includes(l.asig));const m={};secStu().forEach(s=>m[s.id]=prevRec?.marks?.[s.id]||'P');
+    ui.ddraft={key:g.id+date,asigs:[...base],marks:m,sin:prevRec?.sin||false,motivo:prevRec?.motivo||'Feriado'}}
+  const D=ui.ddraft,st=secStu(),cnt={P:0,A:0,J:0,T:0,F:0};st.forEach(s=>cnt[D.marks[s.id]||'P']++);
+  D.asigs=D.asigs.filter(a=>!choque(a));
+  const ya=a=>S.lessons.some(l=>l.sec===g.id&&l.asig===a&&l.date===date&&l.lec==='Día completo');
+  const findes=wd===0||wd===6;
+  return`<div class="row" style="justify-content:space-between"><div><p class="kick">Asistencia · ${esc(iName())}</p><h1>Pasar lista · ${esc(g.nombre)} · todo el día</h1></div><button class="btn" data-lreset="1">Cambiar grupo o materia</button></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+  <div class="row"><label class="row" style="gap:6px;font-size:0.875rem">Fecha <input class="inp" type="date" id="fDDate" value="${esc(date)}"></label><span class="kick">${DIAC[wd]}</span>${findes?'<span class="pill" style="background:var(--warn);color:var(--warn-i)">Fin de semana</span>':''}</div>
+  <div style="display:flex;flex-direction:column;gap:8px"><p class="kick" style="font-weight:600">Se guardará en estas materias:</p>
+   <div class="chips">${g.asigs.map(a=>`<button type="button" class="chip" data-dasig="${esc(a.id)}" aria-pressed="${D.asigs.includes(a.id)}"${choque(a.id)?' disabled title="Esta materia ya tiene lista por lecciones ese día"':''}>${esc(a.nombre)}${choque(a.id)?' · ya tiene lista por lecciones':ya(a.id)?' · ya registrada':''}</button>`).join('')}</div>
+   <p class="kick">${hor===null?'Este grupo no tiene horario: se marcaron todas sus materias. Configure el horario en Mis grupos para que se marquen solas.':hor.length?'Marcadas según el horario del '+DIAC[wd].toLowerCase()+'. Puede quitar o agregar materias.':'Según el horario, el grupo no tiene clases el '+DIAC[wd].toLowerCase()+'. Elija las materias si sí hubo lecciones.'}</p></div>
+  <label class="row" style="gap:8px;font-size:0.9375rem"><input type="checkbox" id="fDSin" ${D.sin?'checked':''} style="width:20px;height:20px;accent-color:var(--pri)"> Día sin clases</label>
+  ${D.sin?`<label style="display:flex;flex-direction:column;gap:4px;font-size:0.8125rem;font-weight:700">Motivo<select class="sel" id="fDMot">${['Feriado','Actividad institucional','Reunión','Huelga','Otro'].map(x=>`<option${x===D.motivo?' selected':''}>${x}</option>`).join('')}</select></label>`:`
+  <div class="row cnt" style="font-size:0.875rem" aria-live="polite"><span class="pill" style="background:var(--ok);color:var(--ok-i)">${cnt.P} presentes</span><span class="pill" style="background:var(--bad);color:var(--bad-i)">${cnt.A+cnt.F} ausentes o fuga</span><span class="pill" style="background:var(--pri-t);color:var(--pri)">${cnt.J} justificadas</span><span class="pill" style="background:var(--warn);color:var(--warn-i)">${cnt.T} tardías</span><span class="kick">Todos inician en Presente; toque solo lo que cambia.</span></div>
+  <div class="att">${st.map(s=>`<div class="st"><span class="nm">${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</span><div class="seg" role="group" aria-label="Asistencia de ${esc(fullName(s))}">${Object.entries(MARK).map(([k,l])=>`<button class="${k}" data-dmark="${k}" data-s="${s.id}" aria-pressed="${(D.marks[s.id]||'P')===k}">${l}</button>`).join('')}</div></div>`).join('')}</div>`}
+  <div class="row"><button class="btn pri" data-ui="saveDia" ${D.asigs.length?'':'disabled'}>Guardar en ${D.asigs.length} materia${D.asigs.length===1?'':'s'}</button></div></div>`}
+function jRows(){const f=ui.jf,qq=ui.q.toLowerCase(),ids=new Set(secStu(true).map(s=>s.id)),rows=[];
+  S.lessons.forEach(l=>{if(l.sec!==ui.sec||l.sin||l.date<f.d1||l.date>f.d2||(f.asig!=='*'&&l.asig!==f.asig))return;
+    Object.entries(l.marks||{}).forEach(([sid,m])=>{if(!ids.has(sid)||!f.est.includes(m))return;const s=S.stu.find(x=>x.id===sid);if(qq&&!fullName(s).toLowerCase().includes(qq))return;rows.push({k:l.id+'|'+sid,l,s,m})})});
+  return rows.sort((a,b)=>b.l.date.localeCompare(a.l.date)||fullName(a.s).localeCompare(fullName(b.s))||a.l.asig.localeCompare(b.l.asig))}
+function vJust(){const g=grupo(ui.sec);if(!g)return`<div><p class="kick">Asistencia</p><h1>Ausencias y justificaciones</h1></div><div class="note i">Elija una institución y un grupo arriba para ver sus ausencias.</div>`;
+  if(!ui.jf){const t=new Date(),d=new Date(t);d.setDate(t.getDate()-30);ui.jf={d1:ymd(d),d2:ymd(t),asig:'*',est:'AFT',sel:new Set()}}
+  const f=ui.jf,rows=jRows(),an=n=>g.asigs.find(a=>a.id===n)?.nombre||n;f.sel=new Set([...f.sel].filter(k=>rows.some(r=>r.k===k)));
+  const nA=rows.filter(r=>r.m==='A').length,nSel=[...f.sel].filter(k=>rows.find(r=>r.k===k)?.m==='A').length;
+  return`<div><p class="kick">Asistencia · ${esc(iName())} · Grupo ${esc(g.nombre)}</p><h1>Ausencias y justificaciones</h1></div>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <div class="row" style="gap:12px;align-items:flex-end">
+   <label class="jf">Desde<input class="inp" type="date" id="jD1" value="${esc(f.d1)}"></label>
+   <label class="jf">Hasta<input class="inp" type="date" id="jD2" value="${esc(f.d2)}"></label>
+   <label class="jf">Materia<select class="sel" id="jAsig"><option value="*">Todas</option>${g.asigs.map(a=>`<option value="${esc(a.id)}"${a.id===f.asig?' selected':''}>${esc(a.nombre)}</option>`).join('')}</select></label>
+   <label class="jf">Mostrar<select class="sel" id="jEst">${[['AFT','Ausencias, fugas y tardías'],['A','Solo ausencias sin justificar'],['AF','Ausencias y fugas'],['T','Solo tardías'],['J','Ya justificadas']].map(([v,t])=>`<option value="${v}"${v===f.est?' selected':''}>${t}</option>`).join('')}</select></label>
+  </div>
+  <p class="kick">Para buscar un estudiante use el buscador de arriba. Los cambios se guardan al momento y se pueden deshacer.</p>
+  <div class="row" style="justify-content:space-between"><div class="row"><span class="pill" style="background:var(--bad);color:var(--bad-i)">${nA} sin justificar</span><span class="kick">${rows.length} registro${rows.length===1?'':'s'} en el rango</span></div>
+   <div class="row"><button class="btn" data-ui="jAll" ${nA?'':'disabled'}>Seleccionar ausencias sin justificar</button><button class="btn pri" data-ui="jJust" ${nSel?'':'disabled'}>Justificar seleccionadas (${nSel})</button><button class="btn" data-ui="jCsv" ${rows.length?'':'disabled'}>Descargar CSV</button></div></div>
+  <div class="scroll"><table class="jtab"><thead><tr><th style="width:2.5rem"><span class="sr">Elegir</span></th><th>Fecha</th><th>Estudiante</th><th>Materia</th><th>Lecc.</th><th>Estado</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr${r.m==='A'?' class="jA"':''}><td>${r.m==='A'?`<input type="checkbox" class="jchk" data-jk="${r.k}" ${f.sel.has(r.k)?'checked':''} aria-label="Elegir ${esc(fullName(r.s))} ${esc(corto(r.l.date))}">`:''}</td><td style="white-space:nowrap">${DIAC[parse(r.l.date).getDay()].slice(0,3)} ${esc(corto(r.l.date))}</td><td>${esc(fullName(r.s))}</td><td>${esc(an(r.l.asig))}</td><td>${esc(r.l.lec)}</td>
+   <td><select class="sel jsel" data-jk="${r.k}" aria-label="Estado de ${esc(fullName(r.s))}">${Object.entries(MARK).map(([k,t])=>`<option value="${k}"${k===r.m?' selected':''}>${k==='J'?'Justificada':t}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="6" class="kick" style="padding:18px">No hay ausencias ni tardías con estos filtros.</td></tr>'}
+  </tbody></table></div></section>`}
 function curLesson(){return S.lessons.find(l=>l.sec===ui.sec&&l.asig===ui.asig&&l.date===ui.date&&l.lec===ui.lec)}
 function vLista(){
+  if(ui.asub==='just')return asisTabs()+vJust();
+  if(ui.lsel.i&&ui.lsel.g&&ui.lsel.a==='__dia'&&grupo(ui.lsel.g))return asisTabs()+vDia();
   if(!ui.lsel.i||!ui.lsel.g||!ui.lsel.a){const I=inst(ui.lsel.i),g=ui.lsel.i?grupo(ui.lsel.g):null;
-    return`<div><p class="kick">Asistencia</p><h1>Pasar lista</h1></div>
+    return asisTabs()+`<div><p class="kick">Asistencia</p><h1>Pasar lista</h1></div>
     <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2><span class="step">1</span> Elija la institución</h2>
       <div class="chips">${S.insts.map(x=>`<button class="chip big" data-li="${esc(x.id)}" aria-pressed="${x.id===ui.lsel.i}">${esc(x.nombre)}</button>`).join('')||'<span class="kick">No tiene instituciones. Créelas en Mis grupos.</span>'}</div></section>
     <section class="card" style="display:flex;flex-direction:column;gap:12px;${I?'':'opacity:.55'}"><h2><span class="step">2</span> Elija el grupo</h2>
       ${I?`<div class="chips">${gOf(I.id).map(x=>`<button class="chip big" data-lg="${esc(x.id)}" aria-pressed="${x.id===ui.lsel.g}">${esc(x.nombre)}</button>`).join('')||'<span class="kick">Esta institución no tiene grupos. Créelos en Mis grupos.</span>'}</div>`:'<p class="kick">Primero elija la institución.</p>'}</section>
     <section class="card" style="display:flex;flex-direction:column;gap:12px;${g?'':'opacity:.55'}"><h2><span class="step">3</span> Elija la materia</h2>
-      ${g?`<div class="chips">${g.asigs.map(a=>`<button class="chip big" data-la="${esc(a.id)}">${esc(a.nombre)}</button>`).join('')||'<span class="kick">Este grupo no tiene materias. Agréguelas en Mis grupos.</span>'}</div>`:'<p class="kick">Primero elija el grupo.</p>'}</section>`}
+      ${g?`<div class="chips">${g.asigs.length>1?`<button class="chip big dia" data-la="__dia">Todo el día · una sola lista</button>`:''}${g.asigs.map(a=>`<button class="chip big" data-la="${esc(a.id)}">${esc(a.nombre)}</button>`).join('')||'<span class="kick">Este grupo no tiene materias. Agréguelas en Mis grupos.</span>'}</div>${g.asigs.length>1?'<p class="kick">"Todo el día" registra una sola vez la asistencia y la copia a las materias que el grupo tiene ese día según su horario.</p>':''}`:'<p class="kick">Primero elija el grupo.</p>'}</section>`}
   const L=curLesson();if(!ui.draft||ui.draft.key!==ui.sec+ui.asig+ui.date+ui.lec){const m={};secStu().forEach(s=>m[s.id]=L?.marks[s.id]||'P');ui.draft={key:ui.sec+ui.asig+ui.date+ui.lec,marks:m,sin:L?.sin||false,motivo:L?.motivo||''}}
   const D=ui.draft,st=secStu(),cnt={P:0,A:0,J:0,T:0,F:0};st.forEach(s=>cnt[D.marks[s.id]||'P']++);
   const hist=S.lessons.filter(l=>l.sec===ui.sec&&l.asig===ui.asig).sort((a,b)=>b.date.localeCompare(a.date)||b.lec.localeCompare(a.lec));
   const sum={};secStu(true).forEach(s=>sum[s.id]={s,A:0,J:0,T:0,F:0});hist.forEach(l=>{if(l.sin)return;Object.entries(l.marks).forEach(([id,m])=>{if(sum[id]&&m!=='P')sum[id][m]++})});
   const qq=ui.q.toLowerCase();const rows=Object.values(sum).filter(r=>!qq||fullName(r.s).toLowerCase().includes(qq)).sort((a,b)=>(b.A+b.F)-(a.A+a.F));
-  return`<div class="row" style="justify-content:space-between"><div><p class="kick">Asistencia</p><h1>Pasar lista · ${esc(gName())} · ${esc(aName())}</h1><p class="kick" style="margin-top:4px">${esc(iName())}</p></div><button class="btn" data-lreset="1">Cambiar grupo o materia</button></div>
+  return asisTabs()+`<div class="row" style="justify-content:space-between"><div><p class="kick">Asistencia</p><h1>Pasar lista · ${esc(gName())} · ${esc(aName())}</h1><p class="kick" style="margin-top:4px">${esc(iName())}</p></div><button class="btn" data-lreset="1">Cambiar grupo o materia</button></div>
   <div class="card" style="display:flex;flex-direction:column;gap:14px">
   <div class="row"><label class="row" style="gap:6px;font-size:0.875rem">Fecha <input class="inp" type="date" id="fDate" value="${esc(ui.date)}"></label>
   <label class="row" style="gap:6px;font-size:0.875rem">Lecciones <select class="sel" id="fLec">${['1-2','3-4','5-6','Día completo'].map(x=>`<option${x===ui.lec?' selected':''}>${x}</option>`).join('')}</select></label>
@@ -697,11 +766,11 @@ function vEst(){
   const _gcOld=[].map(g=>{const n=S.stu.filter(s=>s.sec===g.id).length,cur=g.id===ui.sec;return`<div class="gcard${cur?' on':''}">
     <div class="row" style="justify-content:space-between"><button class="gname" data-pickg="${esc(g.id)}">${esc(g.nombre)}</button><span class="kick">${n} estudiantes</span></div>
     <div class="chips">${g.asigs.map(a=>`<span class="achip${cur&&a.id===ui.asig?' on':''}"><button data-pick="${esc(g.id)}|${esc(a.id)}">${esc(a.nombre)}</button><button class="x" data-dela="${esc(g.id)}|${esc(a.id)}" aria-label="Quitar ${esc(a.nombre)} de ${esc(g.nombre)}">✕</button></span>`).join('')||'<span class="kick">Sin asignaturas</span>'}</div>
-    <form class="row aForm" data-g="${esc(g.id)}" style="gap:6px"><input class="inp" name="a" placeholder="Nueva asignatura" aria-label="Nueva asignatura para ${esc(g.nombre)}" maxlength="40" style="flex:1 1 140px;height:40px"><button class="btn" style="height:40px">+ Asignatura</button>${n?'':`<button type="button" class="btn danger" style="height:40px" data-delg="${esc(g.id)}">Eliminar grupo</button>`}</form></div>`}).join('');
+    <form class="row aForm" data-g="${esc(g.id)}" style="gap:6px"><input class="inp" name="a" placeholder="Nueva asignatura" aria-label="Nueva asignatura para ${esc(g.nombre)}" maxlength="40" style="flex:1 1 140px;height:40px"><button class="btn" style="height:40px">+ Asignatura</button><button type="button" class="btn" style="height:40px" data-ui="hor" data-g="${esc(g.id)}">Horario</button>${n?'':`<button type="button" class="btn danger" style="height:40px" data-delg="${esc(g.id)}">Eliminar grupo</button>`}</form></div>`}).join('');
   const gcard=g=>{const n=S.stu.filter(s=>s.sec===g.id).length,cur=g.id===ui.sec;return`<div class="gcard${cur?' on':''}">
     <div class="row" style="justify-content:space-between"><button class="gname" data-pickg="${esc(g.id)}">${esc(g.nombre)}</button><span class="kick">${n} estudiantes</span></div>
     <div class="chips">${g.asigs.map(a=>`<span class="achip${cur&&a.id===ui.asig?' on':''}"><button data-pick="${esc(g.id)}|${esc(a.id)}">${esc(a.nombre)}</button><button class="x" data-dela="${esc(g.id)}|${esc(a.id)}" aria-label="Quitar ${esc(a.nombre)} de ${esc(g.nombre)}">✕</button></span>`).join('')||'<span class="kick">Sin asignaturas</span>'}</div>
-    <form class="row aForm" data-g="${esc(g.id)}" style="gap:6px"><input class="inp" name="a" placeholder="Nueva asignatura" aria-label="Nueva asignatura para ${esc(g.nombre)}" maxlength="40" style="flex:1 1 140px;height:40px"><button class="btn" style="height:40px">+ Asignatura</button>${n?'':`<button type="button" class="btn danger" style="height:40px" data-delg="${esc(g.id)}">Eliminar grupo</button>`}</form></div>`};
+    <form class="row aForm" data-g="${esc(g.id)}" style="gap:6px"><input class="inp" name="a" placeholder="Nueva asignatura" aria-label="Nueva asignatura para ${esc(g.nombre)}" maxlength="40" style="flex:1 1 140px;height:40px"><button class="btn" style="height:40px">+ Asignatura</button><button type="button" class="btn" style="height:40px" data-ui="hor" data-g="${esc(g.id)}">Horario</button>${n?'':`<button type="button" class="btn danger" style="height:40px" data-delg="${esc(g.id)}">Eliminar grupo</button>`}</form></div>`};
   const icards=S.insts.map(I=>{const gs=gOf(I.id);return`<div class="icard${I.id===ui.inst?' on':''}">
     <div class="row" style="justify-content:space-between"><input class="inp iname" data-iname="${esc(I.id)}" value="${esc(I.nombre)}" aria-label="Nombre de la institución" maxlength="80"><div class="row"><span class="kick">${gs.length} grupo${gs.length===1?'':'s'}</span>${gs.length?'':`<button class="btn danger" style="height:40px" data-deli="${esc(I.id)}">Eliminar institución</button>`}</div></div>
     <div class="ggrid">${gs.map(gcard).join('')||'<p class="kick">Sin grupos todavía.</p>'}</div>
@@ -803,7 +872,7 @@ function render(){
   {const v=$('#view');if(v.dataset.v!==ui.view){const o=VIEWS.map(x=>x[0]),a=o.indexOf(v.dataset.v),b=o.indexOf(ui.view);v.style.setProperty('--dx',a<0||b<0?'0px':(b>a?'24px':'-24px'));v.style.setProperty('--dy',a<0?'8px':'0px');v.dataset.v=ui.view;v.style.animation='none';void v.offsetWidth;v.style.animation=''}}
   $('#view').innerHTML=({inicio:vInicio,lista:vLista,estudiantes:vEst,encargados:vEnc,evaluacion:vEval,reportes:vRep})[ui.view]();
 }
-function go(v,keep){if(v==='lista'&&!keep)ui.lsel={i:null,g:null,a:null};ui.view=v;try{history.replaceState(null,'','#'+v)}catch(e){try{location.hash=v}catch(_){}}render();window.scrollTo(0,0)}
+function go(v,keep){if(v==='lista'&&!keep){ui.lsel={i:null,g:null,a:null};ui.asub='lista'}ui.view=v;try{history.replaceState(null,'','#'+v)}catch(e){try{location.hash=v}catch(_){}}render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==ui.view&&VIEWS.some(v=>v[0]===h)){if(h==='lista')ui.lsel={i:null,g:null,a:null};ui.view=h;render()}});
 
 const find=(id)=>{for(const co of cfgOf().comps){if(co.id===id)return{co};const a=co.acts.find(a=>a.id===id);if(a)return{co,a}}return{}};
@@ -831,6 +900,7 @@ document.addEventListener('click',e=>{
   if(d.golista){go('lista');return}
   if(d.li){ui.inst=d.li;ui.sec=null;ui.asig=null;ui.lsel={i:d.li,g:null,a:null};ui.draft=null;render();return}
   if(d.lg){ui.sec=d.lg;ui.asig=null;ui.lsel={i:ui.lsel.i,g:d.lg,a:null};ui.draft=null;render();return}
+  if(d.la==='__dia'){ui.lsel.a='__dia';ui.ddraft=null;ui.ddate=ui.ddate||ymd(new Date());render();window.scrollTo(0,0);return}
   if(d.la){ui.asig=d.la;ui.lsel.a=d.la;ui.draft=null;render();window.scrollTo(0,0);return}
   if(d.lreset){ui.lsel={i:null,g:null,a:null};ui.draft=null;render();return}
   if(d.go){go(d.go);return}
@@ -1081,14 +1151,14 @@ function mejorar(ov){const dlg=ov.querySelector('.dlg');if(!dlg||ov._ui)return;o
     else stop=spring(y,0,vel,{response:.35,damping:vel<-300?.8:1},setY,()=>{stop=null})};
   dlg.addEventListener('pointerup',soltar);dlg.addEventListener('pointercancel',soltar);
 }
-function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm]')].find(b=>b.offsetParent!==null)}
+function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor]')].find(b=>b.offsetParent!==null)}
 function cerrable(ov){return!!botonCerrar(ov)}
 function cerrar(ov){const b=botonCerrar(ov);if(b)b.click();else ov.hidden=true}
 document.querySelectorAll('.ovl').forEach(mejorar);
 /* 9. Barra superior con material al desplazar */
 const topb=document.querySelector('.top');const alDesplazar=()=>topb.classList.toggle('scrolled',scrollY>6);addEventListener('scroll',alDesplazar,{passive:true});alDesplazar();
 /* 12. Confirmación táctil breve al marcar asistencia (Android; en iPhone el navegador no lo permite) */
-document.addEventListener('click',e=>{if(e.target.closest('[data-mark]')&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-mark],[data-dmark]')&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});
 /* 15. Tema: Claro, Oscuro o Automático (se guarda aparte del cuaderno) */
 const pintarTema=()=>{let t='auto';try{t=localStorage.getItem('ca-tema')||'auto'}catch(_){}document.querySelectorAll('#temaSeg [data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===t))};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(!b)return;const t=b.dataset.tema;try{t==='auto'?localStorage.removeItem('ca-tema'):localStorage.setItem('ca-tema',t)}catch(_){}
@@ -1113,6 +1183,40 @@ function abrirEncargados(id){const s=S.stu.find(x=>x.id===id);if(!s)return;$('#t
     ${vacio?'<p class="kick">Sin registrar. Toque "Editar datos" para agregarlo.</p>':`<dl class="enc-d"><dt>Nombre completo</dt><dd>${esc(e.nombre||'—')}</dd><dt>Identificación</dt><dd style="font-variant-numeric:tabular-nums">${esc(e.ident||'—')}</dd><dt>Teléfono</dt><dd style="font-variant-numeric:tabular-nums">${esc(e.tel||'—')}</dd></dl>
     ${href?`<a class="btn ghost enc-call" href="${esc(href)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Llamar a ${esc((e.nombre||'').split(' ')[0]||'encargado')}</a>`:''}`}</section>`}).join('');
   $('#tutOv').hidden=false}
+let horG=null;
+function abrirHorario(gid){const g=grupo(gid);if(!g)return;horG=gid;$('#horT').textContent=g.nombre;
+  $('#horBody').innerHTML=[1,2,3,4,5].map(wd=>`<div class="hor-d"><p>${DIAC[wd]}</p><div class="chips">${g.asigs.map(a=>`<label class="hor-c"><input type="checkbox" data-hd="${wd}" value="${esc(a.id)}"${(g.horario?.[wd]||[]).includes(a.id)?' checked':''}> ${esc(a.nombre)}</label>`).join('')||'<span class="kick">Sin materias</span>'}</div></div>`).join('');
+  $('#horOv').hidden=false}
+document.addEventListener('click',e=>{if(!S)return;const t=e.target;
+  const tab=t.closest('[data-asub]');if(tab){ui.asub=tab.dataset.asub;if(ui.asub==='lista'&&!ui.lsel.i)ui.lsel={i:null,g:null,a:null};render();return}
+  const hb=t.closest('[data-ui=hor]');if(hb){abrirHorario(hb.dataset.g);return}
+  if(t.closest('[data-ui=closeHor]')){$('#horOv').hidden=true;return}
+  if(t.closest('[data-ui=saveHor]')){const g=grupo(horG);if(!g)return;const prev=g.horario?JSON.parse(JSON.stringify(g.horario)):undefined;const hor={};
+    [1,2,3,4,5].forEach(wd=>hor[wd]=[...document.querySelectorAll(`#horBody [data-hd="${wd}"]:checked`)].map(x=>x.value));g.horario=hor;save();$('#horOv').hidden=true;ui.ddraft=null;
+    toast('Horario de '+g.nombre+' guardado.',()=>{if(prev)g.horario=prev;else delete g.horario});render();return}
+  const dm=t.closest('[data-dmark]');if(dm&&ui.ddraft){ui.ddraft.marks[dm.dataset.s]=dm.dataset.dmark;render();return}
+  const da=t.closest('[data-dasig]');if(da&&ui.ddraft&&!da.disabled){const L=ui.ddraft.asigs,a=da.dataset.dasig;ui.ddraft.asigs=L.includes(a)?L.filter(x=>x!==a):[...L,a];render();return}
+  if(t.closest('[data-ui=saveDia]')&&ui.ddraft){const g=grupo(ui.lsel.g),D=ui.ddraft,date=ui.ddate,antes=JSON.parse(JSON.stringify(S.lessons));let n=0;
+    D.asigs.forEach(a=>{if(S.lessons.some(l=>l.sec===g.id&&l.asig===a&&l.date===date&&l.lec!=='Día completo'))return;
+      const rec={sec:g.id,asig:a,date,lec:'Día completo',sin:D.sin,motivo:D.sin?D.motivo||'Feriado':'',marks:D.sin?{}:{...D.marks}};
+      const L=S.lessons.find(l=>l.sec===g.id&&l.asig===a&&l.date===date&&l.lec==='Día completo');if(L)Object.assign(L,rec);else S.lessons.push({id:uid(),...rec});n++});
+    save();ui.ddraft=null;toast(`Asistencia del ${corto(date)} guardada en ${n} materia${n===1?'':'s'} de ${g.nombre}.`,()=>{S.lessons=antes;ui.ddraft=null});render();return}
+  if(t.closest('[data-ui=jAll]')&&ui.jf){jRows().filter(r=>r.m==='A').forEach(r=>ui.jf.sel.add(r.k));render();return}
+  if(t.closest('[data-ui=jJust]')&&ui.jf){const ks=[...ui.jf.sel],antes=[];ks.forEach(k=>{const[lid,sid]=k.split('|');const l=S.lessons.find(x=>x.id===lid);if(l&&l.marks[sid]==='A'){antes.push([l,sid]);l.marks[sid]='J'}});
+    ui.jf.sel=new Set();save();toast(`${antes.length} ausencia${antes.length===1?'':'s'} justificada${antes.length===1?'':'s'}.`,()=>antes.forEach(([l,sid])=>l.marks[sid]='A'));render();return}
+  if(t.closest('[data-ui=jCsv]')&&ui.jf){const g=grupo(ui.sec),an=n=>g.asigs.find(a=>a.id===n)?.nombre||n,q=v=>'"'+String(v).replace(/"/g,'""')+'"',lbl={P:'Presente',A:'Ausencia injustificada',J:'Ausencia justificada',T:'Tardía',F:'Fuga'};
+    const txt='\ufeff'+[['Fecha','Estudiante','Identificación','Materia','Lecciones','Estado'],...jRows().map(r=>[r.l.date,fullName(r.s),normId(r.s),an(r.l.asig),r.l.lec,lbl[r.m]])].map(l=>l.map(q).join(';')).join('\n');
+    dl(`Ausencias-${fileSafe(g.nombre)}-${ui.jf.d1}-a-${ui.jf.d2}.csv`,txt);return}
+});
+document.addEventListener('change',e=>{if(!S)return;const t=e.target;
+  if(t.id==='fDDate'){ui.ddate=t.value||ymd(new Date());ui.ddraft=null;render();return}
+  if(t.id==='fDSin'&&ui.ddraft){ui.ddraft.sin=t.checked;render();return}
+  if(t.id==='fDMot'&&ui.ddraft){ui.ddraft.motivo=t.value;return}
+  if(ui.jf&&['jD1','jD2','jAsig','jEst'].includes(t.id)){ui.jf[{jD1:'d1',jD2:'d2',jAsig:'asig',jEst:'est'}[t.id]]=t.value||ui.jf[{jD1:'d1',jD2:'d2'}[t.id]];render();return}
+  if(t.classList.contains('jchk')&&ui.jf){t.checked?ui.jf.sel.add(t.dataset.jk):ui.jf.sel.delete(t.dataset.jk);render();return}
+  if(t.classList.contains('jsel')){const[lid,sid]=t.dataset.jk.split('|');const l=S.lessons.find(x=>x.id===lid);if(!l)return;const old=l.marks[sid];l.marks[sid]=t.value;save();
+    const s=S.stu.find(x=>x.id===sid);toast(`${fullName(s)} · ${corto(l.date)}: ${MARK[t.value]==='Justif.'?'Justificada':MARK[t.value]}.`,()=>{l.marks[sid]=old});render();return}
+});
 function pintarContexto(){const t=$('#ctxTxt');if(!t)return;const top=document.querySelector('.top');if(top)top.dataset.v=ui.view;
   t.textContent=[iName(),grupo(ui.sec)?gName():'',ui.asig?aName():'',ui.per==='1'?'I período':'II período'].filter(Boolean).join(' · ')}
 }
