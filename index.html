@@ -327,6 +327,7 @@ body{letter-spacing:-.008em}
 .segc.tema{grid-template-columns:repeat(3,1fr)}
 /* Asistencia: pestañas, día completo, horario y justificaciones */
 .asis-tabs{max-width:440px;grid-template-columns:1fr 1fr!important}.asis-tabs span{display:none}
+.alerta-cfg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.875rem}.alerta-cfg .inp.sm{width:4.5rem;height:36px}
 .asis-tabs button{height:auto;min-height:2.125rem;padding:6px 10px;line-height:1.2}
 .chip.dia{background:var(--pri-t);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 35%,transparent);font-weight:600}
 .chip:disabled{opacity:.5;cursor:not-allowed}
@@ -501,6 +502,18 @@ body{letter-spacing:-.008em}
 <div id="horBody" class="hor-grid"></div>
 <div class="row" style="justify-content:flex-end"><button class="btn" data-ui="closeHor">Cancelar</button><button class="btn pri" data-ui="saveHor">Guardar horario</button></div>
 </div></div>
+<div class="ovl" id="copyOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="copyT" style="max-width:560px;max-height:88vh;overflow:auto">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Copiar la configuración de evaluación</p><h2 id="copyT">—</h2></div><button class="gear" data-ui="closeCopy" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="copyBody" style="display:flex;flex-direction:column;gap:12px"></div>
+<div class="row" style="justify-content:flex-end"><button class="btn" data-ui="closeCopy">Cancelar</button><button class="btn pri" data-ui="doCopy">Copiar</button></div></div></div>
+<div class="ovl" id="instOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="instT" style="max-width:520px;max-height:88vh;overflow:auto">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Datos para los reportes en PDF</p><h2 id="instT">—</h2></div><button class="gear" data-ui="closeInst" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="instBody" style="display:flex;flex-direction:column;gap:12px"></div>
+<div class="row" style="justify-content:flex-end"><button class="btn" data-ui="closeInst">Cancelar</button><button class="btn pri" data-ui="saveInst">Guardar datos</button></div></div></div>
+<div class="ovl" id="impOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="impT" style="max-width:520px;max-height:88vh;overflow:auto">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Importar notas desde Excel</p><h2 id="impT">Revise antes de aplicar</h2></div><button class="gear" data-ui="closeImp" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="impBody" style="display:flex;flex-direction:column;gap:10px"></div>
+<div class="row" style="justify-content:flex-end"><button class="btn" data-ui="closeImp">Cancelar</button><button class="btn pri" data-ui="impOk" id="impOkB">Aplicar notas</button></div></div></div>
 <div class="ovl" id="tutOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tutT" style="max-width:520px">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Encargado Legal</p><h2 id="tutT">—</h2></div><button class="gear" data-ui="closeTut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="tutBody" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -517,6 +530,7 @@ body{letter-spacing:-.008em}
 
 <script src="vendor/supabase-2.119.2.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ"></script>
 <script src="vendor/jspdf-2.5.1.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" defer></script>
+<script src="vendor/fflate-0.8.2.min.js" integrity="sha384-DT0Ls0mO7JmjTnT+oBuMhEJzYJO1zUqzuuMXNdnOmOQRIpN2BgSjvBV/j50NngIT" defer></script>
 <script src="vendor/jspdf-autotable-3.8.2.min.js" integrity="sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3" defer></script>
 <script>
 {
@@ -674,6 +688,7 @@ function vInicio(){
   if(gi.bad)pend.push(['evaluacion',gi.bad+' notas fuera de rango']);
   if(compSum(c)!==100)pend.push(['config','Los componentes suman '+compSum(c)+' %, no 100 %']);
   if(inc.length)pend.push(['estudiantes',inc.length+' estudiantes con datos incompletos']);
+  const enSeg=filasAsis().filter(enAlerta).length;if(enSeg)pend.push(['lista',enSeg+(enSeg===1?' estudiante':' estudiantes')+' en seguimiento por asistencia · '+aName()]);
   return`<div><p class="kick">${esc(largo(today).replace(/^./,m=>m.toUpperCase()))}</p><h1>${esc(saludo())}, ${esc(nombreCorto())}</h1></div>
   <div class="hero"><div><p style="font-size:0.8125rem;opacity:.85">Lección de ahora</p><p class="big">${esc(gName())} · ${esc(aName())}</p><p>${secStu().length} estudiantes activos${hoyHecha?' · lista de hoy ya registrada':''}</p></div><button class="btn" data-golista="1">${hoyHecha?'Ver o corregir lista':'Pasar lista'}</button></div>
   <div class="chips" aria-label="Mis clases">${S.grupos.flatMap(g=>g.asigs.map(a=>`<button class="chip" data-pick="${esc(g.id)}|${esc(a.id)}" aria-pressed="${g.id===ui.sec&&a.id===ui.asig}">${esc(g.nombre)} · ${esc(a.nombre)}</button>`)).join('')}</div>
@@ -758,7 +773,7 @@ function vLista(){
   <div class="grid2"><section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Historial</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Lecc.</th><th class="n">Aus.</th><th class="n">Tard.</th><th></th></tr></thead><tbody>
   ${hist.map(l=>{const v=Object.values(l.marks);return`<tr><td>${esc(corto(l.date))}</td><td>${esc(l.lec)}</td>${l.sin?`<td colspan="2"><span class="pill" style="background:var(--fill)">Sin clase · ${esc(l.motivo)}</span></td>`:`<td class="n">${v.filter(m=>m==='A'||m==='F').length}</td><td class="n">${v.filter(m=>m==='T').length}</td>`}<td><button class="btn" style="height:36px;padding:0 12px" data-open="${l.id}">Abrir</button></td></tr>`}).join('')||'<tr><td colspan="5" class="kick">Aún no hay registros.</td></tr>'}</tbody></table></div></section>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Resumen por estudiante</h2><div class="scroll"><table><thead><tr><th>Estudiante</th><th class="n">Ausencias</th><th class="n">Justif.</th><th class="n">Tardías</th><th class="n">Fugas</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td>${esc(fullName(r.s))}${r.A+r.F>=3?' <span class="pill" style="background:var(--warn);color:var(--warn-i)">Seguimiento</span>':''}</td><td class="n">${r.A}</td><td class="n">${r.J}</td><td class="n">${r.T}</td><td class="n">${r.F}</td></tr>`).join('')}</tbody></table></div><p class="kick">"Seguimiento" aparece con 3 o más ausencias injustificadas o fugas. El umbral real es una regla por confirmar.</p></section></div>`}
+  ${rows.map(r=>`<tr><td>${esc(fullName(r.s))}${enAlerta(r)?' <span class="pill" style="background:var(--warn);color:var(--warn-i)">Seguimiento</span>':''}</td><td class="n">${r.A}</td><td class="n">${r.J}</td><td class="n">${r.T}</td><td class="n">${r.F}</td></tr>`).join('')}</tbody></table></div>${alertaForm()}</section></div>`}
 
 function vEst(){
   const all=secStu(true),qq=ui.q.toLowerCase();
@@ -775,7 +790,7 @@ function vEst(){
     <div class="chips">${g.asigs.map(a=>`<span class="achip${cur&&a.id===ui.asig?' on':''}"><button data-pick="${esc(g.id)}|${esc(a.id)}">${esc(a.nombre)}</button><button class="x" data-dela="${esc(g.id)}|${esc(a.id)}" aria-label="Quitar ${esc(a.nombre)} de ${esc(g.nombre)}">✕</button></span>`).join('')||'<span class="kick">Sin asignaturas</span>'}</div>
     <form class="row aForm" data-g="${esc(g.id)}" style="gap:6px"><input class="inp" name="a" placeholder="Nueva asignatura" aria-label="Nueva asignatura para ${esc(g.nombre)}" maxlength="40" style="flex:1 1 140px;height:40px"><button class="btn" style="height:40px">+ Asignatura</button><button type="button" class="btn" style="height:40px" data-ui="hor" data-g="${esc(g.id)}">Horario</button>${n?'':`<button type="button" class="btn danger" style="height:40px" data-delg="${esc(g.id)}">Eliminar grupo</button>`}</form></div>`};
   const icards=S.insts.map(I=>{const gs=gOf(I.id);return`<div class="icard${I.id===ui.inst?' on':''}">
-    <div class="row" style="justify-content:space-between"><input class="inp iname" data-iname="${esc(I.id)}" value="${esc(I.nombre)}" aria-label="Nombre de la institución" maxlength="80"><div class="row"><span class="kick">${gs.length} grupo${gs.length===1?'':'s'}</span>${gs.length?'':`<button class="btn danger" style="height:40px" data-deli="${esc(I.id)}">Eliminar institución</button>`}</div></div>
+    <div class="row" style="justify-content:space-between"><input class="inp iname" data-iname="${esc(I.id)}" value="${esc(I.nombre)}" aria-label="Nombre de la institución" maxlength="80"><div class="row"><button type="button" class="btn" style="height:40px" data-ui="instData" data-i="${esc(I.id)}">Datos para reportes${I.cod||I.logo?' ✓':''}</button><span class="kick">${gs.length} grupo${gs.length===1?'':'s'}</span>${gs.length?'':`<button class="btn danger" style="height:40px" data-deli="${esc(I.id)}">Eliminar institución</button>`}</div></div>
     <div class="ggrid">${gs.map(gcard).join('')||'<p class="kick">Sin grupos todavía.</p>'}</div>
     <form class="row gForm" data-i="${esc(I.id)}" style="gap:6px"><input class="inp" name="g" placeholder="Nuevo grupo, p. ej. CUARTO AÑO-1" aria-label="Nuevo grupo para ${esc(I.nombre)}" maxlength="30" style="flex:1 1 220px"><button class="btn pri">+ Grupo</button></form></div>`}).join('');
   const groupsCard=`<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:space-between"><h2>Mis instituciones y grupos</h2>
@@ -829,7 +844,7 @@ function vEval(){
   ${c.comps.map((co,i)=>`<div class="comp"><div class="head"><span style="width:12px;height:12px;border-radius:3px;background:${cols[i%cols.length]}"></span><input class="inp" style="flex:1 1 180px" value="${esc(co.name)}" data-cn="${co.id}" aria-label="Nombre del componente"><label class="row" style="gap:4px">%<input class="inp sm" type="number" min="0" max="100" value="${co.pct}" data-cp="${co.id}" aria-label="Porcentaje de ${esc(co.name)}"></label><select class="sel" style="height:40px" data-ct="${co.id}" aria-label="Forma de registro de ${esc(co.name)}"><option value="puntos"${co.tipo!=='nota'?' selected':''}>Registro por puntos</option><option value="nota"${co.tipo==='nota'?' selected':''}>Nota y porcentaje</option></select><button class="btn" data-addact="${co.id}">+ ${co.tipo==='nota'?'Entrada':'Actividad'}</button><button class="btn danger" data-delcomp="${co.id}" aria-label="Eliminar componente ${esc(co.name)}">Eliminar</button></div>
   <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad">${co.tipo==='nota'?'':`<label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>`}${usaW(c,co)?`<label class="row" style="gap:4px">Porcentaje<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>`).join('')||'<p class="kick">Agregue al menos una entrada.</p>'}</div>${usaW(c,co)?`<div class="row" style="font-size:0.875rem"><span class="pill" style="background:${Math.abs(wSum(co)-co.pct)<=0.01?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">${co.acts.length} entrada${co.acts.length===1?'':'s'} · suman ${fmt(wSum(co))} % de ${fmt(+co.pct)} %</span>${co.acts.length?`<button class="btn" style="height:36px" data-split="${co.id}">Repartir ${fmt(+co.pct)} % en partes iguales</button>`:''}</div>`:''}</div>`).join('')}
   ${wErr.length?`<div class="note b">${wErr.map(x=>`Las entradas de ${esc(x.name)} suman ${fmt(wSum(x))} %; deben sumar ${fmt(+x.pct)} %.`).join(' ')}</div>`:''}
-  <div class="row"><button class="btn ghost" data-act="addComp">+ Componente</button><button class="btn" data-act="copyCfg">Copiar a otros grupos con esta asignatura</button></div>
+  <div class="row"><button class="btn ghost" data-act="addComp">+ Componente</button><button class="btn" data-act="copyCfg">Copiar esta configuración a otros grupos…</button></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
   <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8125rem;font-weight:700">Valor de las actividades<select class="sel" id="cModo"><option value="puntos"${c.modo==='puntos'?' selected':''}>Repartir según los puntos</option><option value="manual"${c.modo==='manual'?' selected':''}>Porcentaje manual por actividad</option></select></label>
   <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8125rem;font-weight:700">Redondeo de la nota<select class="sel" id="cRed"><option value="entero"${c.redondeo==='entero'?' selected':''}>A entero (0,5 sube)</option><option value="decimal"${c.redondeo==='decimal'?' selected':''}>A un decimal</option><option value="ninguno"${c.redondeo==='ninguno'?' selected':''}>A dos decimales (como el SEA)</option></select></label>
@@ -838,7 +853,7 @@ function vEval(){
   <p class="kick">Los valores iniciales son ejemplos editables. Confirme las reglas con su centro educativo y la normativa vigente.</p></section>`}
   ${c0.acsOn&&!esqA?`<div class="note i">Los estudiantes con ACS se califican en la pestaña "Estudiantes con ACS", con sus propias actividades.</div>`:''}
   <section class="card" style="display:flex;flex-direction:column;gap:12px;padding:18px 12px">
-  <div class="row" style="justify-content:space-between;padding:0 6px"><h2>Registro de notas</h2><div class="row">${c.comps.filter(co=>co.tipo==='nota').map(co=>`<button class="btn" ${esqA?'data-addacs':'data-addact'}="${co.id}">+ Entrada de ${esc(co.name.toLowerCase())}</button>`).join('')}<span class="kick">Se guarda al salir de cada celda</span></div></div>
+  <div class="row" style="justify-content:space-between;padding:0 6px"><h2>Registro de notas</h2><div class="row">${c.comps.filter(co=>co.tipo==='nota').map(co=>`<button class="btn" ${esqA?'data-addacs':'data-addact'}="${co.id}">+ Entrada de ${esc(co.name.toLowerCase())}</button>`).join('')}<button class="btn" data-ui="xlsxOut">Descargar en Excel</button><button class="btn" data-ui="xlsxIn">Importar desde Excel</button><input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><span class="kick">Se guarda al salir de cada celda</span></div></div>
   ${gi.emp||gi.bad?`<div class="note w">Antes de cerrar el período: ${gi.emp} notas vacías y ${gi.bad} fuera de rango. Las celdas están marcadas.</div>`:'<div class="note o">No faltan notas en este período.</div>'}
   <div class="scroll"><table class="gridn"><thead><tr><th rowspan="2" style="text-align:left">Estudiante</th>${head1}<th rowspan="2">Nota</th><th rowspan="2">Eximido</th><th rowspan="2">Aplazado</th></tr><tr>${head2}</tr></thead><tbody>
   ${st.filter(s=>!qq||fullName(s).toLowerCase().includes(qq)).map(s=>{const k=cond(s),r=k.r,m=k.mn;return`<tr><td class="nmc">${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td>${c.comps.map(co=>co.acts.length?co.acts.map(a=>{const x=cell(a,s);const n=x.st==='ok'?notaDe(x,a):null;const sub=n==null?'&nbsp;':co.tipo==='nota'?nTxt(n/100*(+a.w||0))+' %':'nota '+nTxt(n);return`<td class="${x.st}" style="text-align:center"><input inputmode="decimal" value="${x.v??''}" data-g="${a.id}" data-s="${s.id}" aria-label="${esc(a.name)} de ${esc(fullName(s))}, ${co.tipo==='nota'?'nota de 0 a 100':'máximo '+a.pts+' puntos'}" title="${x.st==='bad'?'Fuera de rango: máximo '+a.pts:x.st==='emp'?'Nota vacía':''}"><small class="sub${n!=null&&n>=exT?' hi':''}">${sub}</small></td>`}).join(''):'<td></td>').join('')}<td class="fin" style="${r.final!=null&&r.final<m?'color:var(--bad-i)':''}">${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmtN(r.final,c.redondeo)}</td><td class="flag" title="${esc(k.why)}"><span class="chk${k.exi?' on':''}" role="img" aria-label="Eximido: ${k.exi?'sí':'no'}. ${esc(k.why)}">${k.exi?'✓':''}</span></td><td class="flag${k.apl?' ap':''}" title="${esc(k.whyA)}"><span class="chk${k.apl?' on bad':''}" role="img" aria-label="Aplazado: ${k.apl?'sí':'no'}. ${esc(k.whyA)}">${k.apl?'✓':''}</span></td></tr>`}).join('')}</tbody></table></div>
@@ -930,7 +945,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==
 const find=(id)=>{const c=cfgOf();for(const co of c.comps){if(co.id===id)return{co};let a=co.acts.find(a=>a.id===id);if(a)return{co,a,arr:co.acts};const L=(c.acsActs||{})[co.id];if(L){a=L.find(a=>a.id===id);if(a)return{co,a,arr:L}}}return{}};
 async function dl(name,data){
   if(!window.claude?.use){/* GitHub Pages u otro hosting: descarga normal del navegador */
-    const type=name.endsWith('.pdf')?'application/pdf':'text/csv;charset=utf-8';
+    const type=name.endsWith('.pdf')?'application/pdf':name.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv;charset=utf-8';
     const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Archivo listo: '+name);return}
   const d=await window.claude.use('downloads').catch(()=>null);if(!d){toast('Las descargas no están disponibles aquí. Use "Copiar CSV".');return}
   try{await d.save({filename:name,data});toast('Archivo listo: '+name)}catch(e){toast(e?.code==='declined'?'Descarga cancelada.':'No se pudo descargar ('+(e?.code||'error')+').')}}
@@ -938,8 +953,7 @@ async function dl(name,data){
 function withAsig(a,fn){const prev=ui.asig;ui.asig=a;try{return fn()}finally{ui.asig=prev}}
 function pdfInd(list){const J=window.jspdf;if(!J){toast('El generador de PDF aún está cargando; intente de nuevo.');return}
   const g=grupo(ui.sec),doc=new J.jsPDF(),t=ymd(new Date()),W=doc.internal.pageSize.getWidth(),mn=condMin(g),lbl={A:'Ausencias injustificadas',J:'Justificadas',T:'Tardías',F:'Fugas'};
-  list.forEach((s,ix)=>{if(ix)doc.addPage();let y=16;
-    doc.setFontSize(13);doc.text(iName(),14,y);y+=6;doc.setFontSize(10);doc.text('Informe individual · Curso lectivo '+t.slice(0,4)+' · generado '+corto(t)+'/'+t.slice(0,4),14,y);y+=8;
+  list.forEach((s,ix)=>{if(ix)doc.addPage();let y=encabezadoPDF(doc,inst(g.inst),'Informe individual · Curso lectivo '+t.slice(0,4)+' · generado '+corto(t)+'/'+t.slice(0,4))+2;
     doc.setFontSize(12);doc.text(fullName(s),14,y);y+=6;doc.setFontSize(10);doc.text('Identificación: '+(normId(s)||'—')+'   ·   Grupo: '+g.nombre+(s.acs?'   ·   Apoyo curricular significativo':''),14,y);y+=4;
     const notas=g.asigs.map(a=>withAsig(a.id,()=>{if(!S.cfg[ckey('1')]&&!S.cfg[ckey('2')])return[a.nombre,'—','—','—','Sin configurar'];const c=S.cfg[ckey('1')]||S.cfg[ckey('2')],r1=calc(s,'1'),r2=calc(s,'2'),m=c.min===''||c.min==null?65:+c.min;
       const fin=[r1,r2].filter(x=>!x.inc).map(x=>x.final),prom=fin.length===2?(fin[0]+fin[1])/2:null;
@@ -957,9 +971,8 @@ function pdfInd(list){const J=window.jspdf;if(!J){toast('El generador de PDF aú
   dl(list.length===1?`informe-${fileSafe(fullName(list[0]))}.pdf`:`informes-${fileSafe(g.nombre)}.pdf`,doc.output('arraybuffer'))}
 function pdf(){const J=window.jspdf;if(!J){toast('El generador de PDF aún está cargando; intente de nuevo.');return}
   const{c,rows}=reportData(),doc=new J.jsPDF({orientation:'landscape'}),t=ymd(new Date());
-  doc.setFontSize(14);doc.text(iName(),14,16);doc.setFontSize(10);
-  doc.text(`Reporte de notas · ${ui.per==='1'?'I':'II'} período · Curso lectivo ${t.slice(0,4)} · Grupo ${gName()} · ${aName()} · generado ${corto(t)}`,14,23);
-  doc.autoTable({startY:28,head:[['Identificación','Estudiante',...c.comps.map(x=>x.name+' ('+x.pct+' %)'),'Nota','Condición']],body:rows.map(({s,r,k})=>[normId(s),fullName(s),...r.parts.map(p=>p==null?'—':fmt(p,true)),r.final==null?'Incompleta':fmtN(r.final,c.redondeo),condTxt(k)]),styles:{fontSize:9},headStyles:{fillColor:[0,113,227]}});
+  const y0=encabezadoPDF(doc,inst(grupo(ui.sec)?.inst),`Reporte de notas · ${ui.per==='1'?'I':'II'} período · Curso lectivo ${t.slice(0,4)} · Grupo ${gName()} · ${aName()} · generado ${corto(t)}`);
+  doc.autoTable({startY:y0,head:[['Identificación','Estudiante',...c.comps.map(x=>x.name+' ('+x.pct+' %)'),'Nota','Condición']],body:rows.map(({s,r,k})=>[normId(s),fullName(s),...r.parts.map(p=>p==null?'—':fmt(p,true)),r.final==null?'Incompleta':fmtN(r.final,c.redondeo),condTxt(k)]),styles:{fontSize:9},headStyles:{fillColor:[0,113,227]}});
   dl(`notas-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${ui.per}.pdf`,doc.output('arraybuffer'))}
 
 document.addEventListener('click',e=>{
@@ -1001,10 +1014,7 @@ document.addEventListener('click',e=>{
   if(A==='cancelStu'){ui.edit=null;render()}
   if(A==='trashStu'){const i=S.stu.findIndex(x=>x.id===ui.edit.id);const[s]=S.stu.splice(i,1);S.trash.push(s);ui.edit=null;save();toast('Enviado a la papelera.',()=>{S.trash=S.trash.filter(x=>x!==s);S.stu.push(s)});render()}
   if(A==='addComp'){c.comps.push({id:uid(),name:'Nuevo componente',pct:0,acts:[]});save();render()}
-  if(A==='copyCfg'){const an=aName().toLowerCase(),prev={};const dest=S.grupos.filter(g=>g.id!==ui.sec).map(g=>({g,a:g.asigs.find(x=>x.nombre.toLowerCase()===an)})).filter(x=>x.a);
-    if(!dest.length){toast('Ningún otro grupo tiene la asignatura '+aName()+'.');return}
-    dest.forEach(({g,a})=>{const k=g.id+'|'+a.id+'|'+ui.per;prev[k]=S.cfg[k];S.cfg[k]=JSON.parse(JSON.stringify(c))});save();
-    toast('Configuración copiada a '+dest.map(x=>x.g.nombre).join(', ')+'.',()=>{Object.entries(prev).forEach(([k,v])=>S.cfg[k]=v)});render()}
+  if(A==='copyCfg'){abrirCopia();return}
   if(A==='csv')dl(`SEA-${fileSafe(iName())}-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${ui.per}.csv`,csvText());
   if(A==='pdf')pdf();
   if(A==='copy'){navigator.clipboard?.writeText(csvText().slice(1)).then(()=>toast('CSV copiado.'),()=>toast('No se pudo copiar; seleccione el texto.'))}
@@ -1224,7 +1234,7 @@ function mejorar(ov){const dlg=ov.querySelector('.dlg');if(!dlg||ov._ui)return;o
     else stop=spring(y,0,vel,{response:.35,damping:vel<-300?.8:1},setY,()=>{stop=null})};
   dlg.addEventListener('pointerup',soltar);dlg.addEventListener('pointercancel',soltar);
 }
-function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor]')].find(b=>b.offsetParent!==null)}
+function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp]')].find(b=>b.offsetParent!==null)}
 function cerrable(ov){return!!botonCerrar(ov)}
 function cerrar(ov){const b=botonCerrar(ov);if(b)b.click();else ov.hidden=true}
 document.querySelectorAll('.ovl').forEach(mejorar);
@@ -1306,6 +1316,145 @@ document.addEventListener('submit',e=>{if(e.target.id!=='faltaF'||!S)return;e.pr
   const r={id:uid(),sec:ui.sec,sid:f.get('sid'),per:ui.per,fecha:f.get('fecha')||ymd(new Date()),tipo:f.get('tipo'),desc:(f.get('desc')||'').trim(),com:!!f.get('com')};
   S.conducta.push(r);save();const s=S.stu.find(x=>x.id===r.sid);toast(`Falta ${FALTAS[r.tipo][0].toLowerCase()} registrada a ${fullName(s)} (−${FALTAS[r.tipo][1]}). Nota del período: ${notaConducta(r.sid,r.per)}.`,()=>{S.conducta=S.conducta.filter(x=>x!==r)});render()});
 document.addEventListener('change',e=>{if(!S||e.target.id!=='condNivel')return;const g=grupo(ui.sec);if(!g)return;g.condMin=+e.target.value===70?70:65;save();toast('Nota mínima de conducta: '+g.condMin+'.');render()});
+/* ===== 7. Copiar la configuración de evaluación a otros grupos ===== */
+function clonCfg(c){const x=JSON.parse(JSON.stringify(c)),m={};x.comps.forEach(co=>{const n=uid();m[co.id]=n;co.id=n;co.acts.forEach(a=>a.id=uid())});
+  if(x.acsActs){const o={};Object.entries(x.acsActs).forEach(([k,L])=>{if(m[k])o[m[k]]=L.map(a=>({...a,id:uid()}))});x.acsActs=o}return x}
+function notasEn(gid,aid,per){const k=S.cfg[gid+'|'+aid+'|'+per];if(!k)return 0;const ids=new Set(k.comps.flatMap(co=>co.acts.map(x=>x.id)).concat(Object.values(k.acsActs||{}).flat().map(x=>x.id)));
+  return Object.entries(S.grades).filter(([key,v])=>{if(v==null||v==='')return false;const[s2,p2,act]=key.split('|');return s2===gid&&p2===per&&ids.has(act)}).length}
+function abrirCopia(){const an=aName().trim().toLowerCase();
+  const L=S.grupos.flatMap(g=>g.asigs.map(a=>({g,a}))).filter(x=>!(x.g.id===ui.sec&&x.a.id===ui.asig));
+  if(!L.length){toast('No tiene otros grupos o asignaturas donde copiar.');return}
+  $('#copyT').textContent=gName()+' · '+aName()+' · '+(ui.per==='1'?'I':'II')+' período';
+  const porInst=S.insts.map(I=>({I,L:L.filter(x=>x.g.inst===I.id)})).filter(x=>x.L.length);
+  $('#copyBody').innerHTML=`<p style="margin:0">Se copian los componentes, sus porcentajes, las actividades, los puntos, el redondeo, la nota mínima y la de eximir${cfgOf().acsOn?', y la evaluación diferenciada para ACS':''}. Las notas no se copian.</p>
+   <div class="segc tema asis-tabs" role="radiogroup" aria-label="Períodos"><button type="button" data-cper="uno" aria-pressed="true">Solo al ${ui.per==='1'?'I':'II'} período</button><button type="button" data-cper="ambos" aria-pressed="false">A los dos períodos</button><span></span></div>
+   ${porInst.map(({I,L})=>`<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend class="kick" style="margin-bottom:6px">${esc(I.nombre)}</legend>
+    ${L.map(({g,a})=>{const n=notasEn(g.id,a.id,'1')+notasEn(g.id,a.id,'2'),same=a.nombre.trim().toLowerCase()===an;return`<label class="chkl" style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--fill)"><input type="checkbox" class="cpk" value="${esc(g.id)}|${esc(a.id)}"${same&&!n?' checked':''}><span style="flex:1"><b>${esc(g.nombre)}</b> · ${esc(a.nombre)}</span>${n?`<span class="pill" style="background:var(--warn);color:var(--warn-i)">${n} notas</span>`:''}</label>`}).join('')}</fieldset>`).join('')}
+   <p class="kick" style="margin:0">Se marcan solos los grupos con la misma asignatura y sin notas. Si copia a un grupo que ya tiene notas, esas notas dejan de mostrarse porque las actividades se reemplazan. Puede deshacerlo justo después.</p>`;
+  $('#copyOv').hidden=false}
+
+/* ===== 8. Datos de la institución en los PDF (dirección regional, circuito, código y logotipo) ===== */
+function encabezadoPDF(doc,I,titulo){let x=14;const top=10;let hLogo=0;
+  if(I?.logo){try{const r=I.logoW&&I.logoH?I.logoW/I.logoH:1;hLogo=18;const w=Math.min(36,hLogo*r);doc.addImage(I.logo,/^data:image\/png/.test(I.logo)?'PNG':'JPEG',14,top,w,hLogo);x=14+w+5}catch(e){hLogo=0}}
+  let y=top+4;doc.setFontSize(13);doc.text(I?.nombre||iName(),x,y);doc.setFontSize(9);
+  const lin=[I?.dre?'Dirección Regional de Educación: '+I.dre:'',I?.circ?'Circuito: '+I.circ:'',I?.cod?'Código: '+I.cod:''].filter(Boolean).join('   ·   ');
+  if(lin){y+=5;doc.text(lin,x,y)}y+=5;doc.setFontSize(10);doc.text(titulo,x,y);
+  return Math.max(y,top+hLogo)+5}
+let instDraft=null;
+function abrirInst(id){const I=inst(id);if(!I)return;instDraft={id,logo:I.logo||'',logoW:I.logoW||0,logoH:I.logoH||0};$('#instT').textContent=I.nombre;$('#instBody').innerHTML='';pintarInst(I);$('#instOv').hidden=false}
+function pintarInst(I){const D=instDraft;$('#instBody').innerHTML=`<div class="form" style="grid-template-columns:1fr 1fr">
+   <label class="full">Dirección Regional de Educación<input class="inp" id="inDre" maxlength="60" placeholder="p. ej. Cartago" value="${esc($('#inDre')?.value??I.dre??'')}"></label>
+   <label>Circuito<input class="inp" id="inCirc" maxlength="10" inputmode="numeric" placeholder="p. ej. 03" value="${esc($('#inCirc')?.value??I.circ??'')}"></label>
+   <label>Código presupuestario<input class="inp" id="inCod" maxlength="12" inputmode="numeric" placeholder="p. ej. 0000" value="${esc($('#inCod')?.value??I.cod??'')}"></label></div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="width:84px;height:84px;border-radius:16px;background:var(--fill);display:grid;place-items:center;overflow:hidden">${D.logo?`<img src="${D.logo}" alt="Logotipo de la institución" style="max-width:100%;max-height:100%">`:'<span class="kick" style="text-align:center">Sin logo</span>'}</div>
+   <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><button type="button" class="btn" data-ui="logoPick">${D.logo?'Cambiar logotipo':'Subir logotipo'}</button>${D.logo?'<button type="button" class="btn danger" data-ui="logoDel">Quitar logotipo</button>':''}<input type="file" id="logoFile" accept="image/png,image/jpeg" hidden><span class="kick">PNG o JPG. Se reduce para que pese poco.</span></div></div>
+  <p class="kick" style="margin:0">Estos datos aparecen en el encabezado del reporte de notas y del informe individual. Use los datos oficiales de su centro educativo.</p>`}
+function leerLogo(f){if(!/^image\/(png|jpeg)$/.test(f.type)){toast('Use una imagen PNG o JPG.');return}if(f.size>5e6){toast('La imagen pesa más de 5 MB.');return}
+  const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,300/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),hh=Math.max(1,Math.round(im.height*k));
+    const cv=document.createElement('canvas');cv.width=w;cv.height=hh;const cx=cv.getContext('2d');if(f.type==='image/jpeg'){cx.fillStyle='#fff';cx.fillRect(0,0,w,hh)}cx.drawImage(im,0,0,w,hh);URL.revokeObjectURL(url);
+    let d=f.type==='image/png'?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.86);if(d.length>260000)d=cv.toDataURL('image/jpeg',.8);
+    if(d.length>260000){toast('El logotipo es muy pesado. Pruebe con otra imagen.');return}
+    Object.assign(instDraft,{logo:d,logoW:w,logoH:hh});pintarInst(inst(instDraft.id))};im.onerror=()=>{URL.revokeObjectURL(url);toast('No se pudo abrir la imagen.')};im.src=url}
+
+/* ===== 9. Exportar e importar notas en Excel (.xlsx) ===== */
+const XE=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+function hojaXML(rows,o={}){const pane=o.freeze?`<sheetViews><sheetView workbookViewId="0"><pane xSplit="${o.freeze[0]}" ySplit="${o.freeze[1]}" topLeftCell="${colL(o.freeze[0])}${o.freeze[1]+1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>`:'';
+  const cols=o.widths?`<cols>${o.widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+  const data=rows.map((r,ri)=>`<row r="${ri+1}"${o.alto&&o.alto[ri]?` ht="${o.alto[ri]}" customHeight="1"`:''}>${(r||[]).map((cc,ci)=>{if(cc==null)return'';const c=typeof cc==='object'?cc:{v:cc},ref=colL(ci)+(ri+1),st=c.s?` s="${c.s}"`:'';
+    if(c.v==null||c.v==='')return c.s?`<c r="${ref}"${st}/>`:'';return typeof c.v==='number'?`<c r="${ref}"${st}><v>${c.v}</v></c>`:`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${XE(c.v)}</t></is></c>`}).join('')}</row>`).join('');
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}${cols}<sheetData>${data}</sheetData></worksheet>`}
+function libroXLSX(hojas){const F=window.fflate,u=F.strToU8,NS='http://schemas.openxmlformats.org';
+  const sty=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEBFF"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5E5EA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files={'[Content_Types].xml':u(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${hojas.map((x,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`),
+    '_rels/.rels':u(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
+    'xl/workbook.xml':u(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets>${hojas.map((x,i)=>`<sheet name="${XE(x.nombre)}" sheetId="${i+1}"${x.oculta?' state="hidden"':''} r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`),
+    'xl/_rels/workbook.xml.rels':u(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships">${hojas.map((x,i)=>`<Relationship Id="rId${i+1}" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${hojas.length+1}" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`),
+    'xl/styles.xml':u(sty)};
+  hojas.forEach((x,i)=>files[`xl/worksheets/sheet${i+1}.xml`]=u(x.xml));return F.zipSync(files,{level:6})}
+function leerXLSX(buf){const F=window.fflate,ok=/^(xl\/workbook\.xml|xl\/_rels\/workbook\.xml\.rels|xl\/sharedStrings\.xml|xl\/worksheets\/sheet\d+\.xml)$/;
+  const z=F.unzipSync(new Uint8Array(buf),{filter:f=>ok.test(f.name)&&f.originalSize<2e7});const T=p=>z[p]?F.strFromU8(z[p]):null,P=s=>new DOMParser().parseFromString(s,'application/xml');
+  const wb=T('xl/workbook.xml');if(!wb)throw new Error('xlsx');const rmap={};[...P(T('xl/_rels/workbook.xml.rels')||'<x/>').getElementsByTagName('Relationship')].forEach(r=>rmap[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const ss=T('xl/sharedStrings.xml'),shared=ss?[...P(ss).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];const out={};
+  [...P(wb).getElementsByTagName('sheet')].forEach(sh=>{const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let tg=rmap[rid]||'';tg=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');
+    const x=T(tg);if(!x)return;const rows=[];[...P(x).getElementsByTagName('c')].forEach(c=>{const m=/^([A-Z]+)(\d+)$/.exec(c.getAttribute('r')||'');if(!m)return;let ci=0;for(const ch of m[1])ci=ci*26+ch.charCodeAt(0)-64;ci--;
+      const t=c.getAttribute('t'),vEl=c.getElementsByTagName('v')[0];let v;if(t==='s')v=shared[+(vEl?.textContent)]??'';else if(t==='inlineStr')v=[...c.getElementsByTagName('t')].map(q=>q.textContent).join('');else if(t==='str'||t==='e')v=vEl?.textContent??'';else if(t==='b')v=vEl?.textContent==='1';else v=vEl&&vEl.textContent!==''?(isNaN(+vEl.textContent)?vEl.textContent:+vEl.textContent):'';
+      (rows[+m[2]-1]=rows[+m[2]-1]||[])[ci]=v});out[sh.getAttribute('name')]=rows});return out}
+function colsNotas(c){const L=[];c.comps.forEach(co=>co.acts.forEach(a=>L.push({a,co,acs:false})));if(c.acsOn)c.comps.forEach(co=>((c.acsActs||{})[co.id]||[]).forEach(a=>L.push({a,co,acs:true})));return L}
+const etiqCol=x=>`${x.co.name} · ${x.a.name}${x.acs?' (ACS)':''}`;
+const aplicaCol=(c,x,s)=>c.acsOn?x.acs===!!s.acs:!x.acs;
+function xlsxNotas(){if(!window.fflate){toast('El generador de Excel aún está cargando; intente de nuevo.');return}const c=cfgOf(),g=grupo(ui.sec),per=ui.per;if(!c||!g)return;
+  const cols=colsNotas(c),st=secStu();
+  const rows=[[{v:`${iName()} · Grupo ${g.nombre} · ${aName()} · ${per==='1'?'I':'II'} período`,s:1}],
+    ['Escriba las notas en las celdas blancas. Las grises no aplican a ese estudiante. No cambie los encabezados, la columna Identificación ni la hoja oculta.'],
+    [{v:'Identificación',s:3},{v:'Estudiante',s:3},{v:'ACS',s:3},...cols.map(x=>({v:etiqCol(x)+' · '+(x.co.tipo==='nota'?'nota de 0 a 100':'máx. '+x.a.pts+' pts'),s:3}))],
+    ...st.map(s=>[normId(s),fullName(s),s.acs?'Sí':'',...cols.map(x=>{if(!aplicaCol(c,x,s))return{v:'',s:2};const v=S.grades[gkey(x.a,s,per)];return v==null||v===''?null:(isNaN(+v)?String(v):+v)})])];
+  const claves=[['grupo',g.id],['asignatura',ui.asig],['periodo',per],['columnas',null,null,...cols.map(x=>x.a.id)],['nota','Hoja usada por Cuaderno Abierto para reconocer el archivo. No la modifique.']];
+  const zip=libroXLSX([{nombre:'Notas',xml:hojaXML(rows,{freeze:[3,3],widths:[16,34,6,...cols.map(()=>16)],alto:{2:48}})},{nombre:'Claves',oculta:true,xml:hojaXML(claves)}]);
+  dl(`notas-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${per}.xlsx`,zip.buffer)}
+let impPend=null;
+async function xlsxImportar(file){if(!window.fflate){toast('El lector de Excel aún está cargando; intente de nuevo.');return}
+  if(!/\.xlsx$/i.test(file.name)){toast('Use un archivo .xlsx (Excel). Los .xls antiguos no se pueden leer; guárdelo como .xlsx.');return}if(file.size>5e6){toast('El archivo pesa más de 5 MB.');return}
+  let H;try{H=leerXLSX(await file.arrayBuffer())}catch(e){toast('No se pudo leer el archivo. Use el Excel descargado desde Cuaderno Abierto.');return}
+  const N=H['Notas']||Object.values(H)[0],K=H['Claves'],per=ui.per,c=cfgOf();if(!N){toast('El archivo no tiene hojas con datos.');return}
+  if(K){const kv={};K.forEach(r=>{if(r&&r[0])kv[r[0]]=r[1]});if(kv.grupo&&(kv.grupo!==ui.sec||kv.asignatura!==ui.asig||String(kv.periodo)!==per)){const g2=grupo(kv.grupo),a2=g2?.asigs.find(a=>a.id===kv.asignatura);
+    toast(g2&&a2?`Este archivo es de ${g2.nombre} · ${a2.nombre} · ${String(kv.periodo)==='2'?'II':'I'} período. Elíjalo arriba y vuelva a importarlo.`:'Este archivo es de un grupo o asignatura que ya no existe.');return}}
+  const hr=N.findIndex(r=>r&&String(r[0]??'').trim().toLowerCase()==='identificación');if(hr<0){toast('No se encontró la fila de encabezados con "Identificación".');return}
+  const all=colsNotas(c),keyRow=K?.find(r=>r&&r[0]==='columnas'),colAct={};
+  N[hr].forEach((hd,ci)=>{if(ci<3)return;const t=String(hd??'').trim().replace(/ · (nota de 0 a 100|máx\. [\d.,]+ pts)$/,'');let x=all.find(y=>etiqCol(y)===t);if(!x&&keyRow&&keyRow[ci])x=all.find(y=>y.a.id===keyRow[ci]);if(x&&!Object.values(colAct).includes(x))colAct[ci]=x});
+  if(!Object.keys(colAct).length){toast('No se reconoció ninguna columna de notas. Descargue de nuevo la plantilla.');return}
+  const byId={},byName={};secStu(true).forEach(s=>{const n=normId(s);if(n)byId[n.replace(/\D/g,'')||n]=s;byName[fullName(s).toLowerCase()]=s});
+  const cambios=[],malas=[],sinEst=[];
+  N.slice(hr+1).forEach(r=>{if(!r)return;const idv=String(r[0]??'').trim(),nm=String(r[1]??'').trim();if(!idv&&!nm)return;const s=byId[idv.replace(/\D/g,'')||idv]||byName[nm.toLowerCase()];if(!s){sinEst.push(nm||idv);return}
+    Object.entries(colAct).forEach(([ci,x])=>{let v=r[ci];if(v==null||v==='')return;if(!aplicaCol(c,x,s))return;
+      if(typeof v==='string'){v=v.trim().replace(',','.');if(v==='')return;v=+v}
+      if(typeof v!=='number'||!isFinite(v)||v<0||v>x.a.pts){malas.push(`${fullName(s)} · ${x.a.name}`);return}
+      v=Math.round(v*100)/100;const k=gkey(x.a,s,per),ant=S.grades[k];if(ant!==undefined&&ant!==''&&+ant===v)return;cambios.push({k,v,ant})})});
+  impPend={cambios,per,sec:ui.sec,asig:ui.asig};const nuevas=cambios.filter(x=>x.ant==null||x.ant==='').length;
+  $('#impBody').innerHTML=`<p style="margin:0"><b>${esc(gName())} · ${esc(aName())} · ${per==='1'?'I':'II'} período</b></p>
+   ${cambios.length?`<div class="note o">Se aplicarán ${cambios.length} nota${cambios.length===1?'':'s'}: ${nuevas} nueva${nuevas===1?'':'s'} y ${cambios.length-nuevas} que cambia${cambios.length-nuevas===1?'':'n'}.</div>`:'<div class="note i">El archivo no trae notas nuevas ni cambios.</div>'}
+   ${malas.length?`<div class="note w">Se ignoran ${malas.length} celda${malas.length===1?'':'s'} con valores fuera de rango o que no son números: ${esc(malas.slice(0,6).join('; '))}${malas.length>6?'…':''}</div>`:''}
+   ${sinEst.length?`<div class="note w">No se encontraron en el grupo: ${esc(sinEst.slice(0,6).join('; '))}${sinEst.length>6?'…':''}</div>`:''}
+   <p class="kick" style="margin:0">Las celdas vacías no borran notas. Se reconocieron ${Object.keys(colAct).length} de ${all.length} columnas de actividades.</p>`;
+  $('#impOkB').disabled=!cambios.length;$('#impOv').hidden=false}
+
+/* ===== 10. Alerta temprana configurable ===== */
+function alertaCfg(){return{aus:3,tar:0,...(S.alerta||{})}}
+function enAlerta(r){const a=alertaCfg();return(a.aus>0&&r.A+r.F>=a.aus)||(a.tar>0&&r.T>=a.tar)}
+function filasAsis(){const sum={};secStu().forEach(s=>sum[s.id]={s,A:0,J:0,T:0,F:0});S.lessons.filter(l=>l.sec===ui.sec&&l.asig===ui.asig&&!l.sin).forEach(l=>Object.entries(l.marks||{}).forEach(([id,m])=>{if(sum[id]&&m!=='P'&&sum[id][m]!=null)sum[id][m]++}));return Object.values(sum)}
+function alertaForm(){const a=alertaCfg();return`<div class="alerta-cfg"><span>Marcar <span class="pill" style="background:var(--warn);color:var(--warn-i)">Seguimiento</span> desde</span>
+  <input class="inp sm" type="number" id="alAus" min="0" max="99" value="${a.aus}" aria-label="Ausencias injustificadas o fugas para marcar seguimiento"><span>ausencias injustificadas o fugas, o desde</span>
+  <input class="inp sm" type="number" id="alTar" min="0" max="99" value="${a.tar}" aria-label="Tardías para marcar seguimiento"><span>tardías.</span></div>
+  <p class="kick" style="margin:0">Escriba 0 para no usar un criterio. Ajústelo según el protocolo de alerta temprana de su centro educativo; se aplica a todos sus grupos y también aparece en Inicio.</p>`}
+
+document.addEventListener('click',e=>{if(!S)return;const t=e.target;
+  const cp=t.closest('[data-cper]');if(cp){document.querySelectorAll('#copyBody [data-cper]').forEach(b=>b.setAttribute('aria-pressed',String(b===cp)));return}
+  if(t.closest('[data-ui=closeCopy]')){$('#copyOv').hidden=true;return}
+  if(t.closest('[data-ui=doCopy]')){const sel=[...document.querySelectorAll('#copyBody .cpk:checked')].map(x=>x.value.split('|'));if(!sel.length){toast('Marque al menos un grupo.');return}
+    const ambos=$('#copyBody [data-cper=ambos]')?.getAttribute('aria-pressed')==='true',pers=ambos?['1','2']:[ui.per],c=cfgOf(),prev={};
+    sel.forEach(([gid,aid])=>pers.forEach(p=>{const k=gid+'|'+aid+'|'+p;prev[k]=S.cfg[k];S.cfg[k]=clonCfg(c)}));save();$('#copyOv').hidden=true;
+    toast(`Configuración copiada a ${sel.length} ${sel.length===1?'grupo':'grupos'}${ambos?' en los dos períodos':''}.`,()=>{Object.entries(prev).forEach(([k,v])=>{if(v)S.cfg[k]=v;else delete S.cfg[k]})});render();return}
+  const idb=t.closest('[data-ui=instData]');if(idb){abrirInst(idb.dataset.i);return}
+  if(t.closest('[data-ui=closeInst]')){$('#instOv').hidden=true;instDraft=null;return}
+  if(t.closest('[data-ui=logoPick]')){$('#logoFile')?.click();return}
+  if(t.closest('[data-ui=logoDel]')&&instDraft){Object.assign(instDraft,{logo:'',logoW:0,logoH:0});pintarInst(inst(instDraft.id));return}
+  if(t.closest('[data-ui=saveInst]')&&instDraft){const I=inst(instDraft.id);if(!I)return;const prev={dre:I.dre,circ:I.circ,cod:I.cod,logo:I.logo,logoW:I.logoW,logoH:I.logoH};
+    const val=id=>($(id)?.value||'').trim();Object.assign(I,{dre:val('#inDre'),circ:val('#inCirc'),cod:val('#inCod'),logo:instDraft.logo,logoW:instDraft.logoW,logoH:instDraft.logoH});
+    ['dre','circ','cod','logo','logoW','logoH'].forEach(k=>{if(!I[k])delete I[k]});save();$('#instOv').hidden=true;instDraft=null;
+    toast('Datos de '+I.nombre+' guardados. Ya salen en los PDF.',()=>{Object.assign(I,prev);['dre','circ','cod','logo','logoW','logoH'].forEach(k=>{if(I[k]==null)delete I[k]})});render();return}
+  if(t.closest('[data-ui=xlsxOut]')){xlsxNotas();return}
+  if(t.closest('[data-ui=xlsxIn]')){$('#xlsxFile')?.click();return}
+  if(t.closest('[data-ui=closeImp]')){$('#impOv').hidden=true;impPend=null;return}
+  if(t.closest('[data-ui=impOk]')&&impPend){const P=impPend;if(P.sec!==ui.sec||P.asig!==ui.asig||P.per!==ui.per){toast('Cambió de grupo o período. Vuelva a importar el archivo.');$('#impOv').hidden=true;return}
+    P.cambios.forEach(x=>S.grades[x.k]=x.v);save();$('#impOv').hidden=true;impPend=null;
+    toast(`Se aplicaron ${P.cambios.length} notas desde Excel.`,()=>{P.cambios.forEach(x=>{if(x.ant===undefined)delete S.grades[x.k];else S.grades[x.k]=x.ant})});render();return}
+});
+document.addEventListener('change',e=>{if(!S)return;const t=e.target;
+  if(t.id==='logoFile'&&t.files[0]){leerLogo(t.files[0]);t.value='';return}
+  if(t.id==='xlsxFile'&&t.files[0]){const f=t.files[0];t.value='';xlsxImportar(f);return}
+  if(t.id==='alAus'||t.id==='alTar'){const n=v=>Math.max(0,Math.min(99,Math.round(+v||0)));S.alerta={aus:n($('#alAus').value),tar:n($('#alTar').value)};save();render();return}
+});
+
 function pintarContexto(){const t=$('#ctxTxt');if(!t)return;const top=document.querySelector('.top');if(top)top.dataset.v=ui.view;
   t.textContent=[iName(),grupo(ui.sec)?gName():'',ui.asig?aName():'',ui.per==='1'?'I período':'II período'].filter(Boolean).join(' · ')}
 }
