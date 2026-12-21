@@ -6,6 +6,12 @@
 <title>Cuaderno Abierto · prototipo</title>
 <meta name="author" content="Mauricio Araya">
 <script>try{const t=localStorage.getItem("ca-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuaderno">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -492,6 +498,7 @@ body{letter-spacing:-.008em}
 <button class="lnk" data-act="openPriv" style="align-self:flex-start">Ver el Aviso de privacidad</button>
 <p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador.</p>
 <button class="btn adm-btn" id="infoAdm" type="button" hidden>Solicitudes de acceso <span class="badge" id="infoAdmN" hidden></span></button>
+<div class="row" id="infoApp" hidden><span style="font-size:0.875rem;flex:1">Instale Cuaderno Abierto para abrirlo sin internet desde la pantalla de inicio.</span><button class="btn" id="instalarApp">Instalar</button></div>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:0.875rem"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
 </div></div>
@@ -625,11 +632,54 @@ let user=null,S=null,syncT=0,dirty=false;
 let demo=false;const PRIV_V=1;
 const lsKey=()=>KEY+(demo?':demo':user?':'+user.id:'');
 function setSync(t,err){const e=$('#sync');if(e){e.textContent=t;e.classList.toggle('err',!!err)}}
-async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){setSync('Sin conexión · se guardará al volver',true);return}
-  setSync('Guardando…');const{error}=await sb.from('cuadernos').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
-  if(error){dirty=true;setSync('No se pudo guardar en la nube · reintentando',true);clearTimeout(syncT);syncT=setTimeout(pushCloud,8000)}else{dirty=false;setSync('Guardado en la nube ✓')}}
-const save=()=>{if(demo)return;try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
-window.addEventListener('online',()=>{if(dirty)pushCloud()});
+/* ===== Sincronización segura entre dispositivos =====
+   Cada guardado en la nube se aplica solo si la nube sigue en la versión que este dispositivo leyó (updated_at).
+   Si otro dispositivo guardó antes, se traen sus cambios y se unen con los de aquí (unión a tres vías: base, local, nube).
+   Los cambios hechos sin internet quedan marcados como pendientes en este dispositivo y se suben al volver. */
+let baseAt=null,base=null,localRev=0,pushing=false,lastCheck=0;
+const metaKey=()=>lsKey()+':meta',baseKey=()=>lsKey()+':base';
+function guardarMeta(){if(demo||!user)return;try{localStorage.setItem(metaKey(),JSON.stringify({baseAt,dirty}))}catch(e){}}
+function guardarBase(){if(demo||!user)return;try{localStorage.setItem(baseKey(),JSON.stringify(base))}catch(e){}}
+const clon=o=>o==null?o:JSON.parse(JSON.stringify(o));
+function igual(a,b){if(a===b)return true;if(a==null||b==null||typeof a!=='object'||typeof b!=='object')return false;if(Array.isArray(a)!==Array.isArray(b))return false;
+  if(Array.isArray(a)){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!igual(a[i],b[i]))return false;return true}
+  const ka=Object.keys(a),kb=Object.keys(b);if(ka.length!==kb.length)return false;for(const k of ka)if(!(k in b)||!igual(a[k],b[k]))return false;return true}
+const esObj=x=>x!=null&&typeof x==='object'&&!Array.isArray(x);
+const listaId=x=>Array.isArray(x)&&x.every(o=>esObj(o)&&o.id!=null);
+/* b = versión común, m = este dispositivo, t = la nube. Devuelve la unión; st.c cuenta datos cambiados en ambos lados. */
+function unir(b,m,t,st){if(igual(m,t))return m;if(igual(m,b))return t;if(igual(t,b))return m;
+  if(esObj(m)&&esObj(t)){const o={},bb=esObj(b)?b:{};new Set([...Object.keys(t),...Object.keys(m)]).forEach(k=>{const r=unir(bb[k],m[k],t[k],st);if(r!==undefined)o[k]=r});return o}
+  if(listaId(m)&&listaId(t)&&(b==null||listaId(b))){const mapa=L=>new Map((L||[]).map(x=>[x.id,x])),B=mapa(b),M=mapa(m),T=mapa(t),out=[];
+    [...T.keys(),...[...M.keys()].filter(k=>!T.has(k))].forEach(id=>{const r=unir(B.get(id),M.get(id),T.get(id),st);if(r!==undefined)out.push(r)});return out}
+  st.c++;return m===undefined?t:m}
+async function traerNube(){const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
+function unirNube(r){const remoto=migrate(clon(r.data));if(!remoto)return;const st={c:0},antes=JSON.stringify(S),hab=dirty;
+  S=clon(hab?unir(base,S,remoto,st):remoto);base=remoto;baseAt=r.updated_at;guardarBase();
+  try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}guardarMeta();
+  if(JSON.stringify(S)!==antes){render();toast(hab?`Se unieron sus cambios con los hechos en otro dispositivo${st.c?`. En ${st.c} dato${st.c===1?'':'s'} cambiado${st.c===1?'':'s'} en ambos se conservó lo de este dispositivo`:''}.`:'Se cargaron los cambios hechos en otro dispositivo.')}}
+async function pushCloud(intento=0){if(!CLOUD||!user||!S||demo)return;if(pushing){clearTimeout(syncT);syncT=setTimeout(pushCloud,600);return}
+  if(!navigator.onLine){setSync('Sin conexión · se guardará al volver',true);return}
+  pushing=true;setSync('Guardando…');const rev=localRev,snap=JSON.stringify(S),now=new Date().toISOString();let reintentar=false;
+  try{const q=baseAt?await sb.from('cuadernos').update({data:JSON.parse(snap),updated_at:now}).eq('user_id',user.id).eq('updated_at',baseAt).select('updated_at')
+                   :await sb.from('cuadernos').insert({user_id:user.id,data:JSON.parse(snap),updated_at:now}).select('updated_at');
+    const choque=baseAt?(!q.error&&(!q.data||!q.data.length)):(q.error&&q.error.code==='23505');
+    if(q.error&&!choque)throw q.error;
+    if(choque){if(intento>=3)throw new Error('choque');const r=await traerNube();if(r)unirNube(r);else baseAt=null;reintentar=true}
+    else{baseAt=q.data[0].updated_at;base=JSON.parse(snap);guardarBase();lastCheck=Date.now();
+      if(localRev===rev){dirty=false;setSync('Guardado en la nube ✓')}else{dirty=true;clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}guardarMeta()}}
+  catch(e){dirty=true;guardarMeta();setSync('No se pudo guardar en la nube · reintentando',true);clearTimeout(syncT);syncT=setTimeout(pushCloud,8000)}
+  finally{pushing=false}
+  if(reintentar)await pushCloud(intento+1)}
+const save=()=>{if(demo)return;localRev++;try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;guardarMeta();setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
+async function revisarNube(force){if(!CLOUD||!user||demo||!navigator.onLine||pushing)return;if(!force&&Date.now()-lastCheck<30000)return;lastCheck=Date.now();
+  try{const{data,error}=await sb.from('cuadernos').select('updated_at').eq('user_id',user.id).maybeSingle();if(error||!data)return;
+    if(dirty){pushCloud();return}if(data.updated_at===baseAt)return;
+    const r=await traerNube();if(r&&!dirty)unirNube(r)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisarNube()});
+window.addEventListener('focus',()=>revisarNube());
+window.addEventListener('online',()=>{setSync(dirty?'Conexión recuperada · subiendo cambios…':'Conexión recuperada');if(dirty)pushCloud();else revisarNube(true)});
+window.addEventListener('offline',()=>setSync(dirty?'Sin conexión · se guardará al volver':'Sin conexión · trabajando con la copia local',true));
+function sesionGuardada(){try{const k=Object.keys(localStorage).find(k=>/^sb-.+-auth-token$/.test(k));const s=k&&JSON.parse(localStorage.getItem(k));return s?.user||null}catch(e){return null}}
 window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
 const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},indAct:null,esel:{i:null,g:null,s:null},asub:'lista',esq:'gen',ddate:null,ddraft:null,jf:null,per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
 try{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}catch(e){}
@@ -1167,6 +1217,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#admOv').hidden)$('#admOv').hidden=true});
 async function cerrarSesion(){
+  for(let i=0;pushing&&i<50;i++)await new Promise(r=>setTimeout(r,100));
   if(dirty){clearTimeout(syncT);await pushCloud();if(dirty){toast('No se pudo guardar en la nube. Revise su conexión antes de cerrar sesión para no perder cambios.');return}}
   borrarCopias();await sb.auth.signOut()}
 /* ===== Aviso de privacidad ===== */
@@ -1218,22 +1269,29 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$(
     else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
     else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;btn.removeAttribute('aria-busy');$('#aPass').value='';if(aMode!=='signup')$('#aName').value='';const pf=$('#aPass').closest('.fl');pf.classList.remove('ok','bad','touched');$('#aPassH').textContent=''}});
-async function loadUser(u){if(user&&user.id===u.id)return;if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}
-  const est=await estadoCuenta(u);if(est!=='aprobado'){user=null;S=null;mostrarEspera(u,est);return}
+async function loadUser(u,offline){if(user&&user.id===u.id)return;if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}
+  const est=offline?'aprobado':await estadoCuenta(u);if(est!=='aprobado'){user=null;S=null;mostrarEspera(u,est);return}
   $('#espera').hidden=true;user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
   $('#infoMode').textContent='';
   setSync('Cargando…');if(!$('#view').children.length||!S)$('#view').innerHTML=SKEL;let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
-  const{data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle();
-  if(error){S=migrate(cache)||seed();setSync('Sin conexión · trabajando con la copia local',true)}
-  else if(data&&data.data&&[3,4,5,6].includes(data.data.v)){const wasOld=data.data.v<6;S=migrate(data.data);setSync('Guardado en la nube ✓');if(wasOld)setTimeout(save,0)}
-  else{S=seed();save()}
+  let meta=null,lbase=null;try{meta=JSON.parse(localStorage.getItem(metaKey())||'null');lbase=JSON.parse(localStorage.getItem(baseKey())||'null')}catch(e){}
+  const pend=!!(meta&&meta.dirty&&cache);let data=null,error=null;
+  if(offline||!navigator.onLine)error={message:'sin conexión'};else{try{({data,error}=await sb.from('cuadernos').select('data,updated_at').eq('user_id',u.id).maybeSingle())}catch(e){error=e}}
+  if(error){S=migrate(cache)||seed();baseAt=meta?.baseAt||null;base=lbase;dirty=pend;setSync(pend?'Sin conexión · hay cambios por subir':'Sin conexión · trabajando con la copia local',true)}
+  else if(data&&data.data&&[3,4,5,6].includes(data.data.v)){const wasOld=data.data.v<6,remoto=migrate(data.data);baseAt=data.updated_at;base=clon(remoto);
+    if(pend&&meta.baseAt===data.updated_at){S=migrate(cache);dirty=true;setTimeout(pushCloud,0)}
+    else if(pend){const st={c:0};S=clon(unir(migrate(lbase),migrate(cache),remoto,st));dirty=true;setTimeout(()=>{pushCloud();toast('Se recuperaron cambios de este dispositivo que no se habían subido y se unieron con la nube.')},0)}
+    else{S=remoto;base=clon(remoto);dirty=false;setSync('Guardado en la nube ✓');if(wasOld)setTimeout(save,0)}
+    guardarBase();guardarMeta();try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}}
+  else{baseAt=null;base=null;S=(pend&&migrate(cache))||seed();save()}
   $('#auth').hidden=true;render();revisarAdmin()}
 if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'){authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
     if(ev==='SIGNED_OUT'){$('#espera').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login')}});
-  sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass')authMode('login')});
+  if(!navigator.onLine){const u0=sesionGuardada();if(u0)loadUser(u0,true)}
+  sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass'&&!user)authMode('login')}).catch(()=>{});
 }else{
   try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
   S=migrate(S)||seed();
@@ -1582,6 +1640,13 @@ document.addEventListener('change',e=>{if(!S)return;const t=e.target;
   if(t.dataset.escn!=null){const c=cfgOf(),E=[...escDe(c)],v=+t.dataset.escn;E[v]=t.value.trim()||('Nivel '+v);c.escala=E;save();return}
 });
 
+/* ===== Aplicación instalable que abre sin internet (PWA) ===== */
+let pedidoInstalar=null;
+if('serviceWorker' in navigator&&window.top===window.self&&!window.claude&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;const b=$('#infoApp');if(b)b.hidden=false});
+addEventListener('appinstalled',()=>{pedidoInstalar=null;const b=$('#infoApp');if(b)b.hidden=true;toast('Cuaderno Abierto quedó instalado. Ya puede abrirlo sin internet.')});
+document.addEventListener('click',async e=>{if(!e.target.closest('#instalarApp')||!pedidoInstalar)return;pedidoInstalar.prompt();try{await pedidoInstalar.userChoice}catch(_){}pedidoInstalar=null;$('#infoApp').hidden=true});
 function pintarContexto(){const t=$('#ctxTxt');if(!t)return;const top=document.querySelector('.top');if(top)top.dataset.v=ui.view;
   t.textContent=[iName(),grupo(ui.sec)?gName():'',ui.asig?aName():'',ui.per==='1'?'I período':'II período'].filter(Boolean).join(' · ')}
 }

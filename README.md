@@ -35,3 +35,9 @@ Sin configurar, funciona en modo demostración local.
    y agréguela también en Redirect URLs.
 4. En `index.html`, complete `SB_URL` (Project URL) y `SB_KEY` (clave pública "publishable" o "anon").
    Nunca use la clave "secret" ni "service_role" en la página.
+
+## Sincronización y uso sin internet
+
+- Cada dispositivo guarda en la nube solo si la nube no cambió desde su última lectura. Si otro dispositivo guardó antes, se unen los cambios de ambos (unión a tres vías por registro).
+- Los cambios hechos sin conexión quedan pendientes en el dispositivo y se suben al volver la conexión, aunque se haya cerrado el navegador.
+- `sw.js` y `manifest.webmanifest` permiten instalar la aplicación y abrirla sin internet. El trabajador de servicio solo guarda archivos del sitio; nunca guarda datos de Supabase.
