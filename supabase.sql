@@ -124,3 +124,19 @@ create trigger al_cambiar_cuenta after insert or update of estado on public.perf
 -- La función usa el rol interno service_role (nunca llega al navegador)
 grant select, update (aviso_registro, aviso_estado) on public.perfiles to service_role;
 grant select on public.administradores to service_role;
+
+-- ===== Respaldos (diciembre 2026) =====
+-- Copia automática diaria (últimas 7), copias guardadas por la persona docente (últimas 10) y cursos lectivos archivados (permanentes).
+alter table public.cuadernos_respaldo add column if not exists id bigint generated always as identity;
+alter table public.cuadernos_respaldo add column if not exists tipo text not null default 'manual';
+alter table public.cuadernos_respaldo add constraint cuadernos_respaldo_tipo_chk check (tipo in ('manual','automatico','usuario','curso'));
+create unique index if not exists cuadernos_respaldo_id_idx on public.cuadernos_respaldo(id);
+create index if not exists cuadernos_respaldo_user_fecha_idx on public.cuadernos_respaldo(user_id, respaldado_en desc);
+revoke all on public.cuadernos_respaldo from anon;
+grant select, insert on public.cuadernos_respaldo to authenticated;
+create policy "ver mis respaldos" on public.cuadernos_respaldo for select to authenticated
+  using (user_id = (select auth.uid()) and public.esta_aprobado());
+create policy "crear mis respaldos" on public.cuadernos_respaldo for insert to authenticated
+  with check (user_id = (select auth.uid()) and public.esta_aprobado() and tipo in ('usuario','curso'));
+-- Funciones y disparadores: public.respaldo_diario() (after update on cuadernos) y
+-- public.limitar_respaldos_usuario() (after insert on cuadernos_respaldo). Ver la migración respaldos_automaticos_y_de_usuario.
