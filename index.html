@@ -613,7 +613,7 @@ async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){set
 const save=()=>{if(demo)return;try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
 window.addEventListener('online',()=>{if(dirty)pushCloud()});
 window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
-const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},asub:'lista',esq:'gen',ddate:null,ddraft:null,jf:null,per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
+const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},esel:{i:null,g:null,s:null},asub:'lista',esq:'gen',ddate:null,ddraft:null,jf:null,per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
 try{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}catch(e){}
 
 let undoFn=null,tt=0;
@@ -636,12 +636,38 @@ const fullName=s=>s.apellidos+', '+s.nombre;
 const normId=s=>s.tipo==='nac'?s.ident.replace(/\D/g,''):s.ident.trim();
 function idIssue(s){if(!s.ident.trim())return'Falta identificación';if(s.tipo==='nac'&&normId(s).length!==9)return'Cédula debe tener 9 dígitos';return''}
 /* Vista "Encargado Legal": contactos de todo el grupo en un solo lugar */
-function vEnc(){const qq=ui.q.toLowerCase(),st=secStu(true).filter(s=>{if(!qq)return true;return(fullName(s)+' '+s.ident+' '+encs(s).map(e=>e.nombre+' '+e.tel+' '+e.ident).join(' ')).toLowerCase().includes(qq)});
+function vEncGrupo(){const qq=ui.q.toLowerCase(),st=secStu(true).filter(s=>{if(!qq)return true;return(fullName(s)+' '+s.ident+' '+encs(s).map(e=>e.nombre+' '+e.tel+' '+e.ident).join(' ')).toLowerCase().includes(qq)});
   const falt=secStu(true).filter(s=>!encs(s).some(e=>e.nombre&&e.tel)).length;
   const fila=e=>{const href=telHref(e.tel);return e.nombre||e.tel||e.ident?`<div class="enc-x"><p class="enc-n">${esc(e.nombre||'Sin nombre')}</p><p class="kick">${e.ident?'Id. '+esc(e.ident):'Sin identificación'}${e.tel?' · '+esc(e.tel):''}</p>${href?`<a class="btn ghost enc-call sm" href="${esc(href)}" aria-label="Llamar a ${esc(e.nombre||'encargado')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Llamar</a>`:''}</div>`:'<div class="enc-x vac"><p class="kick">Sin registrar</p></div>'};
   return`<div><p class="kick">Encargado Legal · ${esc(iName())} · Grupo ${esc(gName())}</p><h1>Encargados legales</h1></div>
   ${falt?`<div class="note w">${falt===1?'1 estudiante no tiene':falt+' estudiantes no tienen'} un encargado con nombre y teléfono. Toque "Editar" para completarlo.</div>`:'<div class="note o">Todos los estudiantes del grupo tienen al menos un encargado con nombre y teléfono.</div>'}
   <section class="card" style="padding:6px"><div class="enc-list">${st.map(s=>{const[a,b]=encs(s);return`<div class="enc-r"><div class="enc-s"><p class="enc-n" style="font-size:1rem">${esc(fullName(s))}</p><p class="kick">${esc(s.ident||'—')}</p></div>${fila(a)}${fila(b)}<button class="btn" data-encedit="${s.id}" aria-label="Editar encargados de ${esc(fullName(s))}">Editar</button></div>`}).join('')||'<p class="kick" style="padding:16px">Ningún estudiante coincide con la búsqueda.</p>'}</div></section>`}
+/* Encargado Legal: se elige primero la institución, luego el grupo y por último el estudiante */
+function vEnc(){const E=ui.esel;if(E.i&&!inst(E.i))E.i=null;if(E.g&&grupo(E.g)?.inst!==E.i)E.g=null;
+  const I=inst(E.i),g=E.g?grupo(E.g):null;if(g)ui.sec=g.id;
+  const st=g?S.stu.filter(s=>s.sec===g.id).sort((a,b)=>a.apellidos.localeCompare(b.apellidos)):[];if(E.s&&E.s!=='__all'&&!st.some(s=>s.id===E.s))E.s=null;
+  const qq=ui.q.toLowerCase(),vis=st.filter(s=>!qq||(fullName(s)+' '+s.ident).toLowerCase().includes(qq)),sinEnc=s=>!encs(s).some(e=>e.nombre&&e.tel);
+  const pasos=`<div><p class="kick">Encargado Legal</p><h1>Encargados legales</h1></div>
+  <div style="display:contents">
+   <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2><span class="step">1</span> Elija la institución</h2>
+    <div class="chips">${S.insts.map(x=>`<button class="chip big" data-ei="${esc(x.id)}" aria-pressed="${x.id===E.i}">${esc(x.nombre)}</button>`).join('')||'<span class="kick">No tiene instituciones. Créelas en Mis grupos.</span>'}</div></section>
+   <section class="card" style="display:flex;flex-direction:column;gap:12px;${I?'':'opacity:.55'}"><h2><span class="step">2</span> Elija el grupo</h2>
+    ${I?`<div class="chips">${gOf(I.id).map(x=>`<button class="chip big" data-eg="${esc(x.id)}" aria-pressed="${x.id===E.g}">${esc(x.nombre)}</button>`).join('')||'<span class="kick">Esta institución no tiene grupos.</span>'}</div>`:'<p class="kick">Primero elija la institución.</p>'}</section>
+   <section class="card" style="display:flex;flex-direction:column;gap:12px;${g?'':'opacity:.55'}"><h2><span class="step">3</span> Elija el estudiante</h2>
+    ${g?(st.length?`<div class="chips">${vis.map(s=>`<button class="chip" data-es="${esc(s.id)}" aria-pressed="${s.id===E.s}">${esc(fullName(s))}${sinEnc(s)?' <span aria-label="sin encargado completo" style="color:var(--warn-i)">●</span>':''}</button>`).join('')||'<span class="kick">Ningún estudiante coincide con la búsqueda.</span>'}</div>
+     <button class="btn ghost" style="align-self:flex-start" data-es="__all" aria-pressed="${E.s==='__all'}">Ver los encargados de todo el grupo</button>`:'<p class="kick">Este grupo no tiene estudiantes.</p>'):'<p class="kick">Primero elija el grupo.</p>'}</section></div>`;
+  if(!g||!E.s)return pasos;
+  if(E.s==='__all')return pasos+vEncGrupo().replace(/^<div><p class="kick">[\s\S]*?<\/h1><\/div>/,'');
+  const s=st.find(x=>x.id===E.s);
+  return pasos+`<section class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row" style="justify-content:space-between"><div><p class="kick">${esc(I.nombre)} · Grupo ${esc(g.nombre)} · Id. ${esc(s.ident||'—')}</p><h2>${esc(fullName(s))}</h2></div><button class="btn" data-encedit="${s.id}">Editar datos</button></div>
+   <div class="grid2">${encs(s).map((e,i)=>{const vacio=!e.nombre&&!e.ident&&!e.tel,href=telHref(e.tel);return`<section class="enc-c"><p class="enc-t">Encargado ${i+1}</p>
+    ${vacio?'<p class="kick">Sin registrar. Toque "Editar datos" para agregarlo.</p>':`<dl class="enc-d"><dt>Nombre completo</dt><dd>${esc(e.nombre||'—')}</dd><dt>Identificación</dt><dd style="font-variant-numeric:tabular-nums">${esc(e.ident||'—')}</dd><dt>Teléfono</dt><dd style="font-variant-numeric:tabular-nums">${esc(e.tel||'—')}</dd></dl>
+    ${href?`<a class="btn ghost enc-call" href="${esc(href)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Llamar a ${esc((e.nombre||'').split(' ')[0]||'encargado')}</a>`:''}`}</section>`}).join('')}</div></section>`}
+document.addEventListener('click',e=>{if(!S)return;const b=e.target.closest('[data-ei],[data-eg],[data-es]');if(!b)return;const E=ui.esel,d=b.dataset;
+  if(d.ei){ui.esel={i:d.ei,g:null,s:null};ui.inst=d.ei}
+  else if(d.eg){const g=grupo(d.eg);if(!g)return;ui.esel={i:E.i,g:g.id,s:null};ui.inst=g.inst;ui.sec=g.id;if(!g.asigs.some(a=>a.id===ui.asig))ui.asig=g.asigs[0]?.id||null}
+  else if(d.es){E.s=E.s===d.es&&d.es==='__all'?null:d.es}
+  render();if(d.es&&d.es!=='__all')setTimeout(()=>document.querySelector('#view .enc-c')?.closest('.card')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}),30)});
 function stuIssues(s){const r=[];const i=idIssue(s);if(i)r.push(i);if(!s.nac)r.push('Falta fecha de nacimiento');if(!encs(s).some(e=>e.nombre&&e.tel))r.push('Falta encargado legal');return r}
 /* Encargados legales: dos contactos por estudiante (nombre completo, identificación y teléfono) */
 const encs=s=>[0,1].map(i=>({nombre:'',ident:'',tel:'',...((s.encargados||[])[i]||{})}));
@@ -935,7 +961,7 @@ function render(){
   $('#fSec').innerHTML=gOf(ui.inst).length?gOf(ui.inst).map(x=>`<option value="${esc(x.id)}"${x.id===ui.sec?' selected':''}>${esc(x.nombre)}</option>`).join(''):'<option>—</option>';
   $('#fAsig').innerHTML=g&&g.asigs.length?g.asigs.map(x=>`<option value="${esc(x.id)}"${x.id===ui.asig?' selected':''}>${esc(x.nombre)}</option>`).join(''):'<option>—</option>';
   $('#fPer').value=ui.per;pintarContexto();$('#nav1').innerHTML=navHtml();$('#nav2').innerHTML=navHtml();
-  if((!ui.sec||!ui.asig)&&ui.view!=='estudiantes'&&!((ui.view==='encargados'||ui.view==='conducta')&&ui.sec)&&!(ui.view==='lista'&&!ui.lsel.a)){$('#view').innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><h1>Empiece por sus grupos</h1><p style="margin:0">${!S.insts.length?'Cree su institución, luego sus grupos y asignaturas.':!g?'Cree un grupo en la institución '+esc(iName())+'.':'Agregue al menos una asignatura al grupo '+esc(g.nombre)+'.'}</p><button class="btn pri" data-go="estudiantes">Ir a Grupos</button></div>`;return}
+  if((!ui.sec||!ui.asig)&&ui.view!=='estudiantes'&&ui.view!=='encargados'&&!(ui.view==='conducta'&&ui.sec)&&!(ui.view==='lista'&&!ui.lsel.a)){$('#view').innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><h1>Empiece por sus grupos</h1><p style="margin:0">${!S.insts.length?'Cree su institución, luego sus grupos y asignaturas.':!g?'Cree un grupo en la institución '+esc(iName())+'.':'Agregue al menos una asignatura al grupo '+esc(g.nombre)+'.'}</p><button class="btn pri" data-go="estudiantes">Ir a Grupos</button></div>`;return}
   {const v=$('#view');if(v.dataset.v!==ui.view){const o=VIEWS.map(x=>x[0]),a=o.indexOf(v.dataset.v),b=o.indexOf(ui.view);v.style.setProperty('--dx',a<0||b<0?'0px':(b>a?'24px':'-24px'));v.style.setProperty('--dy',a<0?'8px':'0px');v.dataset.v=ui.view;v.style.animation='none';void v.offsetWidth;v.style.animation=''}}
   $('#view').innerHTML=({inicio:vInicio,lista:vLista,estudiantes:vEst,encargados:vEnc,conducta:vCond,evaluacion:vEval,reportes:vRep})[ui.view]();
 }
