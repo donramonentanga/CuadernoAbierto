@@ -554,6 +554,9 @@ body{letter-spacing:-.008em}
 <div class="ovl" id="inactOv" hidden><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="inactT" aria-describedby="inactD" style="max-width:420px;text-align:center;align-items:center">
 <h2 id="inactT">¿Sigue ahí?</h2><p id="inactD" style="margin:0">Por seguridad, la sesión se cerrará en <b><span id="inactN">60</span> segundos</b> porque no se ha usado en casi 30 minutos. Sus cambios se guardan antes de cerrar.</p>
 <button class="btn pri" data-ui="seguirAqui" style="align-self:center">Seguir trabajando</button></div></div>
+<div class="ovl" id="dlOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlT" style="max-width:420px">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="dlT">Su archivo está listo</h2><button class="gear" data-ui="closeDl" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="dlBody" style="display:flex;flex-direction:column;gap:12px"></div></div></div>
 <div class="ovl" id="tutOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tutT" style="max-width:520px">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Encargado Legal</p><h2 id="tutT">—</h2></div><button class="gear" data-ui="closeTut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="tutBody" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -1082,9 +1085,19 @@ const find=(id)=>{const c=cfgOf();for(const co of c.comps){if(co.id===id)return{
 const esIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function descargaNavegador(name,data){const type=name.endsWith('.pdf')?'application/pdf':name.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':name.endsWith('.json')?'application/json':'text/csv;charset=utf-8';
   const blob=new Blob([data],{type});
-  if(esIOS()&&navigator.canShare){try{const f=new File([blob],name,{type});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).then(()=>toast('Archivo listo: '+name)).catch(e=>{if(e?.name!=='AbortError')abrirArchivo(blob,name)});return}}catch(e){}}
-  if(esIOS()){abrirArchivo(blob,name);return}
+  if(esIOS()){archivoListo(blob,name,type);return}
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Archivo listo: '+name+'. Búsquelo en Descargas.')}
+let dlUrl=null,dlFile=null;
+function archivoListo(blob,name,type){if(dlUrl)URL.revokeObjectURL(dlUrl);dlUrl=URL.createObjectURL(blob);dlFile=null;try{dlFile=new File([blob],name,{type})}catch(e){}
+  const comp=!!(dlFile&&navigator.canShare&&(()=>{try{return navigator.canShare({files:[dlFile]})}catch(e){return false}})());
+  $('#dlBody').innerHTML=`<p style="margin:0;word-break:break-word"><b>${esc(name)}</b> · ${Math.max(1,Math.round(blob.size/1024))} KB</p>
+   <div style="display:flex;flex-direction:column;gap:8px">${comp?'<button class="btn pri" data-ui="dlShare">Guardar o compartir…</button>':''}
+   <a class="btn${comp?'':' pri'}" href="${dlUrl}" download="${esc(name)}" target="_blank" rel="noopener" data-ui="dlOpen" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir el archivo</a></div>
+   <p class="kick" style="margin:0">${comp?'En "Guardar o compartir" elija Guardar en Archivos, WhatsApp o Correo.':'Al abrirlo, toque el botón Compartir y elija Guardar en Archivos.'}</p>`;
+  $('#dlOv').hidden=false}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-ui=dlShare]')&&dlFile){navigator.share({files:[dlFile],title:dlFile.name}).then(()=>{$('#dlOv').hidden=true;toast('Archivo listo: '+dlFile.name)}).catch(err=>{if(err?.name!=='AbortError')toast('No se pudo compartir. Use "Abrir el archivo".')});return}
+  if(t.closest('[data-ui=closeDl]')){$('#dlOv').hidden=true;return}});
 function abrirArchivo(blob,name){const url=URL.createObjectURL(blob),w=window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),120000);
   if(!w){location.href=url}toast('Se abrió '+name+'. Use el botón Compartir para guardarlo.')}
 async function dl(name,data){
@@ -1398,7 +1411,7 @@ function mejorar(ov){const dlg=ov.querySelector('.dlg');if(!dlg||ov._ui)return;o
     else stop=spring(y,0,vel,{response:.35,damping:vel<-300?.8:1},setY,()=>{stop=null})};
   dlg.addEventListener('pointerup',soltar);dlg.addEventListener('pointercancel',soltar);
 }
-function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp],[data-ui=closeInd],[data-ui=closeBk],[data-ui=closeCurso]')].find(b=>b.offsetParent!==null)}
+function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp],[data-ui=closeInd],[data-ui=closeBk],[data-ui=closeCurso],[data-ui=closeDl]')].find(b=>b.offsetParent!==null)}
 function cerrable(ov){return!!botonCerrar(ov)}
 function cerrar(ov){const b=botonCerrar(ov);if(b)b.click();else ov.hidden=true}
 document.querySelectorAll('.ovl').forEach(mejorar);
@@ -1472,8 +1485,8 @@ document.addEventListener('click',e=>{if(!S)return;const t=e.target;
     const rest=Math.max(0,Math.round((co.pct-L.reduce((s,a)=>s+(+a.w||0),0))*100)/100);L.push(co.tipo==='nota'?{id:uid(),name:(co.name.split(' ').pop()||'Entrada').replace(/^./,m=>m.toUpperCase())+' '+(L.length+1),pts:100,w:rest}:{id:uid(),name:'Nueva actividad',pts:10,w:rest});save();toast('Actividad agregada para estudiantes con ACS.');render();return}
   const sa=t.closest('[data-splitacs]');if(sa){const c=cfgOf(),co=c.comps.find(x=>x.id===sa.dataset.splitacs),L=(c.acsActs||{})[co?.id];if(!L||!L.length)return;let acc=0;L.forEach((a,i)=>{a.w=i<L.length-1?Math.round(co.pct/L.length*100)/100:Math.round((co.pct-acc)*100)/100;acc+=a.w});save();render();return}
   const df=t.closest('[data-delfalta]');if(df){const i=S.conducta.findIndex(f=>f.id===df.dataset.delfalta);if(i<0)return;const[f]=S.conducta.splice(i,1);save();toast('Falta eliminada.',()=>S.conducta.splice(i,0,f));render();return}
-  if(t.closest('[data-ui=repInd]')){const s=S.stu.find(x=>x.id===$('#repStu')?.value);if(s)pdfInd([s]);return}
-  if(t.closest('[data-ui=repIndAll]')){const L=secStu();if(L.length)pdfInd(L);return}
+  if(t.closest('[data-ui=repInd]')){const s=S.stu.find(x=>x.id===$('#repStu')?.value);if(!s){toast('Elija un estudiante.');return}try{pdfInd([s])}catch(err){toast('No se pudo crear el PDF: '+(err?.message||err));console.error(err)}return}
+  if(t.closest('[data-ui=repIndAll]')){const L=secStu();if(!L.length){toast('El grupo no tiene estudiantes.');return}try{pdfInd(L)}catch(err){toast('No se pudo crear el PDF: '+(err?.message||err));console.error(err)}return}
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='faltaF'||!S)return;e.preventDefault();const f=new FormData(e.target);
   if(!f.get('sid')){toast('Elija el estudiante.');return}if(!S.conducta)S.conducta=[];
