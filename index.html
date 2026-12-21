@@ -1248,7 +1248,14 @@ function authMode(m,msg,ok){const cambio=aMode!==m;aMode=m;$('#auth').dataset.mo
   $('#aLinks').innerHTML=m==='login'?'<button type="button" class="lnk" data-am="signup">Crear una cuenta</button><button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button><button type="button" class="lnk" id="aResend">Reenviar correo de confirmación</button>':m==='newpass'?'':'<button type="button" class="lnk" data-am="login">Volver a iniciar sesión</button>';
   const e=$('#aMsg');e.textContent=msg||'';e.style.color=ok?'var(--ok-i)':'var(--bad-i)';e.dataset.tone=msg?(ok?'ok':'bad'):''}
 const ERR={'Invalid login credentials':'Correo o contraseña incorrectos. Si acaba de crear la cuenta, primero confírmela con el enlace del correo.','Email not confirmed':'Primero confirme su correo con el enlace que le enviamos.','User already registered':'Ya existe una cuenta con ese correo.'};
-const tr=e=>ERR[e?.message]||(/email rate limit/i.test(e?.message||'')?'No se pudo enviar el correo de confirmación: se alcanzó el límite de correos por hora del servicio. Intente más tarde.':/rate limit|only request this after/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
+/* Revisión de contraseñas filtradas (Pwned Passwords de HaveIBeenPwned, modelo de k-anonimato):
+   solo se envían los primeros 5 caracteres del hash SHA-1; la contraseña y el hash completo nunca salen del dispositivo.
+   Si el servicio no responde, no se bloquea el registro. */
+async function vecesFiltrada(pass){try{if(!crypto?.subtle||!navigator.onLine)return 0;
+  const hb=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pass)),hx=[...new Uint8Array(hb)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),5000);const r=await fetch('https://api.pwnedpasswords.com/range/'+hx.slice(0,5),{headers:{'Add-Padding':'true'},signal:ctl.signal,cache:'no-store',referrerPolicy:'no-referrer'});clearTimeout(t);
+  if(!r.ok)return 0;const suf=hx.slice(5);for(const l of (await r.text()).split('\n')){const[s,c]=l.trim().split(':');if(s===suf)return parseInt(c,10)||0}return 0}catch(e){return 0}}
+const tr=e=>ERR[e?.message]||(/email rate limit/i.test(e?.message||'')?'No se pudo enviar el correo de confirmación: se alcanzó el límite de correos por hora del servicio. Intente más tarde.':/rate limit|only request this after/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/pwned|leaked|known to be weak/i.test(e?.message||'')?'Esa contraseña aparece en filtraciones de datos. Elija otra.':/should contain|character of each/i.test(e?.message||'')?'La contraseña debe combinar letras minúsculas, mayúsculas y números.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am);
   const a=e.target.closest('[data-act]');if(!a)return;const x=a.dataset.act;
   if(x==='openPriv')abrirAviso(false);if(x==='closePriv')$('#privOv').hidden=true;if(x==='aceptoPriv')aceptarAviso();
@@ -1274,7 +1281,8 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$(
   if(aMode==='signup'&&!$('#aPriv').checked){authMode('signup','Para crear la cuenta debe aceptar el Aviso de privacidad.');return}
   if(aMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){authMode(aMode,'Escriba un correo válido.');return}
   if(aMode!=='reset'&&pass.length<8){authMode(aMode,'La contraseña debe tener al menos 8 caracteres.');return}
-  btn.disabled=true;btn.setAttribute('aria-busy','true');const back=location.origin+location.pathname;let r;
+  btn.disabled=true;btn.setAttribute('aria-busy','true');
+  if(aMode==='signup'||aMode==='newpass'){const n=await vecesFiltrada(pass);if(n>0){btn.disabled=false;btn.removeAttribute('aria-busy');authMode(aMode,`Esta contraseña apareció ${n.toLocaleString('es-CR')} ${n===1?'vez':'veces'} en filtraciones de datos de otros sitios, así que es fácil de adivinar. Elija otra que no use en ningún otro lugar.`);$('#aPass').focus();return}}const back=location.origin+location.pathname;let r;
   try{
     if(aMode==='login'){r=await sb.auth.signInWithPassword({email:mail,password:pass});if(r.error)authMode('login',tr(r.error))}
     else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom,privacidad:{version:PRIV_V,fecha:new Date().toISOString()}}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla. Después, el administrador revisará su solicitud y le avisaremos por correo.',true)}
