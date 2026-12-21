@@ -1077,11 +1077,19 @@ function go(v,keep){if(v==='lista'&&!keep){ui.lsel={i:null,g:null,a:null};ui.asu
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==ui.view&&VIEWS.some(v=>v[0]===h)){if(h==='lista')ui.lsel={i:null,g:null,a:null};ui.view=h;render()}});
 
 const find=(id)=>{const c=cfgOf();for(const co of c.comps){if(co.id===id)return{co};let a=co.acts.find(a=>a.id===id);if(a)return{co,a,arr:co.acts};const L=(c.acsActs||{})[co.id];if(L){a=L.find(a=>a.id===id);if(a)return{co,a,arr:L}}}return{}};
+/* Descargas: en iPhone/iPad se usa la hoja de Compartir (Guardar en Archivos, WhatsApp, correo), porque Safari y la app
+   instalada no descargan bien archivos generados en la página; en los demás, la descarga normal del navegador. */
+const esIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function descargaNavegador(name,data){const type=name.endsWith('.pdf')?'application/pdf':name.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':name.endsWith('.json')?'application/json':'text/csv;charset=utf-8';
+  const blob=new Blob([data],{type});
+  if(esIOS()&&navigator.canShare){try{const f=new File([blob],name,{type});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).then(()=>toast('Archivo listo: '+name)).catch(e=>{if(e?.name!=='AbortError')abrirArchivo(blob,name)});return}}catch(e){}}
+  if(esIOS()){abrirArchivo(blob,name);return}
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Archivo listo: '+name+'. Búsquelo en Descargas.')}
+function abrirArchivo(blob,name){const url=URL.createObjectURL(blob),w=window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),120000);
+  if(!w){location.href=url}toast('Se abrió '+name+'. Use el botón Compartir para guardarlo.')}
 async function dl(name,data){
-  if(!window.claude?.use){/* GitHub Pages u otro hosting: descarga normal del navegador */
-    const type=name.endsWith('.pdf')?'application/pdf':name.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv;charset=utf-8';
-    const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Archivo listo: '+name);return}
-  const d=await window.claude.use('downloads').catch(()=>null);if(!d){toast('Las descargas no están disponibles aquí. Use "Copiar CSV".');return}
+  if(!window.claude?.use){descargaNavegador(name,data);return}
+  const d=await window.claude.use('downloads').catch(()=>null);if(!d){toast('Las descargas no están disponibles dentro de esta vista. Abra Cuaderno Abierto en el navegador para descargar.');return}
   try{await d.save({filename:name,data});toast('Archivo listo: '+name)}catch(e){toast(e?.code==='declined'?'Descarga cancelada.':'No se pudo descargar ('+(e?.code||'error')+').')}}
 /* Reporte individual por estudiante: una página por estudiante */
 function withAsig(a,fn){const prev=ui.asig;ui.asig=a;try{return fn()}finally{ui.asig=prev}}
