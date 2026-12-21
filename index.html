@@ -347,6 +347,11 @@ body{letter-spacing:-.008em}
 .ind-r{display:flex;align-items:center;gap:8px}
 .lv{display:flex;gap:4px;flex-wrap:wrap}.lv button{min-width:40px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:transform .1s ease-out,background .15s}
 .lv button:active{transform:scale(.94)}.lv button[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.bk-s{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:var(--fill)}.bk-s h3{margin:0;font-size:1rem}
+.bk-r{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--l2);border:1px solid var(--line)}
+.bk-l{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.bk-f{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.bk-f label{display:flex;gap:8px;align-items:flex-start;font-size:.9375rem}.bk-f input{width:18px;height:18px;accent-color:var(--pri);margin-top:2px}
+.cierre-b{display:flex;align-items:center;gap:10px}
 .alerta-cfg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.875rem}.alerta-cfg .inp.sm{width:4.5rem;height:36px}
 .asis-tabs button{height:auto;min-height:2.125rem;padding:6px 10px;line-height:1.2}
 .chip.dia{background:var(--pri-t);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 35%,transparent);font-weight:600}
@@ -498,6 +503,7 @@ body{letter-spacing:-.008em}
 <button class="lnk" data-act="openPriv" style="align-self:flex-start">Ver el Aviso de privacidad</button>
 <p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador.</p>
 <button class="btn adm-btn" id="infoAdm" type="button" hidden>Solicitudes de acceso <span class="badge" id="infoAdmN" hidden></span></button>
+<div class="row"><button class="btn" data-ui="bkOpen">Respaldos</button><button class="btn" data-ui="cursoOpen">Períodos y curso lectivo</button></div>
 <div class="row" id="infoApp" hidden><span style="font-size:0.875rem;flex:1">Instale Cuaderno Abierto para abrirlo sin internet desde la pantalla de inicio.</span><button class="btn" id="instalarApp">Instalar</button></div>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:0.875rem"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
@@ -539,6 +545,12 @@ body{letter-spacing:-.008em}
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Calificar con indicadores</p><h2 id="indT">—</h2></div><button class="gear" data-ui="closeInd" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="indBody" style="display:flex;flex-direction:column;gap:10px"></div>
 <div class="row" style="justify-content:flex-end"><button class="btn pri" data-ui="closeInd">Listo</button></div></div></div>
+<div class="ovl" id="bkOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="bkT" style="max-width:600px;max-height:90vh;overflow:auto">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Sus datos</p><h2 id="bkT">Respaldos</h2></div><button class="gear" data-ui="closeBk" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="bkBody" style="display:flex;flex-direction:column;gap:12px"></div></div></div>
+<div class="ovl" id="cursoOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cursoT" style="max-width:600px;max-height:90vh;overflow:auto">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Año escolar</p><h2 id="cursoT">Períodos y curso lectivo</h2></div><button class="gear" data-ui="closeCurso" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="cursoBody" style="display:flex;flex-direction:column;gap:12px"></div></div></div>
 <div class="ovl" id="tutOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tutT" style="max-width:520px">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Encargado Legal</p><h2 id="tutT">—</h2></div><button class="gear" data-ui="closeTut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="tutBody" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -1033,7 +1045,7 @@ function render(){
   $('#fPer').value=ui.per;pintarContexto();$('#nav1').innerHTML=navHtml();$('#nav2').innerHTML=navHtml();
   if((!ui.sec||!ui.asig)&&ui.view!=='estudiantes'&&ui.view!=='encargados'&&!(ui.view==='conducta'&&ui.sec)&&!(ui.view==='lista'&&!ui.lsel.a)){$('#view').innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><h1>Empiece por sus grupos</h1><p style="margin:0">${!S.insts.length?'Cree su institución, luego sus grupos y asignaturas.':!g?'Cree un grupo en la institución '+esc(iName())+'.':'Agregue al menos una asignatura al grupo '+esc(g.nombre)+'.'}</p><button class="btn pri" data-go="estudiantes">Ir a Grupos</button></div>`;return}
   {const v=$('#view');if(v.dataset.v!==ui.view){const o=VIEWS.map(x=>x[0]),a=o.indexOf(v.dataset.v),b=o.indexOf(ui.view);v.style.setProperty('--dx',a<0||b<0?'0px':(b>a?'24px':'-24px'));v.style.setProperty('--dy',a<0?'8px':'0px');v.dataset.v=ui.view;v.style.animation='none';void v.offsetWidth;v.style.animation=''}}
-  $('#view').innerHTML=({inicio:vInicio,lista:vLista,estudiantes:vEst,encargados:vEnc,conducta:vCond,evaluacion:vEval,reportes:vRep})[ui.view]();
+  $('#view').innerHTML=({inicio:vInicio,lista:vLista,estudiantes:vEst,encargados:vEnc,conducta:vCond,evaluacion:vEval,reportes:vRep})[ui.view]();aplicarCierre();
 }
 function go(v,keep){if(v==='lista'&&!keep){ui.lsel={i:null,g:null,a:null};ui.asub='lista'}ui.view=v;try{history.replaceState(null,'','#'+v)}catch(e){try{location.hash=v}catch(_){}}render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==ui.view&&VIEWS.some(v=>v[0]===h)){if(h==='lista')ui.lsel={i:null,g:null,a:null};ui.view=h;render()}});
@@ -1338,7 +1350,7 @@ function mejorar(ov){const dlg=ov.querySelector('.dlg');if(!dlg||ov._ui)return;o
     else stop=spring(y,0,vel,{response:.35,damping:vel<-300?.8:1},setY,()=>{stop=null})};
   dlg.addEventListener('pointerup',soltar);dlg.addEventListener('pointercancel',soltar);
 }
-function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp],[data-ui=closeInd]')].find(b=>b.offsetParent!==null)}
+function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp],[data-ui=closeInd],[data-ui=closeBk],[data-ui=closeCurso]')].find(b=>b.offsetParent!==null)}
 function cerrable(ov){return!!botonCerrar(ov)}
 function cerrar(ov){const b=botonCerrar(ov);if(b)b.click();else ov.hidden=true}
 document.querySelectorAll('.ovl').forEach(mejorar);
@@ -1539,7 +1551,7 @@ document.addEventListener('click',e=>{if(!S)return;const t=e.target;
   const cp=t.closest('[data-cper]');if(cp){document.querySelectorAll('#copyBody [data-cper]').forEach(b=>b.setAttribute('aria-pressed',String(b===cp)));return}
   if(t.closest('[data-ui=closeCopy]')){$('#copyOv').hidden=true;return}
   if(t.closest('[data-ui=doCopy]')){const sel=[...document.querySelectorAll('#copyBody .cpk:checked')].map(x=>x.value.split('|'));if(!sel.length){toast('Marque al menos un grupo.');return}
-    const ambos=$('#copyBody [data-cper=ambos]')?.getAttribute('aria-pressed')==='true',pers=ambos?['1','2']:[ui.per],c=cfgOf(),prev={};
+    const ambos=$('#copyBody [data-cper=ambos]')?.getAttribute('aria-pressed')==='true',pers=(ambos?['1','2']:[ui.per]).filter(p=>!cerrado(p)),c=cfgOf(),prev={};if(!pers.length){toast('Ese período está cerrado. Reábralo para copiar la configuración.');return}
     sel.forEach(([gid,aid])=>pers.forEach(p=>{const k=gid+'|'+aid+'|'+p;prev[k]=S.cfg[k];S.cfg[k]=clonCfg(c)}));save();$('#copyOv').hidden=true;
     toast(`Configuración copiada a ${sel.length} ${sel.length===1?'grupo':'grupos'}${ambos?' en los dos períodos':''}.`,()=>{Object.entries(prev).forEach(([k,v])=>{if(v)S.cfg[k]=v;else delete S.cfg[k]})});render();return}
   const idb=t.closest('[data-ui=instData]');if(idb){abrirInst(idb.dataset.i);return}
@@ -1611,7 +1623,7 @@ function actsConInd(){const c=cfgOf(),L=[];c.comps.forEach(co=>{co.acts.forEach(
 document.addEventListener('click',e=>{if(!S)return;const b=e.target.closest('[data-pdfinstr]');if(!b)return;
   if(b.dataset.pdfinstr==='__todos'){const L=actsConInd();if(!L.length){toast('No hay actividades con indicadores en este período.');return}pdfInstr(L);return}
   const f=find(b.dataset.pdfinstr);if(f.a&&f.a.ind&&f.a.ind.length)pdfInstr([{a:f.a,co:f.co}])});
-function abrirInd(aid,sid){indA=aid;pintarInd();$('#indOv').hidden=false;if(sid)setTimeout(()=>document.getElementById('ind-s-'+sid)?.scrollIntoView({block:'center'}),80)}
+function abrirInd(aid,sid){indA=aid;pintarInd();if(cerrado(ui.per))document.querySelectorAll(SELS().IND).forEach(x=>x.disabled=true);$('#indOv').hidden=false;if(sid)setTimeout(()=>document.getElementById('ind-s-'+sid)?.scrollIntoView({block:'center'}),80)}
 function quitarIndicador(a,i){const snap={};Object.keys(S.grades).forEach(k=>{if(k.split('|')[2]!==a.id)return;const v=S.grades[k];if(!esNiveles(v))return;snap[k]=v;
     if(a.ind.length<=1){delete S.grades[k];return}const L=nivelesDe(v,a.ind.length);L.splice(i,1);const t=nivelesTxt(L);if(t)S.grades[k]=t;else delete S.grades[k]});
   const [x]=a.ind.splice(i,1);return()=>{a.ind.splice(i,0,x);Object.keys(S.grades).forEach(k=>{if(k.split('|')[2]===a.id&&esNiveles(S.grades[k]))delete S.grades[k]});Object.assign(S.grades,snap)}}
@@ -1647,6 +1659,96 @@ if('serviceWorker' in navigator&&window.top===window.self&&!window.claude&&(loca
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;const b=$('#infoApp');if(b)b.hidden=false});
 addEventListener('appinstalled',()=>{pedidoInstalar=null;const b=$('#infoApp');if(b)b.hidden=true;toast('Cuaderno Abierto quedó instalado. Ya puede abrirlo sin internet.')});
 document.addEventListener('click',async e=>{if(!e.target.closest('#instalarApp')||!pedidoInstalar)return;pedidoInstalar.prompt();try{await pedidoInstalar.userChoice}catch(_){}pedidoInstalar=null;$('#infoApp').hidden=true});
+/* ===== 4. Respaldos: archivo descargable, restaurar y copias en la nube ===== */
+const enNube=()=>CLOUD&&user&&!demo;
+function paqueteRespaldo(d,motivo){return{app:'Cuaderno Abierto',tipo:'respaldo',version:1,fecha:new Date().toISOString(),motivo:motivo||'',data:d}}
+function descargarRespaldo(motivo,d){const t=new Date(),n=`respaldo-cuaderno-abierto-${ymd(t)}-${String(t.getHours()).padStart(2,'0')}${String(t.getMinutes()).padStart(2,'0')}.json`;
+  dl(n,new TextEncoder().encode(JSON.stringify(paqueteRespaldo(d||S,motivo),null,1)).buffer)}
+function resumenDatos(d){const n=(d.grades?Object.values(d.grades).filter(v=>v!==''&&v!=null).length:0);return`${d.insts?.length||0} institución(es), ${d.grupos?.length||0} grupo(s), ${d.stu?.length||0} estudiante(s), ${n} nota(s), ${d.lessons?.length||0} registro(s) de asistencia`}
+async function respaldoNube(motivo,tipo,d){if(!enNube())return true;try{const{error}=await sb.from('cuadernos_respaldo').insert({user_id:user.id,data:d||S,motivo,tipo});return!error}catch(e){return false}}
+let bkPend=null;
+async function abrirRespaldos(){$('#info').hidden=true;$('#bkOv').hidden=false;pintarRespaldos('cargando')}
+async function pintarRespaldos(estado){const nube=enNube();
+  $('#bkBody').innerHTML=`<section class="bk-s"><h3>Descargar un respaldo</h3><p class="kick" style="margin:0">Un archivo con todo su cuaderno: instituciones, grupos, estudiantes, encargados, notas, asistencia y conducta. Guárdelo en un lugar seguro: contiene datos personales de estudiantes.</p>
+    <button class="btn pri" data-ui="bkDl" style="align-self:flex-start">Descargar respaldo (.json)</button></section>
+   <section class="bk-s"><h3>Restaurar desde un archivo</h3><p class="kick" style="margin:0">Reemplaza los datos actuales por los del archivo. Antes se guarda una copia de lo actual.</p>
+    <button class="btn" data-ui="bkUp" style="align-self:flex-start">Elegir archivo de respaldo…</button><input type="file" id="bkFile" accept=".json,application/json" hidden></section>
+   <section class="bk-s"><h3>Copias en la nube</h3>${nube?'<p class="kick" style="margin:0">Cada día, al primer cambio, se guarda una copia automática del día anterior. Se conservan las últimas 7, sus 10 copias más recientes y los cursos lectivos archivados.</p><div id="bkList"><p class="kick">Cargando copias…</p></div>':'<p class="kick" style="margin:0">Disponible al iniciar sesión con su cuenta.</p>'}</section>`;
+  if(!nube)return;if(!navigator.onLine){$('#bkList').innerHTML='<p class="kick">Sin conexión. Las copias en la nube se ven al volver la conexión.</p>';return}
+  try{const{data,error}=await sb.from('cuadernos_respaldo').select('id,respaldado_en,motivo,tipo').eq('user_id',user.id).order('respaldado_en',{ascending:false}).limit(40);if(error)throw error;
+    const nom={automatico:'Copia automática',usuario:'Copia guardada',curso:'Curso lectivo archivado',manual:'Copia de mantenimiento'};
+    $('#bkList').innerHTML=(data||[]).length?`<div class="bk-l">${data.map(r=>{const f=new Date(r.respaldado_en);return`<div class="bk-r"><div style="flex:1;min-width:0"><b>${nom[r.tipo]||'Copia'}</b> · ${f.toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})} ${f.toLocaleTimeString('es-CR',{hour:'numeric',minute:'2-digit'})}<br><span class="kick">${esc(r.motivo||'')}</span></div><button class="btn" style="height:36px" data-bkver="${r.id}">Revisar</button></div>`}).join('')}</div>`:'<p class="kick">Todavía no hay copias. La primera copia automática se crea mañana al primer cambio.</p>'}
+  catch(e){$('#bkList').innerHTML='<p class="kick">No se pudieron cargar las copias en la nube. Intente de nuevo más tarde.</p>'}}
+function validarRespaldo(o){const d=o&&o.app==='Cuaderno Abierto'&&o.data?o.data:o;if(!d||typeof d!=='object')return null;const m=migrate(clon(d));return m&&Array.isArray(m.insts)&&Array.isArray(m.grupos)&&Array.isArray(m.stu)?m:null}
+function mostrarRestaurar(d,origen){bkPend={d,origen};$('#bkBody').innerHTML=`<section class="bk-s"><h3>Restaurar ${esc(origen)}</h3>
+   <div class="note w">Esto reemplaza todos los datos actuales.</div>
+   <p style="margin:0"><b>La copia tiene:</b> ${esc(resumenDatos(d))}.</p><p style="margin:0"><b>Hoy tiene:</b> ${esc(resumenDatos(S))}.</p>
+   <p class="kick" style="margin:0">Antes de restaurar se guarda una copia de los datos actuales${enNube()?' en la nube':''} y se descarga un archivo con ellos.</p>
+   <div class="row"><button class="btn" data-ui="bkBack">Volver</button><button class="btn pri" data-ui="bkOk">Restaurar esta copia</button></div></section>`}
+document.addEventListener('click',async e=>{if(!S)return;const t=e.target;
+  if(t.closest('[data-ui=bkOpen]')){abrirRespaldos();return}
+  if(t.closest('[data-ui=closeBk]')){$('#bkOv').hidden=true;bkPend=null;return}
+  if(t.closest('[data-ui=bkDl]')){descargarRespaldo('descarga manual');toast('Respaldo descargado. Guárdelo en un lugar seguro.');return}
+  if(t.closest('[data-ui=bkUp]')){$('#bkFile')?.click();return}
+  if(t.closest('[data-ui=bkBack]')){bkPend=null;pintarRespaldos();return}
+  const v=t.closest('[data-bkver]');if(v){v.disabled=true;try{const{data,error}=await sb.from('cuadernos_respaldo').select('data,respaldado_en').eq('id',+v.dataset.bkver).maybeSingle();if(error||!data)throw 0;
+      const d=validarRespaldo(data.data);if(!d){toast('Esa copia no se puede leer.');v.disabled=false;return}mostrarRestaurar(d,'la copia del '+new Date(data.respaldado_en).toLocaleString('es-CR',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}
+    catch(_){v.disabled=false;toast('No se pudo abrir la copia. Revise su conexión.')}return}
+  if(t.closest('[data-ui=bkOk]')&&bkPend){const b=t.closest('[data-ui=bkOk]');b.disabled=true;const prev=clon(S);
+    if(!(await respaldoNube('antes de restaurar una copia','usuario',prev))){b.disabled=false;toast('No se pudo guardar la copia de seguridad en la nube. No se restauró nada.');return}
+    descargarRespaldo('antes de restaurar',prev);S=clon(bkPend.d);bkPend=null;save();$('#bkOv').hidden=true;render();
+    toast('Copia restaurada. Los datos anteriores quedaron guardados.',()=>{S=prev;save();render()});return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='bkFile'||!t.files[0]||!S)return;const f=t.files[0];t.value='';
+  if(f.size>30e6){toast('El archivo es demasiado grande.');return}
+  f.text().then(x=>{let o;try{o=JSON.parse(x)}catch(_){toast('El archivo no es un respaldo de Cuaderno Abierto.');return}const d=validarRespaldo(o);if(!d){toast('El archivo no es un respaldo válido de Cuaderno Abierto.');return}
+    mostrarRestaurar(d,'el archivo '+f.name)})});
+
+/* ===== 5. Cierre de períodos y nuevo curso lectivo ===== */
+function PERN(p){return p==='1'?'I':'II'}
+function cerrado(per){return!!(S&&S.cierres&&S.cierres[per])}
+function SELS(){return{EVAL:'input[data-g],[data-ct],[data-cn],[data-cp],[data-an],[data-ap],[data-aw],[data-addact],[data-addacs],[data-delact],[data-delcomp],[data-act=addComp],[data-split],[data-splitacs],[data-indadd],[data-inddel],[data-indt],[data-escn],[data-escadd],[data-escdel],[data-ui=acsOn],[data-ui=acsOff],[data-ui=xlsxIn],#cRed,#cMin,#cExim,#cModo',IND:'#indOv [data-lv],#indOv [data-fillv]',COND:'#faltaF button[type=submit],#faltaF select,#faltaF input,#faltaF textarea,[data-delfalta]'}}
+function aplicarCierre(){if(!S)return;const v=$('#view'),c=cerrado(ui.per);v.querySelectorAll('.cierre-b').forEach(x=>x.remove());
+  if(!c||!['evaluacion','conducta'].includes(ui.view))return;
+  v.querySelectorAll(ui.view==='evaluacion'?SELS().EVAL:SELS().COND).forEach(x=>{x.disabled=true;x.setAttribute('aria-disabled','true')});
+  v.insertAdjacentHTML('afterbegin',`<div class="note w cierre-b" role="status"><span style="flex:1">El ${PERN(ui.per)} período está cerrado desde el ${esc(corto(S.cierres[ui.per].fecha))}. Puede consultar, imprimir y exportar, pero no cambiar ${ui.view==='evaluacion'?'notas ni actividades':'la conducta'}.</span><button class="btn" style="height:34px" data-ui="cursoOpen">Reabrir</button></div>`)}
+['click','change','submit'].forEach(tp=>document.addEventListener(tp,e=>{if(!S||!cerrado(ui.per))return;const t=e.target;if(!t.closest)return;
+  const ev=ui.view==='evaluacion'&&t.closest('#view')&&t.closest(SELS().EVAL),ind=t.closest(SELS().IND),cd=ui.view==='conducta'&&(t.closest(SELS().COND)||(tp==='submit'&&t.id==='faltaF'));
+  if(ev||ind||cd){e.preventDefault();e.stopImmediatePropagation();if(tp!=='change')toast(`El ${PERN(ui.per)} período está cerrado. Reábralo en Períodos y curso lectivo para hacer cambios.`)}},true));
+function cursoActual(){return S.curso||new Date().getFullYear()}
+function abrirCurso(){$('#info').hidden=true;pintarCurso();$('#cursoOv').hidden=false}
+function pintarCurso(paso){const y=cursoActual(),sig=y+1;
+  const per=p=>{const c=S.cierres?.[p];return`<div class="bk-r"><div style="flex:1"><b>${PERN(p)} período</b><br><span class="kick">${c?'Cerrado desde el '+esc(corto(c.fecha)):'Abierto'}</span></div>${c?`<button class="btn" style="height:36px" data-perabrir="${p}">Reabrir</button>`:`<button class="btn pri" style="height:36px" data-percerrar="${p}">Cerrar</button>`}</div>`};
+  if(paso==='nuevo'){$('#cursoBody').innerHTML=`<section class="bk-s"><h3>Empezar el curso lectivo ${sig}</h3>
+     <p style="margin:0">Se archiva el curso ${y} completo y se borran sus notas, asistencia, justificaciones y conducta para empezar en limpio.</p>
+     <fieldset class="bk-f"><legend class="kick">Qué se conserva para ${sig}</legend>
+      <label><input type="checkbox" id="ncGrupos" checked> Grupos, asignaturas y horarios</label>
+      <label><input type="checkbox" id="ncCfg" checked> Configuración de evaluación (componentes, actividades, indicadores y escala)</label>
+      <label><input type="checkbox" id="ncStu"> Estudiantes y encargados legales (solo si sigue con los mismos grupos)</label>
+      <p class="kick" style="margin:0">Siempre se conservan las instituciones y sus datos para reportes.</p></fieldset>
+     <div class="note i">El curso ${y} queda guardado ${enNube()?'en la nube como "Curso lectivo archivado" y ':''}en un archivo que se descarga ahora. Se puede consultar restaurándolo desde Respaldos.</div>
+     <div class="row"><button class="btn" data-ui="cursoBack">Volver</button><button class="btn pri" data-ui="cursoNuevoOk">Archivar ${y} y empezar ${sig}</button></div></section>`;return}
+  $('#cursoBody').innerHTML=`<section class="bk-s"><h3>Cierre de períodos</h3><p class="kick" style="margin:0">Al cerrar un período ya no se pueden cambiar sus notas, actividades, indicadores ni faltas de conducta. Se puede consultar, imprimir, exportar y reabrir.</p>${per('1')}${per('2')}</section>
+   <section class="bk-s"><h3>Curso lectivo ${y}</h3><p class="kick" style="margin:0">Al terminar el año, archive este curso y prepare el siguiente.</p><button class="btn" data-ui="cursoNuevo" style="align-self:flex-start">Empezar el curso lectivo ${sig}…</button></section>`}
+document.addEventListener('click',async e=>{if(!S)return;const t=e.target;
+  if(t.closest('[data-ui=cursoOpen]')){abrirCurso();return}
+  if(t.closest('[data-ui=closeCurso]')){$('#cursoOv').hidden=true;return}
+  if(t.closest('[data-ui=cursoBack]')){pintarCurso();return}
+  if(t.closest('[data-ui=cursoNuevo]')){pintarCurso('nuevo');return}
+  const pc=t.closest('[data-percerrar]');if(pc){const p=pc.dataset.percerrar;S.cierres=S.cierres||{};S.cierres[p]={fecha:ymd(new Date())};save();pintarCurso();render();
+    toast(`${PERN(p)} período cerrado.`,()=>{delete S.cierres[p];pintarCurso();render()});return}
+  const pa=t.closest('[data-perabrir]');if(pa){const p=pa.dataset.perabrir,prev=S.cierres[p];delete S.cierres[p];save();pintarCurso();render();
+    toast(`${PERN(p)} período reabierto. Ciérrelo de nuevo al terminar los cambios.`,()=>{S.cierres[p]=prev;pintarCurso();render()});return}
+  if(t.closest('[data-ui=cursoNuevoOk]')){const b=t.closest('[data-ui=cursoNuevoOk]');b.disabled=true;const y=cursoActual(),prev=clon(S);
+    const kg=$('#ncGrupos').checked,kc=$('#ncCfg').checked&&kg,ks=$('#ncStu').checked&&kg;
+    if(!(await respaldoNube('Curso lectivo '+y,'curso',prev))){b.disabled=false;toast('No se pudo archivar el curso en la nube. Revise la conexión; no se cambió nada.');return}
+    descargarRespaldo('Curso lectivo '+y,prev);
+    const N=clon(S);N.curso=y+1;N.grades={};N.lessons=[];N.conducta=[];N.cierres={};N.trash=[];
+    if(!kg){N.grupos=[];N.cfg={};N.stu=[]}else{if(!kc)N.cfg={};if(!ks)N.stu=[]}
+    S=N;ui.edit=null;ui.draft=null;save();$('#cursoOv').hidden=true;go('inicio');
+    toast(`Curso lectivo ${y+1} listo. El ${y} quedó archivado.`,()=>{S=prev;save();render()});return}
+});
+
 function pintarContexto(){const t=$('#ctxTxt');if(!t)return;const top=document.querySelector('.top');if(top)top.dataset.v=ui.view;
   t.textContent=[iName(),grupo(ui.sec)?gName():'',ui.asig?aName():'',ui.per==='1'?'I período':'II período'].filter(Boolean).join(' · ')}
 }
