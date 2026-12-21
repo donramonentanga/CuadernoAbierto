@@ -327,6 +327,20 @@ body{letter-spacing:-.008em}
 .segc.tema{grid-template-columns:repeat(3,1fr)}
 /* Asistencia: pestañas, día completo, horario y justificaciones */
 .asis-tabs{max-width:440px;grid-template-columns:1fr 1fr!important}.asis-tabs span{display:none}
+.ind-ed{display:flex;flex-direction:column;gap:8px;padding:12px;margin:2px 0 8px;border-radius:14px;background:var(--fill);flex-basis:100%}
+.ind-k{font-weight:700;color:var(--pri);min-width:1.8rem;font-variant-numeric:tabular-nums}
+.esc-ed{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.esc-l{display:flex;align-items:center;gap:6px;font-size:.8125rem}
+.btn.on{background:var(--pri-t);color:var(--pri)}
+.indc{min-width:3.4rem;height:34px;padding:0 8px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--pri) 60%,transparent);background:var(--pri-t);color:var(--pri);font:inherit;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+.indc:active{transform:scale(.96)}
+.ind-list{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:4px;font-size:.9375rem;list-style:none}
+.ind-s{padding:12px;border-radius:16px;background:var(--l2);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ind-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ind-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:8px 16px}
+.ind-r{display:flex;align-items:center;gap:8px}
+.lv{display:flex;gap:4px;flex-wrap:wrap}.lv button{min-width:40px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:transform .1s ease-out,background .15s}
+.lv button:active{transform:scale(.94)}.lv button[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
 .alerta-cfg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.875rem}.alerta-cfg .inp.sm{width:4.5rem;height:36px}
 .asis-tabs button{height:auto;min-height:2.125rem;padding:6px 10px;line-height:1.2}
 .chip.dia{background:var(--pri-t);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 35%,transparent);font-weight:600}
@@ -514,6 +528,10 @@ body{letter-spacing:-.008em}
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Importar notas desde Excel</p><h2 id="impT">Revise antes de aplicar</h2></div><button class="gear" data-ui="closeImp" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="impBody" style="display:flex;flex-direction:column;gap:10px"></div>
 <div class="row" style="justify-content:flex-end"><button class="btn" data-ui="closeImp">Cancelar</button><button class="btn pri" data-ui="impOk" id="impOkB">Aplicar notas</button></div></div></div>
+<div class="ovl" id="indOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="indT" style="max-width:920px;max-height:92vh;overflow:auto">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Calificar con indicadores</p><h2 id="indT">—</h2></div><button class="gear" data-ui="closeInd" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="indBody" style="display:flex;flex-direction:column;gap:10px"></div>
+<div class="row" style="justify-content:flex-end"><button class="btn pri" data-ui="closeInd">Listo</button></div></div></div>
 <div class="ovl" id="tutOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tutT" style="max-width:520px">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Encargado Legal</p><h2 id="tutT">—</h2></div><button class="gear" data-ui="closeTut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="tutBody" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -613,7 +631,7 @@ async function pushCloud(){if(!CLOUD||!user||!S)return;if(!navigator.onLine){set
 const save=()=>{if(demo)return;try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
 window.addEventListener('online',()=>{if(dirty)pushCloud()});
 window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
-const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},esel:{i:null,g:null,s:null},asub:'lista',esq:'gen',ddate:null,ddraft:null,jf:null,per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
+const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},indAct:null,esel:{i:null,g:null,s:null},asub:'lista',esq:'gen',ddate:null,ddraft:null,jf:null,per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
 try{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))ui.view=h}catch(e){}
 
 let undoFn=null,tt=0;
@@ -676,7 +694,8 @@ const telHref=t=>{const d=String(t||'').replace(/[^\d+]/g,'');return d?'tel:'+(d
    porcentajes (art. 28, Decreto 45509-MEP), pero sus propias actividades y puntos (art. 32, según su PEI). */
 const compsFor=(c,s)=>s&&s.acs&&c.acsOn?c.comps.map(co=>({...co,acts:(c.acsActs||{})[co.id]||co.acts})):c.comps;
 const gkey=(a,s,per)=>ui.sec+'|'+(per||ui.per)+'|'+a.id+'|'+s.id;
-function cell(a,s,per){const v=S.grades[gkey(a,s,per)];if(v==null||v==='')return{st:'emp'};if(isNaN(v)||v<0||v>a.pts)return{st:'bad',v};return{st:'ok',v:+v}}
+function cell(a,s,per){const v=S.grades[gkey(a,s,per)];if(a.ind&&a.ind.length&&esNiveles(v)){const E=escDe(S.cfg[ckey(per||ui.per)]),mx=E.length-1,L=nivelesDe(v,a.ind.length);if(L.some(x=>x!=null&&x>mx))return{st:'bad',v,lv:L};if(L.some(x=>x==null))return{st:'emp',lv:L};const sum=L.reduce((t,x)=>t+x,0);return{st:'ok',v:Math.round(sum/(a.ind.length*mx)*a.pts*100)/100,lv:L}}
+  if(v==null||v==='')return{st:'emp'};if(isNaN(v)||v<0||v>a.pts)return{st:'bad',v};return{st:'ok',v:+v}}
 function compSum(c){return c.comps.reduce((t,x)=>t+(+x.pct||0),0)}
 function round(x,r){return r==='entero'?Math.floor(x+0.5):r==='decimal'?Math.round(x*10)/10:Math.round(x*100)/100}
 const usaW=(c,co)=>co.tipo==='nota'||c.modo==='manual';
@@ -861,14 +880,14 @@ function vEval(){
   const wErr=c.comps.filter(co=>usaW(c,co)&&Math.abs(wSum(co)-co.pct)>0.01);
   const exT=c.exim===''||c.exim==null?90:+c.exim;
   const head1=c.comps.map(co=>`<th colspan="${Math.max(1,co.acts.length)}" style="color:var(--pri)">${esc(co.name)} · ${fmt(+co.pct)} %</th>`).join('');
-  const head2=c.comps.map(co=>co.acts.length?co.acts.map(a=>`<th>${esc(a.name)}<small>${co.tipo==='nota'?'nota · '+fmt(+a.w)+' %':a.pts+' pts'+(usaW(c,co)?' · '+fmt(+a.w)+' %':'')}</small></th>`).join(''):'<th><small>sin entradas</small></th>').join('');
+  const head2=c.comps.map(co=>co.acts.length?co.acts.map(a=>`<th>${esc(a.name)}<small>${a.ind&&a.ind.length?a.ind.length+' ind. · ':''}${co.tipo==='nota'?'nota · '+fmt(+a.w)+' %':a.pts+' pts'+(usaW(c,co)?' · '+fmt(+a.w)+' %':'')}</small></th>`).join(''):'<th><small>sin entradas</small></th>').join('');
   return`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="kick">Evaluación · ${esc(iName())} · ${esc(gName())} · ${esc(aName())} · ${ui.per==='1'?'I':'II'} período</p><h1>Configuración y registro de notas</h1></div>${seaBtn()}</div>
   ${evalTabs(c0,hayACS)}
   ${esqA?acsCard(c):`<section class="card" style="display:flex;flex-direction:column;gap:14px">
   <div class="row" style="justify-content:space-between"><h2>Componentes</h2><span class="pill" style="background:${sum===100?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">Suma ${fmt(sum)} %${sum===100?' ✓':' · debe dar 100 %'}</span></div>
   <div class="bar">${c.comps.map((co,i)=>`<span style="width:${Math.max(0,+co.pct||0)}%;background:${cols[i%cols.length]}" title="${esc(co.name)}"></span>`).join('')}</div>
   ${c.comps.map((co,i)=>`<div class="comp"><div class="head"><span style="width:12px;height:12px;border-radius:3px;background:${cols[i%cols.length]}"></span><input class="inp" style="flex:1 1 180px" value="${esc(co.name)}" data-cn="${co.id}" aria-label="Nombre del componente"><label class="row" style="gap:4px">%<input class="inp sm" type="number" min="0" max="100" value="${co.pct}" data-cp="${co.id}" aria-label="Porcentaje de ${esc(co.name)}"></label><select class="sel" style="height:40px" data-ct="${co.id}" aria-label="Forma de registro de ${esc(co.name)}"><option value="puntos"${co.tipo!=='nota'?' selected':''}>Registro por puntos</option><option value="nota"${co.tipo==='nota'?' selected':''}>Nota y porcentaje</option></select><button class="btn" data-addact="${co.id}">+ ${co.tipo==='nota'?'Entrada':'Actividad'}</button><button class="btn danger" data-delcomp="${co.id}" aria-label="Eliminar componente ${esc(co.name)}">Eliminar</button></div>
-  <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad">${co.tipo==='nota'?'':`<label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>`}${usaW(c,co)?`<label class="row" style="gap:4px">Porcentaje<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>`).join('')||'<p class="kick">Agregue al menos una entrada.</p>'}</div>${usaW(c,co)?`<div class="row" style="font-size:0.875rem"><span class="pill" style="background:${Math.abs(wSum(co)-co.pct)<=0.01?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">${co.acts.length} entrada${co.acts.length===1?'':'s'} · suman ${fmt(wSum(co))} % de ${fmt(+co.pct)} %</span>${co.acts.length?`<button class="btn" style="height:36px" data-split="${co.id}">Repartir ${fmt(+co.pct)} % en partes iguales</button>`:''}</div>`:''}</div>`).join('')}
+  <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad">${co.tipo==='nota'?'':`<label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>`}${usaW(c,co)?`<label class="row" style="gap:4px">Porcentaje<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn${a.ind&&a.ind.length?' on':''}" style="height:40px" data-indact="${a.id}" aria-expanded="${ui.indAct===a.id}">Indicadores${a.ind&&a.ind.length?' ('+a.ind.length+')':''}</button><button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>${indEditor(c,a)}`).join('')||'<p class="kick">Agregue al menos una entrada.</p>'}</div>${usaW(c,co)?`<div class="row" style="font-size:0.875rem"><span class="pill" style="background:${Math.abs(wSum(co)-co.pct)<=0.01?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">${co.acts.length} entrada${co.acts.length===1?'':'s'} · suman ${fmt(wSum(co))} % de ${fmt(+co.pct)} %</span>${co.acts.length?`<button class="btn" style="height:36px" data-split="${co.id}">Repartir ${fmt(+co.pct)} % en partes iguales</button>`:''}</div>`:''}</div>`).join('')}
   ${wErr.length?`<div class="note b">${wErr.map(x=>`Las entradas de ${esc(x.name)} suman ${fmt(wSum(x))} %; deben sumar ${fmt(+x.pct)} %.`).join(' ')}</div>`:''}
   <div class="row"><button class="btn ghost" data-act="addComp">+ Componente</button><button class="btn" data-act="copyCfg">Copiar esta configuración a otros grupos…</button></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
@@ -882,7 +901,7 @@ function vEval(){
   <div class="row" style="justify-content:space-between;padding:0 6px"><h2>Registro de notas</h2><div class="row">${c.comps.filter(co=>co.tipo==='nota').map(co=>`<button class="btn" ${esqA?'data-addacs':'data-addact'}="${co.id}">+ Entrada de ${esc(co.name.toLowerCase())}</button>`).join('')}<button class="btn" data-ui="xlsxOut">Descargar en Excel</button><button class="btn" data-ui="xlsxIn">Importar desde Excel</button><input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><span class="kick">Se guarda al salir de cada celda</span></div></div>
   ${gi.emp||gi.bad?`<div class="note w">Antes de cerrar el período: ${gi.emp} notas vacías y ${gi.bad} fuera de rango. Las celdas están marcadas.</div>`:'<div class="note o">No faltan notas en este período.</div>'}
   <div class="scroll"><table class="gridn"><thead><tr><th rowspan="2" style="text-align:left">Estudiante</th>${head1}<th rowspan="2">Nota</th><th rowspan="2">Eximido</th><th rowspan="2">Aplazado</th></tr><tr>${head2}</tr></thead><tbody>
-  ${st.filter(s=>!qq||fullName(s).toLowerCase().includes(qq)).map(s=>{const k=cond(s),r=k.r,m=k.mn;return`<tr><td class="nmc">${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td>${c.comps.map(co=>co.acts.length?co.acts.map(a=>{const x=cell(a,s);const n=x.st==='ok'?notaDe(x,a):null;const sub=n==null?'&nbsp;':co.tipo==='nota'?nTxt(n/100*(+a.w||0))+' %':'nota '+nTxt(n);return`<td class="${x.st}" style="text-align:center"><input inputmode="decimal" value="${x.v??''}" data-g="${a.id}" data-s="${s.id}" aria-label="${esc(a.name)} de ${esc(fullName(s))}, ${co.tipo==='nota'?'nota de 0 a 100':'máximo '+a.pts+' puntos'}" title="${x.st==='bad'?'Fuera de rango: máximo '+a.pts:x.st==='emp'?'Nota vacía':''}"><small class="sub${n!=null&&n>=exT?' hi':''}">${sub}</small></td>`}).join(''):'<td></td>').join('')}<td class="fin" style="${r.final!=null&&r.final<m?'color:var(--bad-i)':''}">${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmtN(r.final,c.redondeo)}</td><td class="flag" title="${esc(k.why)}"><span class="chk${k.exi?' on':''}" role="img" aria-label="Eximido: ${k.exi?'sí':'no'}. ${esc(k.why)}">${k.exi?'✓':''}</span></td><td class="flag${k.apl?' ap':''}" title="${esc(k.whyA)}"><span class="chk${k.apl?' on bad':''}" role="img" aria-label="Aplazado: ${k.apl?'sí':'no'}. ${esc(k.whyA)}">${k.apl?'✓':''}</span></td></tr>`}).join('')}</tbody></table></div>
+  ${st.filter(s=>!qq||fullName(s).toLowerCase().includes(qq)).map(s=>{const k=cond(s),r=k.r,m=k.mn;return`<tr><td class="nmc">${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td>${c.comps.map(co=>co.acts.length?co.acts.map(a=>{const x=cell(a,s);const n=x.st==='ok'?notaDe(x,a):null;const sub=n==null?'&nbsp;':co.tipo==='nota'?nTxt(n/100*(+a.w||0))+' %':'nota '+nTxt(n);return`<td class="${x.st}" style="text-align:center">${a.ind&&a.ind.length?indBtn(a,s,x):''}<input${a.ind&&a.ind.length?' hidden':''} inputmode="decimal" value="${x.v??''}" data-g="${a.id}" data-s="${s.id}" aria-label="${esc(a.name)} de ${esc(fullName(s))}, ${co.tipo==='nota'?'nota de 0 a 100':'máximo '+a.pts+' puntos'}" title="${x.st==='bad'?'Fuera de rango: máximo '+a.pts:x.st==='emp'?'Nota vacía':''}"><small class="sub${n!=null&&n>=exT?' hi':''}">${sub}</small></td>`}).join(''):'<td></td>').join('')}<td class="fin" style="${r.final!=null&&r.final<m?'color:var(--bad-i)':''}">${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmtN(r.final,c.redondeo)}</td><td class="flag" title="${esc(k.why)}"><span class="chk${k.exi?' on':''}" role="img" aria-label="Eximido: ${k.exi?'sí':'no'}. ${esc(k.why)}">${k.exi?'✓':''}</span></td><td class="flag${k.apl?' ap':''}" title="${esc(k.whyA)}"><span class="chk${k.apl?' on bad':''}" role="img" aria-label="Aplazado: ${k.apl?'sí':'no'}. ${esc(k.whyA)}">${k.apl?'✓':''}</span></td></tr>`}).join('')}</tbody></table></div>
   <p class="kick" style="padding:0 6px">Debajo de cada casilla se ve la nota del ítem (o el porcentaje obtenido en cotidiano); en verde las que alcanzan ${exT}. Eximido: todos los ítems y la nota final ≥ ${exT}, incluida la final del I período. Aplazado: promedio de las notas finales menor que ${c.min===''||c.min==null?65:esc(c.min)}. Nombres ficticios; reglas por confirmar.</p></section>`}
 
 function reportData(){const c=cfgOf(),st=secStu();return{c,rows:st.map(s=>{const k=cond(s);return{s,r:k.r,k}})}}
@@ -892,7 +911,7 @@ function acsCard(c){return`<section class="card" style="display:flex;flex-direct
   <div class="row" style="justify-content:space-between"><h2>Actividades para estudiantes con ACS</h2><button class="btn danger" data-ui="acsOff">Desactivar</button></div>
   <p class="kick" style="margin:0">Mismos componentes y porcentajes del nivel (art. 28, Decreto 45509-MEP). Ajuste aquí las actividades, pruebas y puntos según la Programación Educativa Individual (art. 32). Los porcentajes de los componentes se cambian en "Evaluación general".</p>
   ${c.comps.map(co=>`<div class="comp"><div class="head"><b style="flex:1">${esc(co.name)}</b><span class="pill" style="background:var(--fill)">${fmt(+co.pct)} %</span><button class="btn" data-addacs="${co.id}">+ ${co.tipo==='nota'?'Entrada':'Actividad'}</button></div>
-   <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad">${co.tipo==='nota'?'':`<label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>`}${usaW(c,co)?`<label class="row" style="gap:4px">Porcentaje<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>`).join('')||'<p class="kick">Agregue al menos una actividad.</p>'}</div>
+   <div class="acts">${co.acts.map(a=>`<div class="act"><input class="inp" style="flex:1 1 160px;height:40px" value="${esc(a.name)}" data-an="${a.id}" aria-label="Nombre de la actividad">${co.tipo==='nota'?'':`<label class="row" style="gap:4px">Puntos<input class="inp sm" type="number" min="1" value="${a.pts}" data-ap="${a.id}"></label>`}${usaW(c,co)?`<label class="row" style="gap:4px">Porcentaje<input class="inp sm" type="number" min="0" step="0.5" value="${a.w}" data-aw="${a.id}"></label>`:''}<button class="btn${a.ind&&a.ind.length?' on':''}" style="height:40px" data-indact="${a.id}" aria-expanded="${ui.indAct===a.id}">Indicadores${a.ind&&a.ind.length?' ('+a.ind.length+')':''}</button><button class="btn danger" style="height:40px" data-delact="${a.id}" aria-label="Eliminar ${esc(a.name)}">✕</button></div>${indEditor(c,a)}`).join('')||'<p class="kick">Agregue al menos una actividad.</p>'}</div>
    ${usaW(c,co)?`<div class="row" style="font-size:0.875rem"><span class="pill" style="background:${Math.abs(wSum(co)-co.pct)<=0.01?'var(--ok);color:var(--ok-i)':'var(--bad);color:var(--bad-i)'}">Suman ${fmt(wSum(co))} % de ${fmt(+co.pct)} %</span>${co.acts.length>1?`<button class="btn" style="height:34px" data-splitacs="${co.id}">Repartir en partes iguales</button>`:''}</div>`:''}</div>`).join('')}</section>`}
 /* ===== Conducta (Decreto 45509-MEP): escala de 1 a 100 por período (arts. 139-140); rebajo fijo por falta (art. 143);
    nota mínima 65 en I, II y III Ciclos y 70 en Educación Diversificada (art. 144); aplazado según el promedio anual (art. 145). ===== */
@@ -1260,7 +1279,7 @@ function mejorar(ov){const dlg=ov.querySelector('.dlg');if(!dlg||ov._ui)return;o
     else stop=spring(y,0,vel,{response:.35,damping:vel<-300?.8:1},setY,()=>{stop=null})};
   dlg.addEventListener('pointerup',soltar);dlg.addEventListener('pointercancel',soltar);
 }
-function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp]')].find(b=>b.offsetParent!==null)}
+function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp],[data-ui=closeInd]')].find(b=>b.offsetParent!==null)}
 function cerrable(ov){return!!botonCerrar(ov)}
 function cerrar(ov){const b=botonCerrar(ov);if(b)b.click();else ov.hidden=true}
 document.querySelectorAll('.ovl').forEach(mejorar);
@@ -1328,7 +1347,7 @@ document.addEventListener('change',e=>{if(!S)return;const t=e.target;
 });
 document.addEventListener('click',e=>{if(!S)return;const t=e.target;
   const es=t.closest('[data-esq]');if(es){ui.esq=es.dataset.esq;render();return}
-  if(t.closest('[data-ui=acsOn]')){const c=cfgOf();c.acsOn=true;c.acsActs=c.acsActs||{};c.comps.forEach(co=>{if(!c.acsActs[co.id])c.acsActs[co.id]=co.acts.map(a=>({...a,id:uid()}))});save();toast('Evaluación diferenciada activada. Ajuste las actividades según el PEI.',()=>{c.acsOn=false});render();return}
+  if(t.closest('[data-ui=acsOn]')){const c=cfgOf();c.acsOn=true;c.acsActs=c.acsActs||{};c.comps.forEach(co=>{if(!c.acsActs[co.id])c.acsActs[co.id]=co.acts.map(a=>({...a,id:uid(),...(a.ind?{ind:a.ind.map(x=>({...x,id:uid()}))}:{})}))});save();toast('Evaluación diferenciada activada. Ajuste las actividades según el PEI.',()=>{c.acsOn=false});render();return}
   if(t.closest('[data-ui=acsOff]')){const c=cfgOf();c.acsOn=false;save();ui.esq='gen';toast('Evaluación diferenciada desactivada. Sus actividades y notas se conservan por si la vuelve a activar.',()=>{c.acsOn=true;ui.esq='acs'});render();return}
   const aa=t.closest('[data-addacs]');if(aa){const c=cfgOf(),co=c.comps.find(x=>x.id===aa.dataset.addacs);if(!co)return;c.acsActs=c.acsActs||{};const L=c.acsActs[co.id]||(c.acsActs[co.id]=[]);
     const rest=Math.max(0,Math.round((co.pct-L.reduce((s,a)=>s+(+a.w||0),0))*100)/100);L.push(co.tipo==='nota'?{id:uid(),name:(co.name.split(' ').pop()||'Entrada').replace(/^./,m=>m.toUpperCase())+' '+(L.length+1),pts:100,w:rest}:{id:uid(),name:'Nueva actividad',pts:10,w:rest});save();toast('Actividad agregada para estudiantes con ACS.');render();return}
@@ -1413,8 +1432,8 @@ function xlsxNotas(){if(!window.fflate){toast('El generador de Excel aún está 
   const cols=colsNotas(c),st=secStu();
   const rows=[[{v:`${iName()} · Grupo ${g.nombre} · ${aName()} · ${per==='1'?'I':'II'} período`,s:1}],
     ['Escriba las notas en las celdas blancas. Las grises no aplican a ese estudiante. No cambie los encabezados, la columna Identificación ni la hoja oculta.'],
-    [{v:'Identificación',s:3},{v:'Estudiante',s:3},{v:'ACS',s:3},...cols.map(x=>({v:etiqCol(x)+' · '+(x.co.tipo==='nota'?'nota de 0 a 100':'máx. '+x.a.pts+' pts'),s:3}))],
-    ...st.map(s=>[normId(s),fullName(s),s.acs?'Sí':'',...cols.map(x=>{if(!aplicaCol(c,x,s))return{v:'',s:2};const v=S.grades[gkey(x.a,s,per)];return v==null||v===''?null:(isNaN(+v)?String(v):+v)})])];
+    [{v:'Identificación',s:3},{v:'Estudiante',s:3},{v:'ACS',s:3},...cols.map(x=>({v:etiqCol(x)+' · '+(x.a.ind&&x.a.ind.length?'con indicadores, solo lectura':x.co.tipo==='nota'?'nota de 0 a 100':'máx. '+x.a.pts+' pts'),s:3}))],
+    ...st.map(s=>[normId(s),fullName(s),s.acs?'Sí':'',...cols.map(x=>{if(!aplicaCol(c,x,s))return{v:'',s:2};if(x.a.ind&&x.a.ind.length){const q=cell(x.a,s,per);return{v:q.st==='ok'?q.v:'',s:2}}const v=S.grades[gkey(x.a,s,per)];return v==null||v===''?null:(isNaN(+v)?String(v):+v)})])];
   const claves=[['grupo',g.id],['asignatura',ui.asig],['periodo',per],['columnas',null,null,...cols.map(x=>x.a.id)],['nota','Hoja usada por Cuaderno Abierto para reconocer el archivo. No la modifique.']];
   const zip=libroXLSX([{nombre:'Notas',xml:hojaXML(rows,{freeze:[3,3],widths:[16,34,6,...cols.map(()=>16)],alto:{2:48}})},{nombre:'Claves',oculta:true,xml:hojaXML(claves)}]);
   dl(`notas-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${per}.xlsx`,zip.buffer)}
@@ -1427,12 +1446,12 @@ async function xlsxImportar(file){if(!window.fflate){toast('El lector de Excel a
     toast(g2&&a2?`Este archivo es de ${g2.nombre} · ${a2.nombre} · ${String(kv.periodo)==='2'?'II':'I'} período. Elíjalo arriba y vuelva a importarlo.`:'Este archivo es de un grupo o asignatura que ya no existe.');return}}
   const hr=N.findIndex(r=>r&&String(r[0]??'').trim().toLowerCase()==='identificación');if(hr<0){toast('No se encontró la fila de encabezados con "Identificación".');return}
   const all=colsNotas(c),keyRow=K?.find(r=>r&&r[0]==='columnas'),colAct={};
-  N[hr].forEach((hd,ci)=>{if(ci<3)return;const t=String(hd??'').trim().replace(/ · (nota de 0 a 100|máx\. [\d.,]+ pts)$/,'');let x=all.find(y=>etiqCol(y)===t);if(!x&&keyRow&&keyRow[ci])x=all.find(y=>y.a.id===keyRow[ci]);if(x&&!Object.values(colAct).includes(x))colAct[ci]=x});
+  N[hr].forEach((hd,ci)=>{if(ci<3)return;const t=String(hd??'').trim().replace(/ · (nota de 0 a 100|máx\. [\d.,]+ pts|con indicadores, solo lectura)$/,'');let x=all.find(y=>etiqCol(y)===t);if(!x&&keyRow&&keyRow[ci])x=all.find(y=>y.a.id===keyRow[ci]);if(x&&!Object.values(colAct).includes(x))colAct[ci]=x});
   if(!Object.keys(colAct).length){toast('No se reconoció ninguna columna de notas. Descargue de nuevo la plantilla.');return}
   const byId={},byName={};secStu(true).forEach(s=>{const n=normId(s);if(n)byId[n.replace(/\D/g,'')||n]=s;byName[fullName(s).toLowerCase()]=s});
   const cambios=[],malas=[],sinEst=[];
   N.slice(hr+1).forEach(r=>{if(!r)return;const idv=String(r[0]??'').trim(),nm=String(r[1]??'').trim();if(!idv&&!nm)return;const s=byId[idv.replace(/\D/g,'')||idv]||byName[nm.toLowerCase()];if(!s){sinEst.push(nm||idv);return}
-    Object.entries(colAct).forEach(([ci,x])=>{let v=r[ci];if(v==null||v==='')return;if(!aplicaCol(c,x,s))return;
+    Object.entries(colAct).forEach(([ci,x])=>{let v=r[ci];if(v==null||v==='')return;if(!aplicaCol(c,x,s)||(x.a.ind&&x.a.ind.length))return;
       if(typeof v==='string'){v=v.trim().replace(',','.');if(v==='')return;v=+v}
       if(typeof v!=='number'||!isFinite(v)||v<0||v>x.a.pts){malas.push(`${fullName(s)} · ${x.a.name}`);return}
       v=Math.round(v*100)/100;const k=gkey(x.a,s,per),ant=S.grades[k];if(ant!==undefined&&ant!==''&&+ant===v)return;cambios.push({k,v,ant})})});
@@ -1441,7 +1460,7 @@ async function xlsxImportar(file){if(!window.fflate){toast('El lector de Excel a
    ${cambios.length?`<div class="note o">Se aplicarán ${cambios.length} nota${cambios.length===1?'':'s'}: ${nuevas} nueva${nuevas===1?'':'s'} y ${cambios.length-nuevas} que cambia${cambios.length-nuevas===1?'':'n'}.</div>`:'<div class="note i">El archivo no trae notas nuevas ni cambios.</div>'}
    ${malas.length?`<div class="note w">Se ignoran ${malas.length} celda${malas.length===1?'':'s'} con valores fuera de rango o que no son números: ${esc(malas.slice(0,6).join('; '))}${malas.length>6?'…':''}</div>`:''}
    ${sinEst.length?`<div class="note w">No se encontraron en el grupo: ${esc(sinEst.slice(0,6).join('; '))}${sinEst.length>6?'…':''}</div>`:''}
-   <p class="kick" style="margin:0">Las celdas vacías no borran notas. Se reconocieron ${Object.keys(colAct).length} de ${all.length} columnas de actividades.</p>`;
+   ${all.some(x=>x.a.ind&&x.a.ind.length)?'<p class="kick" style="margin:0">Las actividades con indicadores no se importan: se califican en Cuaderno Abierto.</p>':''}<p class="kick" style="margin:0">Las celdas vacías no borran notas. Se reconocieron ${Object.keys(colAct).length} de ${all.length} columnas de actividades.</p>`;
   $('#impOkB').disabled=!cambios.length;$('#impOv').hidden=false}
 
 /* ===== 10. Alerta temprana configurable ===== */
@@ -1479,6 +1498,67 @@ document.addEventListener('change',e=>{if(!S)return;const t=e.target;
   if(t.id==='logoFile'&&t.files[0]){leerLogo(t.files[0]);t.value='';return}
   if(t.id==='xlsxFile'&&t.files[0]){const f=t.files[0];t.value='';xlsxImportar(f);return}
   if(t.id==='alAus'||t.id==='alTar'){const n=v=>Math.max(0,Math.min(99,Math.round(+v||0)));S.alerta={aus:n($('#alAus').value),tar:n($('#alTar').value)};save();render();return}
+});
+
+/* ===== Indicadores y escala de desempeño por actividad (trabajo cotidiano u otras) =====
+   Cada actividad puede tener indicadores (a.ind=[{id,t}]). La escala es de la configuración (c.escala; por defecto
+   0 No responde, 1 Inicial, 2 Intermedio, 3 Avanzado). La nota guarda un nivel por indicador en un texto corto,
+   p. ej. "32-1" ("-" = sin calificar). Nota = puntos obtenidos / (indicadores × nivel máximo) × puntos de la actividad. */
+const ESC_DEF=['No responde','Inicial','Intermedio','Avanzado'];
+function escDe(c){return c&&Array.isArray(c.escala)&&c.escala.length>=2?c.escala:ESC_DEF}
+function nivelesDe(v,n){const s=typeof v==='string'?v:'';return Array.from({length:n},(_,i)=>{const ch=s[i];return ch==null||ch==='-'||ch===''?null:+ch})}
+function nivelesTxt(L){return L.map(x=>x==null?'-':String(x)).join('').replace(/-+$/,'')}
+const esNiveles=v=>typeof v==='string'&&/^[0-9-]+$/.test(v);
+function indEditor(c,a){if(ui.indAct!==a.id)return'';const E=escDe(c),L=a.ind||[];
+  return`<div class="ind-ed"><p style="margin:0;font-size:.875rem">Indicadores de <b>${esc(a.name)}</b>. ${L.length?`La nota se calcula sola: puntos obtenidos entre ${L.length} × ${E.length-1} = ${L.length*(E.length-1)} posibles.`:'Sin indicadores, la actividad se califica con una sola nota.'}</p>
+  ${L.map((x,i)=>`<div class="row" style="gap:6px;flex-wrap:nowrap"><span class="ind-k">I${i+1}</span><input class="inp" style="flex:1;height:40px;min-width:0" maxlength="240" value="${esc(x.t)}" data-indt="${a.id}|${i}" aria-label="Indicador ${i+1}" placeholder="Describa lo que se observa, p. ej. Identifica la idea principal del texto"><button class="btn danger" style="height:40px" data-inddel="${a.id}|${i}" aria-label="Eliminar indicador ${i+1}">✕</button></div>`).join('')}
+  <div class="row"><button class="btn" data-indadd="${a.id}">+ Indicador</button>${L.length?`<button class="btn pri" data-indcal="${a.id}">Calificar con indicadores</button>`:''}</div>
+  <div class="esc-ed"><p class="kick" style="margin:0">Escala de desempeño de ${esc(aName())} en este período (la usan todas sus actividades con indicadores)</p>
+   <div class="row" style="gap:8px">${E.map((n,v)=>`<label class="esc-l"><b>${v}</b><input class="inp" style="height:36px;width:8.5rem" maxlength="24" value="${esc(n)}" data-escn="${v}" aria-label="Nombre del nivel ${v}"></label>`).join('')}${E.length<6?'<button class="btn" style="height:36px" data-escadd="1">+ Nivel</button>':''}${E.length>2?'<button class="btn" style="height:36px" data-escdel="1">− Nivel</button>':''}</div></div></div>`}
+function indBtn(a,s,x){const n=a.ind.length,hechos=x.lv?x.lv.filter(v=>v!=null).length:0;
+  const txt=x.st==='ok'?fmt(Math.round(x.v*100)/100):x.st==='bad'?'Revisar':hechos?`${hechos}/${n}`:'—';
+  return`<button type="button" class="indc" data-indcal="${a.id}" data-s="${s.id}" aria-label="${esc(a.name)} de ${esc(fullName(s))}: calificar con ${n} indicadores. ${x.st==='ok'?'Nota '+txt:hechos?hechos+' de '+n+' indicadores calificados':'Sin calificar'}">${txt}</button>`}
+let indA=null;
+function indStu(c,a){const f=find(a.id),acsA=!!(f.arr&&f.co&&f.arr!==f.co.acts);return secStu().filter(s=>c.acsOn?!!s.acs===acsA:true)}
+function indCard(c,a,s){const x=cell(a,s),E=escDe(c),L=x.lv||nivelesDe('',a.ind.length),legacy=!x.lv&&x.st!=='emp';
+  const hechos=L.filter(v=>v!=null).length;
+  return`<div class="ind-s" id="ind-s-${s.id}"><div class="ind-h"><b>${esc(fullName(s))}${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</b>
+   <span class="pill" style="background:${x.st==='ok'?'var(--ok);color:var(--ok-i)':x.st==='bad'?'var(--bad);color:var(--bad-i)':'var(--fill)'}">${x.st==='ok'?'Nota '+nTxt(notaDe(x,a)):x.st==='bad'?'Revisar niveles':hechos?hechos+' de '+a.ind.length:'Sin calificar'}</span></div>
+   ${legacy?`<p class="kick" style="margin:0">Tenía la nota ${esc(String(x.v))} sin indicadores. Al marcar un nivel se reemplaza.</p>`:''}
+   <div class="ind-g">${a.ind.map((d,i)=>`<div class="ind-r"><span class="ind-k" title="${esc(d.t)}">I${i+1}</span><div class="lv" role="group" aria-label="Indicador ${i+1} de ${esc(fullName(s))}">${E.map((n,v)=>`<button type="button" data-lv="${v}" data-ii="${i}" data-s="${s.id}" aria-pressed="${L[i]===v}" title="${esc(n)}" aria-label="${v}, ${esc(n)}">${v}</button>`).join('')}</div></div>`).join('')}</div></div>`}
+function pintarInd(){const c=cfgOf(),a=find(indA).a;if(!a||!a.ind?.length){$('#indOv').hidden=true;return}const E=escDe(c),st=indStu(c,a);
+  $('#indT').textContent=a.name+' · '+gName()+' · '+aName();
+  $('#indBody').innerHTML=`<ol class="ind-list">${a.ind.map((d,i)=>`<li><b>I${i+1}.</b> ${esc(d.t||'(sin descripción)')}</li>`).join('')}</ol>
+   <p class="kick" style="margin:0">Escala: ${E.map((n,v)=>v+' = '+esc(n)).join(' · ')}. Toque de nuevo un nivel para quitarlo. Se guarda al tocar.</p>
+   <div class="row" style="gap:6px"><span class="kick">Llenar las casillas vacías con:</span>${E.map((n,v)=>`<button type="button" class="btn" style="height:34px" data-fillv="${v}">${v} · ${esc(n)}</button>`).join('')}</div>
+   ${st.map(s=>indCard(c,a,s)).join('')||'<p class="kick">No hay estudiantes para esta actividad.</p>'}`}
+function abrirInd(aid,sid){indA=aid;pintarInd();$('#indOv').hidden=false;if(sid)setTimeout(()=>document.getElementById('ind-s-'+sid)?.scrollIntoView({block:'center'}),80)}
+function quitarIndicador(a,i){const snap={};Object.keys(S.grades).forEach(k=>{if(k.split('|')[2]!==a.id)return;const v=S.grades[k];if(!esNiveles(v))return;snap[k]=v;
+    if(a.ind.length<=1){delete S.grades[k];return}const L=nivelesDe(v,a.ind.length);L.splice(i,1);const t=nivelesTxt(L);if(t)S.grades[k]=t;else delete S.grades[k]});
+  const [x]=a.ind.splice(i,1);return()=>{a.ind.splice(i,0,x);Object.keys(S.grades).forEach(k=>{if(k.split('|')[2]===a.id&&esNiveles(S.grades[k]))delete S.grades[k]});Object.assign(S.grades,snap)}}
+document.addEventListener('click',e=>{if(!S)return;const t=e.target;
+  const ia=t.closest('[data-indact]');if(ia){ui.indAct=ui.indAct===ia.dataset.indact?null:ia.dataset.indact;render();return}
+  const ad=t.closest('[data-indadd]');if(ad){const a=find(ad.dataset.indadd).a;if(!a)return;a.ind=a.ind||[];a.ind.push({id:uid(),t:''});ui.indAct=a.id;save();render();
+    setTimeout(()=>{const L=document.querySelectorAll(`[data-indt^="${a.id}|"]`);L[L.length-1]?.focus()},30);return}
+  const dl_=t.closest('[data-inddel]');if(dl_){const[aid,i]=dl_.dataset.inddel.split('|');const a=find(aid).a;if(!a||!a.ind)return;const undo=quitarIndicador(a,+i);save();
+    toast('Indicador eliminado'+(a.ind.length?'.':'. La actividad vuelve a calificarse con una sola nota.'),()=>{undo()});render();return}
+  if(t.closest('[data-escadd]')){const c=cfgOf();const E=[...escDe(c)];if(E.length>=6)return;E.push('Nivel '+E.length);c.escala=E;save();render();return}
+  if(t.closest('[data-escdel]')){const c=cfgOf();const E=[...escDe(c)];if(E.length<=2)return;const prev=c.escala;E.pop();c.escala=E;save();
+    toast(`Escala de 0 a ${E.length-1}. Si había niveles ${E.length}, esas notas quedan marcadas para revisar.`,()=>{c.escala=prev});render();return}
+  const ic=t.closest('[data-indcal]');if(ic){abrirInd(ic.dataset.indcal,ic.dataset.s);return}
+  if(t.closest('[data-ui=closeInd]')){$('#indOv').hidden=true;indA=null;render();return}
+  const lv=t.closest('#indOv [data-lv]');if(lv){const c=cfgOf(),a=find(indA).a,s=S.stu.find(x=>x.id===lv.dataset.s);if(!a||!s)return;const k=gkey(a,s),cur=S.grades[k],n=a.ind.length;
+    const L=esNiveles(cur)?nivelesDe(cur,n):nivelesDe('',n),i=+lv.dataset.ii,v=+lv.dataset.lv;L[i]=L[i]===v?null:v;const tx=nivelesTxt(L);if(tx)S.grades[k]=tx;else delete S.grades[k];save();
+    const card=document.getElementById('ind-s-'+s.id);if(card){card.outerHTML=indCard(c,a,s);document.querySelector(`#ind-s-${s.id} [data-ii="${i}"][data-lv="${v}"]`)?.focus({preventScroll:true})}
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}return}
+  const fv=t.closest('#indOv [data-fillv]');if(fv){const c=cfgOf(),a=find(indA).a;if(!a)return;const v=+fv.dataset.fillv,n=a.ind.length,snap={};let cnt=0;
+    indStu(c,a).forEach(s=>{const k=gkey(a,s),cur=S.grades[k];if(cur!=null&&cur!==''&&!esNiveles(cur))return;const L=nivelesDe(cur,n);let m=false;L.forEach((x,i)=>{if(x==null){L[i]=v;cnt++;m=true}});if(m){snap[k]=cur;S.grades[k]=nivelesTxt(L)}});
+    if(!cnt){toast('No hay casillas vacías.');return}save();pintarInd();
+    toast(`Se llenaron ${cnt} casillas con ${v} · ${escDe(c)[v]}.`,()=>{Object.entries(snap).forEach(([k,x])=>{if(x==null)delete S.grades[k];else S.grades[k]=x});if(!$('#indOv').hidden)pintarInd()});return}
+});
+document.addEventListener('change',e=>{if(!S)return;const t=e.target;
+  if(t.dataset.indt){const[aid,i]=t.dataset.indt.split('|');const a=find(aid).a;if(a&&a.ind&&a.ind[+i]){a.ind[+i].t=t.value.trim();save()}return}
+  if(t.dataset.escn!=null){const c=cfgOf(),E=[...escDe(c)],v=+t.dataset.escn;E[v]=t.value.trim()||('Nivel '+v);c.escala=E;save();return}
 });
 
 function pintarContexto(){const t=$('#ctxTxt');if(!t)return;const top=document.querySelector('.top');if(top)top.dataset.v=ui.view;
