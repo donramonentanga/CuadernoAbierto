@@ -551,6 +551,9 @@ body{letter-spacing:-.008em}
 <div class="ovl" id="cursoOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cursoT" style="max-width:600px;max-height:90vh;overflow:auto">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Año escolar</p><h2 id="cursoT">Períodos y curso lectivo</h2></div><button class="gear" data-ui="closeCurso" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="cursoBody" style="display:flex;flex-direction:column;gap:12px"></div></div></div>
+<div class="ovl" id="inactOv" hidden><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="inactT" aria-describedby="inactD" style="max-width:420px;text-align:center;align-items:center">
+<h2 id="inactT">¿Sigue ahí?</h2><p id="inactD" style="margin:0">Por seguridad, la sesión se cerrará en <b><span id="inactN">60</span> segundos</b> porque no se ha usado en casi 30 minutos. Sus cambios se guardan antes de cerrar.</p>
+<button class="btn pri" data-ui="seguirAqui" style="align-self:center">Seguir trabajando</button></div></div>
 <div class="ovl" id="tutOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tutT" style="max-width:520px">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Encargado Legal</p><h2 id="tutT">—</h2></div><button class="gear" data-ui="closeTut" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="tutBody" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -691,6 +694,29 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('focus',()=>revisarNube());
 window.addEventListener('online',()=>{setSync(dirty?'Conexión recuperada · subiendo cambios…':'Conexión recuperada');if(dirty)pushCloud();else revisarNube(true)});
 window.addEventListener('offline',()=>setSync(dirty?'Sin conexión · se guardará al volver':'Sin conexión · trabajando con la copia local',true));
+/* ===== Cierre de sesión por inactividad: 30 minutos sin usar la aplicación =====
+   La última actividad se guarda en este dispositivo (vale para todas las pestañas). Un minuto antes se avisa.
+   Antes de cerrar se guarda en la nube; si no hay conexión, el cierre espera a que los cambios se suban. */
+const INACT_MS=30*60*1000,AVISO_MS=60*1000,ACT_KEY=KEY+'.actividad';
+let ultAct=Date.now(),actGuardada=0,cierreMsg='',cierrePend=false,cerrando=false;
+const MSG_INACT='Su sesión se cerró después de 30 minutos sin uso. Vuelva a entrar para continuar.';
+function actividadGuardada(){try{return +localStorage.getItem(ACT_KEY)||0}catch(e){return 0}}
+function guardarActividad(t){actGuardada=t;try{localStorage.setItem(ACT_KEY,String(t))}catch(e){}}
+function inactivo(){return Math.max(0,Date.now()-Math.max(ultAct,actividadGuardada()))}
+const vigilaInact=()=>CLOUD&&user&&!demo;
+function marcarActividad(){if(vigilaInact()&&inactivo()>=INACT_MS){cerrarPorInactividad();return}
+  ultAct=Date.now();if(ultAct-actGuardada>15000)guardarActividad(ultAct);const o=$('#inactOv');if(o&&!o.hidden)o.hidden=true}
+['pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,marcarActividad,{passive:true,capture:true}));
+{let mm=0;addEventListener('mousemove',()=>{const n=Date.now();if(n-mm>5000){mm=n;marcarActividad()}},{passive:true})}
+try{if(/access_token|type=recovery/.test(location.hash)||/[?&]code=/.test(location.search))guardarActividad(Date.now())}catch(e){}
+async function cerrarPorInactividad(){if(!vigilaInact()||cerrando)return;cerrando=true;const o=$('#inactOv');if(o)o.hidden=true;
+  try{if(dirty){clearTimeout(syncT);for(let i=0;pushing&&i<50;i++)await new Promise(r=>setTimeout(r,100));await pushCloud();
+      if(dirty){cierrePend=true;setSync('Sin uso por 30 minutos · se cerrará la sesión al guardar los cambios',true);return}}
+    cierrePend=false;cierreMsg=MSG_INACT;borrarCopias();await sb.auth.signOut()}catch(e){}finally{cerrando=false}}
+setInterval(()=>{if(!vigilaInact())return;const t=inactivo();
+  if((cierrePend&&!dirty)||t>=INACT_MS){cerrarPorInactividad();return}
+  const o=$('#inactOv');if(t>=INACT_MS-AVISO_MS){if(o.hidden)o.hidden=false;$('#inactN').textContent=Math.ceil((INACT_MS-t)/1000)}else if(!o.hidden)o.hidden=true},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&vigilaInact()&&inactivo()>=INACT_MS)cerrarPorInactividad()});
 function sesionGuardada(){try{const k=Object.keys(localStorage).find(k=>/^sb-.+-auth-token$/.test(k));const s=k&&JSON.parse(localStorage.getItem(k));return s?.user||null}catch(e){return null}}
 window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
 const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},indAct:null,esel:{i:null,g:null,s:null},asub:'lista',esq:'gen',ddate:null,ddraft:null,jf:null,per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
@@ -1276,7 +1302,7 @@ $('#aDemo')?.addEventListener('click',()=>{demo=true;S=seed();
   $('#auth').hidden=true;$('#infoUser').hidden=false;$('#infoMail').textContent='Modo demostración · los datos no se guardan';$('#infoLogout').textContent='Salir de la demostración';
   $('#infoMode').textContent='Está usando la demostración con datos ficticios: los cambios se pierden al salir o al recargar la página. Para guardar su información, cree una cuenta.';
   setSync('Modo demostración · no se guarda');ui.view='inicio';render()});
-$('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$('#aMail').value.trim(),pass=$('#aPass').value,nom=$('#aName').value.trim().replace(/\s+/g,' '),btn=$('#aBtn');
+$('#authF').addEventListener('submit',async e=>{e.preventDefault();guardarActividad(Date.now());const mail=$('#aMail').value.trim(),pass=$('#aPass').value,nom=$('#aName').value.trim().replace(/\s+/g,' '),btn=$('#aBtn');
   if(aMode==='signup'&&nom.length<3){authMode('signup','Escriba su nombre completo.');$('#aName').focus();return}
   if(aMode==='signup'&&!$('#aPriv').checked){authMode('signup','Para crear la cuenta debe aceptar el Aviso de privacidad.');return}
   if(aMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){authMode(aMode,'Escriba un correo válido.');return}
@@ -1291,6 +1317,11 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();const mail=$(
     else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;btn.removeAttribute('aria-busy');$('#aPass').value='';if(aMode!=='signup')$('#aName').value='';const pf=$('#aPass').closest('.fl');pf.classList.remove('ok','bad','touched');$('#aPassH').textContent=''}});
 async function loadUser(u,offline){if(user&&user.id===u.id)return;if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}
+  {const la=actividadGuardada();if(la&&Date.now()-la>=INACT_MS){let meta=null;try{meta=JSON.parse(localStorage.getItem(KEY+':'+u.id+':meta')||'null')}catch(e){}
+    if(offline){user=null;authMode('login','Su sesión se cerró por inactividad. Vuelva a entrar cuando tenga conexión.');return}
+    if(!meta||!meta.dirty){cierreMsg=MSG_INACT;borrarCopias();try{await sb.auth.signOut()}catch(e){}if(!$('#auth').hidden||!user)authMode('login',MSG_INACT);cierreMsg='';return}
+    cierrePend=true}}
+  ultAct=Date.now();guardarActividad(ultAct);
   const est=offline?'aprobado':await estadoCuenta(u);if(est!=='aprobado'){user=null;S=null;mostrarEspera(u,est);return}
   $('#espera').hidden=true;user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
   $('#infoMode').textContent='';
@@ -1310,7 +1341,7 @@ if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'){authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
-    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login')}});
+    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
   if(!navigator.onLine){const u0=sesionGuardada();if(u0)loadUser(u0,true)}
   sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass'&&!user)authMode('login')}).catch(()=>{});
 }else{
