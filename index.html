@@ -967,6 +967,7 @@ function vRep(){
   <button class="btn pri" data-act="csv" ${compSum(c)!==100?'disabled':''}>Descargar archivo para el SEA (.csv)</button>
   <p class="kick" style="margin:0">Listo para subir: columnas Id, Nombre, Trabajo cotidiano, Tareas, Prueba y Asistencia con los puntos obtenidos. En el SEA, entre a Calificaciones, elija el mismo período, institución, asignatura y grupo, y use "Subir archivo".</p></section>
   <button class="btn" data-act="pdf" ${compSum(c)!==100?'disabled':''}>Descargar PDF</button>
+  ${actsConInd().length?`<button class="btn" data-pdfinstr="__todos">Instrumentos con indicadores (${actsConInd().length}) · PDF</button>`:''}
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0">Reporte individual</h2>
    <p class="kick" style="margin:0">Notas de todas las materias del grupo (I, II período y promedio), asistencia del año y conducta, con espacio para firmas. Útil para reuniones con encargados.</p>
    <select class="sel" id="repStu" aria-label="Estudiante">${secStu().map(s=>`<option value="${s.id}">${esc(fullName(s))}</option>`).join('')}</select>
@@ -1425,16 +1426,18 @@ function leerXLSX(buf){const F=window.fflate,ok=/^(xl\/workbook\.xml|xl\/_rels\/
     const x=T(tg);if(!x)return;const rows=[];[...P(x).getElementsByTagName('c')].forEach(c=>{const m=/^([A-Z]+)(\d+)$/.exec(c.getAttribute('r')||'');if(!m)return;let ci=0;for(const ch of m[1])ci=ci*26+ch.charCodeAt(0)-64;ci--;
       const t=c.getAttribute('t'),vEl=c.getElementsByTagName('v')[0];let v;if(t==='s')v=shared[+(vEl?.textContent)]??'';else if(t==='inlineStr')v=[...c.getElementsByTagName('t')].map(q=>q.textContent).join('');else if(t==='str'||t==='e')v=vEl?.textContent??'';else if(t==='b')v=vEl?.textContent==='1';else v=vEl&&vEl.textContent!==''?(isNaN(+vEl.textContent)?vEl.textContent:+vEl.textContent):'';
       (rows[+m[2]-1]=rows[+m[2]-1]||[])[ci]=v});out[sh.getAttribute('name')]=rows});return out}
-function colsNotas(c){const L=[];c.comps.forEach(co=>co.acts.forEach(a=>L.push({a,co,acs:false})));if(c.acsOn)c.comps.forEach(co=>((c.acsActs||{})[co.id]||[]).forEach(a=>L.push({a,co,acs:true})));return L}
-const etiqCol=x=>`${x.co.name} · ${x.a.name}${x.acs?' (ACS)':''}`;
+function colsNotas(c){const L=[],add=(a,co,acs)=>{if(a.ind&&a.ind.length)a.ind.forEach((d,ii)=>L.push({a,co,acs,ii}));else L.push({a,co,acs})};c.comps.forEach(co=>co.acts.forEach(a=>add(a,co,false)));if(c.acsOn)c.comps.forEach(co=>((c.acsActs||{})[co.id]||[]).forEach(a=>add(a,co,true)));return L}
+const claveCol=x=>x.a.id+(x.ii!=null?'#'+x.ii:'');
+const etiqCol=x=>`${x.co.name} · ${x.a.name}${x.acs?' (ACS)':''}${x.ii!=null?' · I'+(x.ii+1):''}`;
 const aplicaCol=(c,x,s)=>c.acsOn?x.acs===!!s.acs:!x.acs;
 function xlsxNotas(){if(!window.fflate){toast('El generador de Excel aún está cargando; intente de nuevo.');return}const c=cfgOf(),g=grupo(ui.sec),per=ui.per;if(!c||!g)return;
   const cols=colsNotas(c),st=secStu();
   const rows=[[{v:`${iName()} · Grupo ${g.nombre} · ${aName()} · ${per==='1'?'I':'II'} período`,s:1}],
     ['Escriba las notas en las celdas blancas. Las grises no aplican a ese estudiante. No cambie los encabezados, la columna Identificación ni la hoja oculta.'],
-    [{v:'Identificación',s:3},{v:'Estudiante',s:3},{v:'ACS',s:3},...cols.map(x=>({v:etiqCol(x)+' · '+(x.a.ind&&x.a.ind.length?'con indicadores, solo lectura':x.co.tipo==='nota'?'nota de 0 a 100':'máx. '+x.a.pts+' pts'),s:3}))],
-    ...st.map(s=>[normId(s),fullName(s),s.acs?'Sí':'',...cols.map(x=>{if(!aplicaCol(c,x,s))return{v:'',s:2};if(x.a.ind&&x.a.ind.length){const q=cell(x.a,s,per);return{v:q.st==='ok'?q.v:'',s:2}}const v=S.grades[gkey(x.a,s,per)];return v==null||v===''?null:(isNaN(+v)?String(v):+v)})])];
-  const claves=[['grupo',g.id],['asignatura',ui.asig],['periodo',per],['columnas',null,null,...cols.map(x=>x.a.id)],['nota','Hoja usada por Cuaderno Abierto para reconocer el archivo. No la modifique.']];
+    [{v:'Identificación',s:3},{v:'Estudiante',s:3},{v:'ACS',s:3},...cols.map(x=>({v:etiqCol(x)+' · '+(x.ii!=null?'nivel 0 a '+(escDe(c).length-1):x.co.tipo==='nota'?'nota de 0 a 100':'máx. '+x.a.pts+' pts'),s:3}))],
+    ...st.map(s=>[normId(s),fullName(s),s.acs?'Sí':'',...cols.map(x=>{if(!aplicaCol(c,x,s))return{v:'',s:2};if(x.ii!=null){const q=cell(x.a,s,per),lv=q.lv?q.lv[x.ii]:null;return lv==null?null:lv}const v=S.grades[gkey(x.a,s,per)];return v==null||v===''?null:(isNaN(+v)?String(v):+v)})])];
+  const indL=[...new Map(cols.filter(x=>x.ii!=null).map(x=>[x.a.id,x])).values()];if(indL.length){rows.push([],[{v:'Indicadores',s:1}],...indL.flatMap(x=>x.a.ind.map((d,i)=>[etiqCol({...x,ii:i}),d.t||'(sin descripción)'])),[],['Escala: '+escDe(c).map((n,v)=>v+' = '+n).join(' · ')])}
+  const claves=[['grupo',g.id],['asignatura',ui.asig],['periodo',per],['columnas',null,null,...cols.map(claveCol)],['nota','Hoja usada por Cuaderno Abierto para reconocer el archivo. No la modifique.']];
   const zip=libroXLSX([{nombre:'Notas',xml:hojaXML(rows,{freeze:[3,3],widths:[16,34,6,...cols.map(()=>16)],alto:{2:48}})},{nombre:'Claves',oculta:true,xml:hojaXML(claves)}]);
   dl(`notas-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${per}.xlsx`,zip.buffer)}
 let impPend=null;
@@ -1446,21 +1449,23 @@ async function xlsxImportar(file){if(!window.fflate){toast('El lector de Excel a
     toast(g2&&a2?`Este archivo es de ${g2.nombre} · ${a2.nombre} · ${String(kv.periodo)==='2'?'II':'I'} período. Elíjalo arriba y vuelva a importarlo.`:'Este archivo es de un grupo o asignatura que ya no existe.');return}}
   const hr=N.findIndex(r=>r&&String(r[0]??'').trim().toLowerCase()==='identificación');if(hr<0){toast('No se encontró la fila de encabezados con "Identificación".');return}
   const all=colsNotas(c),keyRow=K?.find(r=>r&&r[0]==='columnas'),colAct={};
-  N[hr].forEach((hd,ci)=>{if(ci<3)return;const t=String(hd??'').trim().replace(/ · (nota de 0 a 100|máx\. [\d.,]+ pts|con indicadores, solo lectura)$/,'');let x=all.find(y=>etiqCol(y)===t);if(!x&&keyRow&&keyRow[ci])x=all.find(y=>y.a.id===keyRow[ci]);if(x&&!Object.values(colAct).includes(x))colAct[ci]=x});
+  N[hr].forEach((hd,ci)=>{if(ci<3)return;const t=String(hd??'').trim().replace(/ · (nota de 0 a 100|máx\. [\d.,]+ pts|nivel 0 a \d+)$/,'');let x=all.find(y=>etiqCol(y)===t);if(!x&&keyRow&&keyRow[ci])x=all.find(y=>claveCol(y)===keyRow[ci]);if(x&&!Object.values(colAct).includes(x))colAct[ci]=x});
   if(!Object.keys(colAct).length){toast('No se reconoció ninguna columna de notas. Descargue de nuevo la plantilla.');return}
   const byId={},byName={};secStu(true).forEach(s=>{const n=normId(s);if(n)byId[n.replace(/\D/g,'')||n]=s;byName[fullName(s).toLowerCase()]=s});
-  const cambios=[],malas=[],sinEst=[];
-  N.slice(hr+1).forEach(r=>{if(!r)return;const idv=String(r[0]??'').trim(),nm=String(r[1]??'').trim();if(!idv&&!nm)return;const s=byId[idv.replace(/\D/g,'')||idv]||byName[nm.toLowerCase()];if(!s){sinEst.push(nm||idv);return}
-    Object.entries(colAct).forEach(([ci,x])=>{let v=r[ci];if(v==null||v==='')return;if(!aplicaCol(c,x,s)||(x.a.ind&&x.a.ind.length))return;
+  const cambios=[],malas=[],sinEst=[],lvPend={},mxE=escDe(c).length-1,vistos=new Set();
+  N.slice(hr+1).forEach(r=>{if(!r)return;const idv=String(r[0]??'').trim(),nm=String(r[1]??'').trim();if(!idv&&!nm)return;if(idv.includes(' · ')||/^indicadores$/i.test(idv)||/^escala:/i.test(idv))return;const s=byId[idv.replace(/\D/g,'')||idv]||byName[nm.toLowerCase()];if(!s){sinEst.push(nm||idv);return}
+    Object.entries(colAct).forEach(([ci,x])=>{let v=r[ci];if(v==null||v==='')return;if(!aplicaCol(c,x,s))return;
+      if(x.ii!=null){let q=typeof v==='string'?+v.trim().replace(',','.'):v;if(typeof q!=='number'||!Number.isInteger(q)||q<0||q>mxE){malas.push(`${fullName(s)} · ${x.a.name} · I${x.ii+1}`);return}const k=gkey(x.a,s,per);(lvPend[k]=lvPend[k]||{a:x.a,set:{}}).set[x.ii]=q;return}
       if(typeof v==='string'){v=v.trim().replace(',','.');if(v==='')return;v=+v}
       if(typeof v!=='number'||!isFinite(v)||v<0||v>x.a.pts){malas.push(`${fullName(s)} · ${x.a.name}`);return}
       v=Math.round(v*100)/100;const k=gkey(x.a,s,per),ant=S.grades[k];if(ant!==undefined&&ant!==''&&+ant===v)return;cambios.push({k,v,ant})})});
+  Object.entries(lvPend).forEach(([k,{a,set}])=>{const cur=S.grades[k],L=esNiveles(cur)?nivelesDe(cur,a.ind.length):nivelesDe('',a.ind.length);Object.entries(set).forEach(([i,q])=>L[+i]=q);const tx=nivelesTxt(L);if(tx&&tx!==cur)cambios.push({k,v:tx,ant:cur})});
   impPend={cambios,per,sec:ui.sec,asig:ui.asig};const nuevas=cambios.filter(x=>x.ant==null||x.ant==='').length;
   $('#impBody').innerHTML=`<p style="margin:0"><b>${esc(gName())} · ${esc(aName())} · ${per==='1'?'I':'II'} período</b></p>
    ${cambios.length?`<div class="note o">Se aplicarán ${cambios.length} nota${cambios.length===1?'':'s'}: ${nuevas} nueva${nuevas===1?'':'s'} y ${cambios.length-nuevas} que cambia${cambios.length-nuevas===1?'':'n'}.</div>`:'<div class="note i">El archivo no trae notas nuevas ni cambios.</div>'}
-   ${malas.length?`<div class="note w">Se ignoran ${malas.length} celda${malas.length===1?'':'s'} con valores fuera de rango o que no son números: ${esc(malas.slice(0,6).join('; '))}${malas.length>6?'…':''}</div>`:''}
+   ${malas.length?`<div class="note w">Se ignora${malas.length===1?'':'n'} ${malas.length} celda${malas.length===1?'':'s'} con valores fuera de rango o que no son números: ${esc(malas.slice(0,6).join('; '))}${malas.length>6?'…':''}</div>`:''}
    ${sinEst.length?`<div class="note w">No se encontraron en el grupo: ${esc(sinEst.slice(0,6).join('; '))}${sinEst.length>6?'…':''}</div>`:''}
-   ${all.some(x=>x.a.ind&&x.a.ind.length)?'<p class="kick" style="margin:0">Las actividades con indicadores no se importan: se califican en Cuaderno Abierto.</p>':''}<p class="kick" style="margin:0">Las celdas vacías no borran notas. Se reconocieron ${Object.keys(colAct).length} de ${all.length} columnas de actividades.</p>`;
+   ${all.some(x=>x.a.ind&&x.a.ind.length)?'<p class="kick" style="margin:0">Las actividades con indicadores se importan por nivel, una columna por indicador.</p>':''}<p class="kick" style="margin:0">Las celdas vacías no borran notas. Se reconocieron ${Object.keys(colAct).length} de ${all.length} columnas.</p>`;
   $('#impOkB').disabled=!cambios.length;$('#impOv').hidden=false}
 
 /* ===== 10. Alerta temprana configurable ===== */
@@ -1512,7 +1517,7 @@ const esNiveles=v=>typeof v==='string'&&/^[0-9-]+$/.test(v);
 function indEditor(c,a){if(ui.indAct!==a.id)return'';const E=escDe(c),L=a.ind||[];
   return`<div class="ind-ed"><p style="margin:0;font-size:.875rem">Indicadores de <b>${esc(a.name)}</b>. ${L.length?`La nota se calcula sola: puntos obtenidos entre ${L.length} × ${E.length-1} = ${L.length*(E.length-1)} posibles.`:'Sin indicadores, la actividad se califica con una sola nota.'}</p>
   ${L.map((x,i)=>`<div class="row" style="gap:6px;flex-wrap:nowrap"><span class="ind-k">I${i+1}</span><input class="inp" style="flex:1;height:40px;min-width:0" maxlength="240" value="${esc(x.t)}" data-indt="${a.id}|${i}" aria-label="Indicador ${i+1}" placeholder="Describa lo que se observa, p. ej. Identifica la idea principal del texto"><button class="btn danger" style="height:40px" data-inddel="${a.id}|${i}" aria-label="Eliminar indicador ${i+1}">✕</button></div>`).join('')}
-  <div class="row"><button class="btn" data-indadd="${a.id}">+ Indicador</button>${L.length?`<button class="btn pri" data-indcal="${a.id}">Calificar con indicadores</button>`:''}</div>
+  <div class="row"><button class="btn" data-indadd="${a.id}">+ Indicador</button>${L.length?`<button class="btn pri" data-indcal="${a.id}">Calificar con indicadores</button><button class="btn" data-pdfinstr="${a.id}">PDF del instrumento</button>`:''}</div>
   <div class="esc-ed"><p class="kick" style="margin:0">Escala de desempeño de ${esc(aName())} en este período (la usan todas sus actividades con indicadores)</p>
    <div class="row" style="gap:8px">${E.map((n,v)=>`<label class="esc-l"><b>${v}</b><input class="inp" style="height:36px;width:8.5rem" maxlength="24" value="${esc(n)}" data-escn="${v}" aria-label="Nombre del nivel ${v}"></label>`).join('')}${E.length<6?'<button class="btn" style="height:36px" data-escadd="1">+ Nivel</button>':''}${E.length>2?'<button class="btn" style="height:36px" data-escdel="1">− Nivel</button>':''}</div></div></div>`}
 function indBtn(a,s,x){const n=a.ind.length,hechos=x.lv?x.lv.filter(v=>v!=null).length:0;
@@ -1530,8 +1535,24 @@ function pintarInd(){const c=cfgOf(),a=find(indA).a;if(!a||!a.ind?.length){$('#i
   $('#indT').textContent=a.name+' · '+gName()+' · '+aName();
   $('#indBody').innerHTML=`<ol class="ind-list">${a.ind.map((d,i)=>`<li><b>I${i+1}.</b> ${esc(d.t||'(sin descripción)')}</li>`).join('')}</ol>
    <p class="kick" style="margin:0">Escala: ${E.map((n,v)=>v+' = '+esc(n)).join(' · ')}. Toque de nuevo un nivel para quitarlo. Se guarda al tocar.</p>
-   <div class="row" style="gap:6px"><span class="kick">Llenar las casillas vacías con:</span>${E.map((n,v)=>`<button type="button" class="btn" style="height:34px" data-fillv="${v}">${v} · ${esc(n)}</button>`).join('')}</div>
+   <div class="row" style="gap:6px"><button type="button" class="btn" style="height:34px" data-pdfinstr="${a.id}">PDF del instrumento</button><span class="kick">Llenar las casillas vacías con:</span>${E.map((n,v)=>`<button type="button" class="btn" style="height:34px" data-fillv="${v}">${v} · ${esc(n)}</button>`).join('')}</div>
    ${st.map(s=>indCard(c,a,s)).join('')||'<p class="kick">No hay estudiantes para esta actividad.</p>'}`}
+function pdfInstr(acts){const J=window.jspdf;if(!J){toast('El generador de PDF aún está cargando; intente de nuevo.');return}
+  const c=cfgOf(),g=grupo(ui.sec),E=escDe(c),mx=E.length-1,t=ymd(new Date()),doc=new J.jsPDF({orientation:'landscape'}),W=doc.internal.pageSize.getWidth();
+  acts.forEach(({a,co},ix)=>{if(ix)doc.addPage();
+    let y=encabezadoPDF(doc,inst(g.inst),`Instrumento de evaluación · ${co.name} · ${a.name} · Grupo ${g.nombre} · ${aName()} · ${ui.per==='1'?'I':'II'} período · ${corto(t)}/${t.slice(0,4)}`);
+    doc.setFontSize(9);doc.text(`Escala de desempeño: ${E.map((n,v)=>v+' = '+n).join('   ')}.   Puntaje máximo: ${a.ind.length} indicadores × ${mx} = ${a.ind.length*mx} puntos.   Nota = puntos obtenidos ÷ ${a.ind.length*mx} × 100.`,14,y);y+=3;
+    doc.autoTable({startY:y+1,head:[['Indicador','Descripción']],body:a.ind.map((d,i)=>['I'+(i+1),d.t||'(sin descripción)']),styles:{fontSize:8.5,cellPadding:1.6},columnStyles:{0:{cellWidth:24,fontStyle:'bold'}},headStyles:{fillColor:[0,113,227]},margin:{left:14,right:14}});
+    const st=indStu(c,a),body=st.map(s=>{const x=cell(a,s),L=x.lv||[];const pts=L.filter(v=>v!=null).reduce((q,v)=>q+v,0);
+      return[normId(s),fullName(s),...a.ind.map((d,i)=>L[i]==null?'':String(L[i])),x.lv?String(pts):'',x.lv?(x.st==='ok'?fmt(Math.round(notaDe(x,a)*100)/100):x.st==='bad'?'Revisar':'Incompleta'):(x.st==='ok'?fmt(Math.round(notaDe(x,a)*100)/100)+' (sin ind.)':'')]});
+    doc.autoTable({startY:doc.lastAutoTable.finalY+5,head:[['Identificación','Estudiante',...a.ind.map((d,i)=>'I'+(i+1)),'Puntos','Nota']],body,styles:{fontSize:8.5,cellPadding:1.5,halign:'center'},columnStyles:{0:{halign:'left',cellWidth:26},1:{halign:'left',cellWidth:58}},headStyles:{fillColor:[0,113,227],halign:'center'},margin:{left:14,right:14},didParseCell:d=>{if(d.section==='head'&&d.column.index<2)d.cell.styles.halign='left'},
+      didDrawPage:()=>{doc.setFontSize(7.5);doc.setTextColor(110);doc.text('Instrumento generado con Cuaderno Abierto. Copia para la comisión de evaluación (Decreto 45509-MEP, art. 10 s.5).',14,doc.internal.pageSize.getHeight()-8);doc.setTextColor(0)}});
+    let yf=doc.lastAutoTable.finalY+16;if(yf>doc.internal.pageSize.getHeight()-20){doc.addPage();yf=30}doc.setFontSize(9);doc.line(14,yf,94,yf);doc.text('Firma de la persona docente',14,yf+5)});
+  dl(acts.length===1?`instrumento-${fileSafe(gName())}-${fileSafe(aName())}-${fileSafe(acts[0].a.name)}-periodo-${ui.per}.pdf`:`instrumentos-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${ui.per}.pdf`,doc.output('arraybuffer'))}
+function actsConInd(){const c=cfgOf(),L=[];c.comps.forEach(co=>{co.acts.forEach(a=>{if(a.ind&&a.ind.length)L.push({a,co})});((c.acsActs||{})[co.id]||[]).forEach(a=>{if(c.acsOn&&a.ind&&a.ind.length)L.push({a,co})})});return L}
+document.addEventListener('click',e=>{if(!S)return;const b=e.target.closest('[data-pdfinstr]');if(!b)return;
+  if(b.dataset.pdfinstr==='__todos'){const L=actsConInd();if(!L.length){toast('No hay actividades con indicadores en este período.');return}pdfInstr(L);return}
+  const f=find(b.dataset.pdfinstr);if(f.a&&f.a.ind&&f.a.ind.length)pdfInstr([{a:f.a,co:f.co}])});
 function abrirInd(aid,sid){indA=aid;pintarInd();$('#indOv').hidden=false;if(sid)setTimeout(()=>document.getElementById('ind-s-'+sid)?.scrollIntoView({block:'center'}),80)}
 function quitarIndicador(a,i){const snap={};Object.keys(S.grades).forEach(k=>{if(k.split('|')[2]!==a.id)return;const v=S.grades[k];if(!esNiveles(v))return;snap[k]=v;
     if(a.ind.length<=1){delete S.grades[k];return}const L=nivelesDe(v,a.ind.length);L.splice(i,1);const t=nivelesTxt(L);if(t)S.grades[k]=t;else delete S.grades[k]});
