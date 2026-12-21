@@ -352,6 +352,15 @@ body{letter-spacing:-.008em}
 .bk-l{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
 .bk-f{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.bk-f label{display:flex;gap:8px;align-items:flex-start;font-size:.9375rem}.bk-f input{width:18px;height:18px;accent-color:var(--pri);margin-top:2px}
 .cierre-b{display:flex;align-items:center;gap:10px}
+.nav .ns{display:none}
+.btn-2l{height:auto;min-height:2.75rem;padding:8px 20px;white-space:normal;display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;max-width:100%;text-align:center}.btn-2l small{font-size:.75rem;font-weight:500;opacity:.85}
+@media(max-width:640px){
+  nav.bottom{grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden;padding:5px;gap:0}
+  nav.bottom .nav{padding:7px 0 6px;font-size:.625rem;letter-spacing:-.01em;min-width:0}nav.bottom .nav svg{width:21px;height:21px}
+  .bottom .nav .nl{display:none}.bottom .nav .ns{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media(max-width:389px){nav.bottom{margin:0 6px 8px;padding:4px}nav.bottom .nav{font-size:.59rem;letter-spacing:-.015em}}
+  .card .btn,.dlg .btn{max-width:100%;white-space:normal;height:auto;min-height:2.75rem;line-height:1.25;padding-top:8px;padding-bottom:8px;text-align:center}
+}
 .alerta-cfg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.875rem}.alerta-cfg .inp.sm{width:4.5rem;height:36px}
 .asis-tabs button{height:auto;min-height:2.125rem;padding:6px 10px;line-height:1.2}
 .chip.dia{background:var(--pri-t);color:var(--pri);border-color:color-mix(in srgb,var(--pri) 35%,transparent);font-weight:600}
@@ -810,7 +819,8 @@ function gradeIssues(){let emp=0,bad=0;const c=cfgOf();secStu().forEach(s=>comps
 function weekDays(){const t=new Date(),d=new Date(t);d.setDate(t.getDate()-((t.getDay()+6)%7));return[0,1,2,3,4].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})}
 
 const fileSafe=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
-function navHtml(){return VIEWS.map(([k,l])=>`<button class="nav" data-go="${k}"${ui.view===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('')}
+const NAVC={lista:'Lista',estudiantes:'Grupos',encargados:'Familias',evaluacion:'Notas'};
+function navHtml(){return VIEWS.map(([k,l])=>`<button class="nav" data-go="${k}"${ui.view===k?' aria-current="page"':''} aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span class="nl">${l}</span><span class="ns" aria-hidden="true">${NAVC[k]||l}</span></button>`).join('')}
 
 function saludo(){const h=new Date().getHours();return h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches'}
 function nombreCorto(){const n=(user?.user_metadata?.nombre||'').trim();return n?n.split(' ')[0]:'profe'}
@@ -964,7 +974,7 @@ function vEval(){
   if(esqA&&!c0.acsOn)return evalTabs(c0,hayACS)+`<div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><h2>Evaluación diferenciada para estudiantes con ACS</h2>
    <p style="margin:0">${hayACS?'Este grupo tiene '+secStu().filter(s=>s.acs).length+' estudiante(s) con apoyo curricular significativo.':'Este grupo no tiene estudiantes marcados con ACS. Puede marcarlos en Mis grupos, al editar cada estudiante.'}</p>
    <p class="kick" style="margin:0">Al activarla, estos estudiantes se califican con <b>los mismos componentes y porcentajes</b> del nivel (artículo 28 del Decreto 45509-MEP), pero con sus <b>propias actividades, pruebas y puntos</b>, basados en su Programación Educativa Individual (artículo 32). Se copian las actividades actuales como punto de partida.</p>
-   <button class="btn pri" data-ui="acsOn">Activar evaluación diferenciada en ${esc(aName())} · ${ui.per==='1'?'I':'II'} período</button></div>`;
+   <button class="btn pri btn-2l" data-ui="acsOn">Activar evaluación diferenciada<small>${esc(aName())} · ${ui.per==='1'?'I':'II'} período</small></button></div>`;
   const c=esqA?{...c0,comps:compsFor(c0,{acs:true})}:c0,sum=compSum(c),gi=gradeIssues(),qq=ui.q.toLowerCase();
   const st=secStu().filter(s=>c0.acsOn?(esqA?s.acs:!s.acs):true);
   const cols=['#0071E3','#5AC8FA','#FF9F0A','#AF52DE','#34C759','#FF3B30'];
