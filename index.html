@@ -2,8 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta name="description" content="Registro docente para Costa Rica: asistencia, notas por componentes, conducta y reportes en PDF de todos tus grupos en un solo lugar.">
+<meta property="og:title" content="Mi Cuaderno Abierto · Registro docente para Costa Rica">
+<meta property="og:description" content="Asistencia, notas, conducta y reportes de todos tus grupos en un solo lugar.">
+<meta property="og:url" content="https://micuadernoabierto.com/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://micuadernoabierto.com/img/inicio.webp">
+<link rel="canonical" href="https://micuadernoabierto.com/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mi Cuaderno Abierto · prototipo</title>
+<title>Mi Cuaderno Abierto · Registro docente para Costa Rica</title>
 <meta name="author" content="Mauricio Araya">
 <script>try{const t=localStorage.getItem("ca-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>/* Landing: solo para visitantes sin sesión, fuera de la app instalada y sin enlaces del correo */
@@ -448,6 +457,7 @@ body{letter-spacing:-.008em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="lcCss">
+#privOv,#termOv{z-index:45} /* encima del formulario de acceso */
 .side .logo{white-space:nowrap;font-size:.9375rem;letter-spacing:-.025em}
 /* ------------------------------------------------------------------
    Landing Cristal · página de inicio pública de Mi Cuaderno Abierto.
@@ -927,7 +937,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 </div>
 <div class="lc-pie-fin">
 <p>© <span id="lcAnio">2026</span> Mi Cuaderno Abierto. Todos los derechos reservados.</p>
-<button type="button" data-lc="priv">Aviso de privacidad</button>
+<span style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center"><button type="button" data-lc="term">Términos y condiciones</button><button type="button" data-lc="priv">Aviso de privacidad</button></span>
 </div>
 </div>
 </footer>
@@ -966,7 +976,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
   document.getElementById('lcAnio').textContent=new Date().getFullYear();
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-lc]');
-    if(b){e.preventDefault();var m=b.dataset.lc;if(m==='priv'){window.lcPriv&&window.lcPriv()}else if(window.lcAuth)window.lcAuth(m);return}
+    if(b){e.preventDefault();var m=b.dataset.lc;if(m==='priv'){window.lcPriv&&window.lcPriv()}else if(m==='term'){window.lcTerm&&window.lcTerm()}else if(window.lcAuth)window.lcAuth(m);return}
     if(e.target.closest('[data-lcvolver]')){var a=document.getElementById('auth');if(a)a.hidden=true}
   });
 })();
@@ -1004,7 +1014,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <label id="aNameL" class="fl" hidden><span class="lab">Nombre completo<b class="req" aria-hidden="true">*</b></span><span class="fld"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><input class="inp" id="aName" type="text" autocomplete="name" maxlength="80" placeholder="Ej.: Ana Rodríguez Mora" aria-required="true" aria-describedby="aNameH"><i class="ck" aria-hidden="true"></i></span><small class="hint" id="aNameH" aria-live="polite"></small></label>
 <label id="aMailL" class="fl"><span class="lab">Correo electrónico<b class="req" aria-hidden="true">*</b></span><span class="fld"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><input class="inp" id="aMail" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com" required aria-describedby="aMailH"><i class="ck" aria-hidden="true"></i></span><small class="hint" id="aMailH" aria-live="polite"></small></label>
 <label id="aPassL" class="fl"><span class="lab">Contraseña<b class="req" aria-hidden="true">*</b></span><span class="fld pw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input class="inp" id="aPass" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres" required aria-describedby="aPassH"><i class="ck" aria-hidden="true"></i><button type="button" class="btn" id="aEye" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button></span><small class="hint" id="aPassH" aria-live="polite"></small></label>
-<label id="aPrivL" class="chkl" hidden><input type="checkbox" id="aPriv"><span>He leído y acepto el <button type="button" class="lnk" data-act="openPriv" style="min-height:0;padding:0">Aviso de privacidad</button>.<b class="req" aria-hidden="true">*</b></span></label>
+<label id="aPrivL" class="chkl" hidden><input type="checkbox" id="aPriv"><span>He leído y acepto el <button type="button" class="lnk" data-act="openPriv" style="min-height:0;padding:0">Aviso de privacidad</button> y los <button type="button" class="lnk" data-act="openTerm" style="min-height:0;padding:0">Términos y condiciones</button>.<b class="req" aria-hidden="true">*</b></span></label>
 <p id="aMsg" class="amsg" role="alert"></p>
 <button class="btn pri" id="aBtn" type="submit">Entrar</button>
 <p class="kick" style="text-align:center;font-size:0.75rem"><b class="req" aria-hidden="true">*</b> Campo obligatorio</p>
@@ -1032,12 +1042,31 @@ html.lc-on .lc-volver{display:inline-flex!important}
 </div>
 <div id="privBtns" class="row"><button class="btn pri" data-act="closePriv">Cerrar</button></div>
 </div></div>
+<div class="ovl" id="termOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="termT" style="max-width:640px;max-height:88vh;overflow:auto">
+<div class="row" style="justify-content:space-between"><h2 id="termT">Términos y condiciones</h2><button class="gear" data-act="closeTerm" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="priv">
+<p class="kick">Versión 1 · 23 de diciembre de 2026</p>
+<p><strong>1. El servicio.</strong> Mi Cuaderno Abierto es una plataforma web para que cada docente lleve su registro de asistencia, evaluaciones, conducta y reportes. Es administrada por Mauricio Araya, en Costa Rica. No es un sistema oficial del Ministerio de Educación Pública ni está conectado con el SEA u otros sistemas del MEP.</p>
+<p><strong>2. Cuenta.</strong> Para usarla se necesita una cuenta personal con correo y contraseña. Cada cuenta nueva se revisa antes de activarse y puede no aprobarse. Usted es responsable de cuidar su contraseña y de lo que se haga con su cuenta. La cuenta es individual: no se comparte con otras personas.</p>
+<p><strong>3. Planes y pagos.</strong> El acceso se ofrece por un período pagado: plan mensual de ₡2 000 o plan anual de ₡12 430 por docente. Los precios pueden cambiar; cualquier cambio se avisa antes y no afecta un período ya pagado. Al vencer el período, usted decide si lo renueva. Si no lo renueva, el acceso puede suspenderse, pero sus datos se conservan según el punto 7.</p>
+<p><strong>4. Uso correcto.</strong> La plataforma se usa solo para fines educativos y para el registro de sus propios grupos. No está permitido usarla para fines ilegales, intentar entrar a cuentas ajenas, afectar su funcionamiento o copiar su código, diseño o contenido para ofrecer un servicio parecido.</p>
+<p><strong>5. Datos de estudiantes y encargados.</strong> Usted registra los datos y es responsable de que sean correctos y necesarios, y de contar con la autorización que corresponda según su centro educativo. El tratamiento de los datos se explica en el Aviso de privacidad, que forma parte de estos términos.</p>
+<p><strong>6. Cálculos y reportes.</strong> Los cálculos de notas, conducta y asistencia se basan en el Reglamento de Evaluación de los Aprendizajes (Decreto 45509-MEP) y en la configuración que usted elija. Son una ayuda: usted debe revisar los resultados antes de entregarlos o subirlos a cualquier sistema oficial.</p>
+<p><strong>7. Disponibilidad y respaldos.</strong> Se hace lo razonable para que la plataforma funcione siempre y se guardan copias de respaldo, pero puede haber interrupciones por mantenimiento o fallas de proveedores externos. Se recomienda descargar sus propios respaldos y reportes con regularidad. Si cierra su cuenta o la solicita eliminar, se borran su cuaderno y sus datos de acceso.</p>
+<p><strong>8. Suspensión.</strong> Una cuenta puede suspenderse si incumple estos términos o si no tiene un período pagado vigente. Antes de borrar datos por falta de uso o de pago, se le avisará al correo de la cuenta.</p>
+<p><strong>9. Responsabilidad.</strong> La plataforma se ofrece tal como está. El administrador no responde por decisiones tomadas con base en los cálculos sin la revisión de la persona docente, ni por pérdidas causadas por el uso indebido de la cuenta.</p>
+<p><strong>10. Cambios a estos términos.</strong> Si estos términos cambian, se publicará la nueva versión en esta misma ventana con su fecha.</p>
+<p><strong>11. Ley aplicable y contacto.</strong> Estos términos se rigen por las leyes de Costa Rica. Para consultas escriba a <a href="mailto:info@micuadernoabierto.com">info@micuadernoabierto.com</a>.</p>
+</div>
+<div class="row"><button class="btn pri" data-act="closeTerm">Cerrar</button></div>
+</div></div>
 <div class="ovl" id="info" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="infoT">
 <div class="row" style="justify-content:space-between"><h2 id="infoT">Acerca de Mi Cuaderno Abierto</h2><button class="gear" data-act="closeInfo" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p style="margin:0">Prototipo de plataforma de registro docente para Costa Rica: asistencia, estudiantes, evaluación y reportes.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:14px"><p class="kick">Desarrollado por</p><p style="margin:0;font-weight:700;font-size:1.125rem">Mauricio Araya</p></div>
 <div style="display:flex;flex-direction:column;gap:6px"><p class="kick" style="font-weight:600">Apariencia</p><div class="segc tema" id="temaSeg" role="group" aria-label="Apariencia"><button type="button" data-tema="light">Claro</button><button type="button" data-tema="dark">Oscuro</button><button type="button" data-tema="auto">Automático</button></div></div>
 <button class="lnk" data-act="openPriv" style="align-self:flex-start">Ver el Aviso de privacidad</button>
+<button class="lnk" data-act="openTerm" style="align-self:flex-start">Ver los Términos y condiciones</button>
 <p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador.</p>
 <button class="btn adm-btn" id="infoAdm" type="button" hidden>Solicitudes de acceso <span class="badge" id="infoAdmN" hidden></span></button>
 <div class="row"><button class="btn" data-ui="bkOpen">Respaldos</button><button class="btn" data-ui="cursoOpen">Períodos y curso lectivo</button></div>
@@ -1738,6 +1767,7 @@ document.addEventListener('change',e=>{if(!S)return;const t=e.target,d=t.dataset
     const x=cell(a,s);toast(x.st==='bad'?'Guardado, pero fuera de rango (máximo '+a.pts+').':'Nota guardada.');render();return}
   else return;save();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#info').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#termOv').hidden)$('#termOv').hidden=true});
 $('#info').addEventListener('click',e=>{if(e.target.id==='info')$('#info').hidden=true});
 document.addEventListener('submit',e=>{if(!S)return;const f=e.target;
   if(f.id==='iForm'){e.preventDefault();const n=f.i.value.trim().replace(/\s+/g,' ');if(!n){toast('Escriba el nombre de la institución.');return}
@@ -1845,7 +1875,7 @@ async function vecesFiltrada(pass){try{if(!crypto?.subtle||!navigator.onLine)ret
 const tr=e=>ERR[e?.message]||(/email rate limit/i.test(e?.message||'')?'No se pudo enviar el correo de confirmación: se alcanzó el límite de correos por hora del servicio. Intente más tarde.':/rate limit|only request this after/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/different from the old/i.test(e?.message||'')?'La contraseña nueva debe ser distinta de la anterior.':/pwned|leaked|known to be weak/i.test(e?.message||'')?'Esa contraseña aparece en filtraciones de datos. Elija otra.':/should contain|character of each/i.test(e?.message||'')?'La contraseña debe tener letras y números.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am);
   const a=e.target.closest('[data-act]');if(!a)return;const x=a.dataset.act;
-  if(x==='openPriv')abrirAviso(false);if(x==='closePriv')$('#privOv').hidden=true;if(x==='aceptoPriv')aceptarAviso();
+  if(x==='openPriv')abrirAviso(false);if(x==='closePriv')$('#privOv').hidden=true;if(x==='openTerm'){$('#info').hidden=true;$('#termOv').hidden=false}if(x==='closeTerm')$('#termOv').hidden=true;if(x==='aceptoPriv')aceptarAviso();
   if(x==='logout'&&pendU){$('#privOv').hidden=true;pendU=null;sb.auth.signOut()}});
 /* Validación visual en tiempo real: solo pinta estados; las reglas de envío siguen siendo las mismas */
 const VAL={aName:v=>v.trim().length>=3||'Escriba su nombre completo (mínimo 3 letras).',aMail:v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim())||'Escriba un correo válido, por ejemplo nombre@correo.com.',aPass:v=>v.length>=8||'La contraseña debe tener al menos 8 caracteres ('+v.length+' de 8).'};
@@ -1865,7 +1895,7 @@ $('#aDemo')?.addEventListener('click',()=>{demo=true;S=seed();
   setSync('Modo demostración · no se guarda');ui.view='inicio';render()});
 $('#authF').addEventListener('submit',async e=>{e.preventDefault();guardarActividad(Date.now());const mail=$('#aMail').value.trim(),pass=$('#aPass').value,nom=$('#aName').value.trim().replace(/\s+/g,' '),btn=$('#aBtn');
   if(aMode==='signup'&&nom.length<3){authMode('signup','Escriba su nombre completo.');$('#aName').focus();return}
-  if(aMode==='signup'&&!$('#aPriv').checked){authMode('signup','Para crear la cuenta debe aceptar el Aviso de privacidad.');return}
+  if(aMode==='signup'&&!$('#aPriv').checked){authMode('signup','Para crear la cuenta debe aceptar el Aviso de privacidad y los Términos y condiciones.');return}
   if(aMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){authMode(aMode,'Escriba un correo válido.');return}
   if(aMode!=='reset'&&pass.length<8){authMode(aMode,'La contraseña debe tener al menos 8 caracteres.');return}
   if((aMode==='signup'||aMode==='newpass')&&!(/[A-Za-z]/.test(pass)&&/[0-9]/.test(pass))){authMode(aMode,'La contraseña debe tener letras y números (por ejemplo, al menos una letra sin tilde y un número).');$('#aPass').focus();return}
@@ -1903,6 +1933,7 @@ function lcSalir(){document.documentElement.classList.remove('lc-on')}
 function lcEntrar(){let sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}if(!sa&&CLOUD)document.documentElement.classList.add('lc-on')}
 window.lcAuth=function(m){if(!CLOUD){lcSalir();scrollTo(0,0);return}if(!['login','signup','reset'].includes(m))return;authMode(m);setTimeout(()=>{const i=m==='signup'?$('#aName'):$('#aMail');try{i&&i.focus({preventScroll:true})}catch(e){}},60)};
 window.lcPriv=function(){abrirAviso(false)};
+window.lcTerm=function(){$('#termOv').hidden=false};
 if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'||(recuperando&&ses?.user&&!user)){recuperando=true;$('#auth').hidden=false;authMode('newpass','Escriba su nueva contraseña.',true);return}
@@ -1959,7 +1990,7 @@ function mejorar(ov){const dlg=ov.querySelector('.dlg');if(!dlg||ov._ui)return;o
     else stop=spring(y,0,vel,{response:.35,damping:vel<-300?.8:1},setY,()=>{stop=null})};
   dlg.addEventListener('pointerup',soltar);dlg.addEventListener('pointercancel',soltar);
 }
-function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp],[data-ui=closeInd],[data-ui=closeBk],[data-ui=closeCurso],[data-ui=closeDl]')].find(b=>b.offsetParent!==null)}
+function botonCerrar(ov){return[...ov.querySelectorAll('[data-act=closeInfo],[data-act=closePriv],[data-act=closeTerm],[data-ui=closeCtx],[data-ui=closeTut],[data-ui=closeAdm],[data-ui=closeHor],[data-ui=closeCopy],[data-ui=closeInst],[data-ui=closeImp],[data-ui=closeInd],[data-ui=closeBk],[data-ui=closeCurso],[data-ui=closeDl]')].find(b=>b.offsetParent!==null)}
 function cerrable(ov){return!!botonCerrar(ov)}
 function cerrar(ov){const b=botonCerrar(ov);if(b)b.click();else ov.hidden=true}
 document.querySelectorAll('.ovl').forEach(mejorar);

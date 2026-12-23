@@ -1,0 +1,102 @@
+# Respaldo diario de la base de datos de Supabase (Mi Cuaderno Abierto)
+#
+# IMPORTANTE: este archivo va en un repositorio PRIVADO aparte (por ejemplo
+# donramonentanga/respaldos-micuadernoabierto), en .github/workflows/respaldo.yml.
+# El repositorio de la página es público y ahí las ejecuciones y sus archivos se pueden ver.
+#
+# Qué hace: todos los días a las 3:00 a. m. (hora de Costa Rica) saca una copia de
+# roles, estructura y datos, la comprime y CIFRA con 7-Zip (AES-256) usando RESPALDO_CLAVE y la
+# guarda como archivo descargable de esta ejecución durante 30 días.
+# Los domingos (y al correrlo a mano) también prueba que la copia se pueda restaurar.
+#
+# Secretos que se configuran en GitHub › Settings › Secrets and variables › Actions:
+#   SUPABASE_DB_URL  Conexión "Session pooler" de Supabase (incluye la contraseña de la base)
+#   RESPALDO_CLAVE   Frase para cifrar las copias. Sin ella no se pueden abrir.
+#
+# Nunca se guardan las copias dentro del repositorio: contienen datos personales.
+# Cómo restaurar: docs/respaldo/README.md del repositorio de la página.
+
+name: Respaldo de la base de datos
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 9:00 UTC = 3:00 a. m. en Costa Rica
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      supabase_db_url: ${{ secrets.SUPABASE_DB_URL }}
+      respaldo_clave: ${{ secrets.RESPALDO_CLAVE }}
+    steps:
+      - name: Revisar que los secretos existan
+        run: |
+          if [ -z "$supabase_db_url" ] || [ -z "$respaldo_clave" ]; then
+            echo "::error::Faltan los secretos SUPABASE_DB_URL o RESPALDO_CLAVE en GitHub."
+            exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Copiar roles
+        run: supabase db dump --remote="$supabase_db_url" -f roles.sql --role-only
+
+      - name: Copiar estructura
+        run: supabase db dump --remote="$supabase_db_url" -f schema.sql
+
+      - name: Copiar datos
+        run: >
+          supabase db dump --remote="$supabase_db_url" -f data.sql --data-only --use-copy
+          -x "storage.buckets_vectors" -x "storage.vector_indexes"
+
+      - name: Revisar que la copia tenga contenido
+        run: |
+          for f in roles.sql schema.sql data.sql; do
+            [ -s "$f" ] || { echo "::error::$f quedó vacío"; exit 1; }
+          done
+          grep -q "public.cuadernos" schema.sql || { echo "::error::La estructura no trae la tabla cuadernos"; exit 1; }
+          ls -la roles.sql schema.sql data.sql
+
+      - name: Probar que se puede restaurar (domingos y ejecuciones a mano)
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "$(date -u +%u)" != "7" ]; then
+            echo "Hoy no es domingo: se omite la prueba de restauración."; exit 0
+          fi
+          mkdir -p /tmp/prueba && cd /tmp/prueba
+          supabase init --force >/dev/null
+          supabase db start
+          url="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          psql "$url" --single-transaction -v ON_ERROR_STOP=1 \
+            -f "$GITHUB_WORKSPACE/roles.sql" -f "$GITHUB_WORKSPACE/schema.sql" \
+            -c "SET session_replication_role = replica" -f "$GITHUB_WORKSPACE/data.sql"
+          echo "Filas restauradas:"
+          psql "$url" -At -c "select 'perfiles', count(*) from public.perfiles union all select 'cuadernos', count(*) from public.cuadernos union all select 'cuadernos_respaldo', count(*) from public.cuadernos_respaldo"
+
+      - name: Comprimir y cifrar (7-Zip, AES-256)
+        run: |
+          nombre="micuadernoabierto-respaldo-$(TZ=America/Costa_Rica date +%Y-%m-%d)"
+          command -v 7z >/dev/null || sudo apt-get install -y p7zip-full
+          7z a -t7z -mx=9 -mhe=on -p"$respaldo_clave" "$nombre.7z" roles.sql schema.sql data.sql >/dev/null
+          7z t -p"$respaldo_clave" "$nombre.7z" >/dev/null
+          shred -u roles.sql schema.sql data.sql
+          echo "NOMBRE=$nombre" >> "$GITHUB_ENV"
+          ls -la "$nombre.7z"
+
+      - name: Guardar la copia cifrada (30 días)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NOMBRE }}
+          path: ${{ env.NOMBRE }}.7z
+          retention-days: 30
+          if-no-files-found: error

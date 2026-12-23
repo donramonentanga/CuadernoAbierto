@@ -21,6 +21,14 @@ cuando la app se abre instalada en la pantalla de inicio, cuando se llega desde 
 (recuperar contraseña o confirmar cuenta) ni al abrir `https://micuadernoabierto.com/?app`.
 Los estilos llevan el prefijo `lc-` y las capturas (datos ficticios) están en `img/`.
 
+Los **Términos y condiciones** y el **Aviso de privacidad** se abren desde el pie de la página, desde
+la casilla de registro y desde la tuerca › Acerca de.
+
+## Documentos de apoyo
+
+- `docs/correos-supabase/`: plantillas en español para los correos de Supabase Auth.
+- `docs/respaldo/`: respaldo externo cifrado con GitHub Actions (va en un repositorio privado aparte).
+
 Los datos son ficticios y se guardan solo en el navegador de cada persona (localStorage).
 Las reglas de evaluación (porcentajes, redondeo, nota mínima) son ejemplos y deben confirmarse.
 No existe integración con el MEP ni con el SEA: la carga al SEA es manual.
