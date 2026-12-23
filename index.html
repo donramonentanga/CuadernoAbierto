@@ -676,13 +676,15 @@ html.lc-on .lc-volver{display:inline-flex!important}
 .lc-pie ul{margin-top:12px;display:grid;gap:8px;font-size:.875rem;color:var(--lc-tx2)}
 .lc-pie ul a,.lc-pie ul button{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
 .lc-pie ul a:hover,.lc-pie ul button:hover,.lc-pie-fin button:hover{color:var(--lc-ac)}
+.lc-pie .lc-mail{display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.lc-pie .lc-mail svg.lc-i{width:16px;height:16px}
 .lc-pie .lc-lema{margin-top:12px;max-width:20rem;font-size:.875rem;color:var(--lc-tx2)}
 .lc-pie .lc-cr{margin-top:12px;display:flex;align-items:center;gap:6px;font-size:.875rem;color:var(--lc-tx2)}
 .lc-pie .lc-cr svg.lc-i{width:16px;height:16px}
 .lc-pie-fin{margin-top:48px;padding-top:24px;border-top:1px solid var(--lc-borde);display:flex;flex-direction:column;align-items:center;gap:12px;font-size:.875rem;color:var(--lc-tx3)}
 .lc-pie-fin button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 @media (min-width:640px){.lc-pie-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-pie-fin{flex-direction:row;justify-content:space-between}}
-@media (min-width:1024px){.lc-pie-cols{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+@media (min-width:1024px){.lc-pie-cols{grid-template-columns:1.3fr .9fr .9fr 1.4fr}}
 
 .lc-aparecer{animation:lcAparecer .45s var(--lc-curva) both}
 @keyframes lcAparecer{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -718,6 +720,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <symbol id="lc-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></symbol>
 <symbol id="lc-candado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 <symbol id="lc-cel" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+<symbol id="lc-correo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
 <symbol id="lc-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
 </svg>
 <div class="lc-halo" aria-hidden="true"></div>
@@ -873,7 +876,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <p>Empieza hoy a llevar tus grupos con Cuaderno Abierto.</p>
 <div class="lc-botones">
 <button type="button" class="lc-btn lc-blanco" data-lc="signup">Crear mi cuenta <svg class="lc-i"><use href="#lc-flecha"/></svg></button>
-<button type="button" class="lc-btn lc-transl" data-lc="login">Ya tengo cuenta</button>
+<a class="lc-btn lc-transl" href="mailto:info@micuadernoabierto.com">Escribirnos</a>
 </div>
 </div>
 </section>
@@ -890,13 +893,15 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div><h3>Navegación</h3><ul>
 <li><a href="#funciones">Funciones</a></li><li><a href="#para-quien">Para quién</a></li><li><a href="#como-funciona">Cómo funciona</a></li><li><a href="#plataforma">Plataforma</a></li><li><a href="#planes">Planes</a></li><li><a href="#preguntas">Preguntas frecuentes</a></li>
 </ul></div>
-<div><h3>Funciones</h3><ul>
-<li><a href="#funciones">Pase de lista</a></li><li><a href="#funciones">Notas por componentes</a></li><li><a href="#funciones">Indicadores y escalas</a></li><li><a href="#funciones">Nota de conducta</a></li><li><a href="#funciones">Reportes en PDF</a></li><li><a href="#funciones">Archivo para el SEA</a></li>
-</ul></div>
 <div><h3>Tu cuenta</h3><ul>
 <li><button type="button" data-lc="login">Ingresar</button></li>
 <li><button type="button" data-lc="signup">Crear cuenta</button></li>
 <li><button type="button" data-lc="reset">Olvidé mi contraseña</button></li>
+</ul></div>
+<div><h3>Contacto</h3><ul>
+<li><a class="lc-mail" href="mailto:info@micuadernoabierto.com"><svg class="lc-i"><use href="#lc-correo"/></svg>info@micuadernoabierto.com</a></li>
+<li><a class="lc-mail" href="mailto:soporte@micuadernoabierto.com"><svg class="lc-i"><use href="#lc-correo"/></svg>soporte@micuadernoabierto.com</a></li>
+<li><a class="lc-mail" href="mailto:privacidad@micuadernoabierto.com"><svg class="lc-i"><use href="#lc-correo"/></svg>privacidad@micuadernoabierto.com</a></li>
 </ul></div>
 </div>
 <div class="lc-pie-fin">
@@ -1000,7 +1005,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <p><strong>Quién puede verlos.</strong> Únicamente el docente dueño de la cuenta. La base de datos impide que una cuenta lea los datos de otra. El administrador técnico solo accede para dar soporte o mantenimiento, cuando sea necesario.</p>
 <p><strong>Dónde se guardan.</strong> En Supabase, un servicio de base de datos con servidores de Amazon Web Services ubicados en Ohio, Estados Unidos. Al usar la plataforma, usted acepta que los datos se almacenen fuera de Costa Rica. La conexión y el almacenamiento están cifrados.</p>
 <p><strong>Datos de personas menores de edad.</strong> El docente es responsable de registrar solo los datos necesarios y de contar con la autorización que corresponda según las disposiciones de su centro educativo.</p>
-<p><strong>Sus derechos.</strong> Según la Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales, usted puede pedir el acceso a sus datos, su corrección o su eliminación. Puede solicitarlo al responsable de la plataforma. Si considera que sus derechos no fueron respetados, puede acudir a la Agencia de Protección de Datos de los Habitantes (Prodhab).</p>
+<p><strong>Sus derechos.</strong> Según la Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales, usted puede pedir el acceso a sus datos, su corrección o su eliminación. Puede solicitarlo al responsable de la plataforma escribiendo a <a href="mailto:privacidad@micuadernoabierto.com">privacidad@micuadernoabierto.com</a>. Si considera que sus derechos no fueron respetados, puede acudir a la Agencia de Protección de Datos de los Habitantes (Prodhab).</p>
 <p><strong>Cuánto tiempo se guardan.</strong> Mientras la cuenta exista. Si solicita eliminar su cuenta, se borran su cuaderno y sus datos de acceso.</p>
 <p><strong>Cambios.</strong> Si este aviso cambia, se le pedirá aceptarlo de nuevo al iniciar sesión.</p>
 </div>
