@@ -636,6 +636,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 .lc-plan>p{margin-top:4px;color:var(--lc-tx2)}
 .lc-precio{margin-top:20px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .lc-plan>.lc-precio{margin-top:20px;color:var(--lc-tx)}
+.lc-plan>.lc-equiv{margin-top:6px;font-size:.875rem;font-weight:600;color:var(--lc-ac)}
 .lc-precio b{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .lc-precio span{font-size:.9375rem;color:var(--lc-tx2)}
 .lc-plan ul{margin-top:20px;flex:1;display:grid;gap:10px;align-content:start}
@@ -835,11 +836,25 @@ html.lc-on .lc-volver{display:inline-flex!important}
 
 <section class="lc-sec lc-franja" id="planes">
 <div class="lc-cont">
-<div class="lc-tit"><p>Planes</p><h2>Un precio simple, en colones</h2><p>Un solo plan con todas las funciones para todo tu curso lectivo.</p></div>
-<div class="lc-planes lc-planes-1">
+<div class="lc-tit"><p>Planes</p><h2>Un precio simple, en colones</h2><p>Las mismas funciones: paga cada mes o ahorra con el plan anual.</p></div>
+<div class="lc-planes">
+<div class="lc-tarj lc-plan">
+<h3>Plan mensual</h3><p>Para empezar sin compromiso y pagar mes a mes.</p>
+<p class="lc-precio"><b>₡2 000</b><span>por docente, al mes</span></p>
+<ul>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Todas las funciones</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Instituciones, grupos y estudiantes sin límite</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Guardado en la nube y respaldos automáticos</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Computadora, tablet y celular</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Mejoras y actualizaciones incluidas</li>
+</ul>
+<button type="button" class="lc-btn lc-sec2" data-lc="signup">Crear mi cuenta</button>
+</div>
 <div class="lc-tarj lc-plan lc-dest">
+<span class="lc-flot">Recomendado</span>
 <h3>Plan anual</h3><p>Para llevar todo tu curso lectivo en Cuaderno Abierto.</p>
 <p class="lc-precio"><b>₡12 430</b><span>por docente, al año</span></p>
+<p class="lc-equiv">Equivale a unos ₡1 036 al mes</p>
 <ul>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Todas las funciones durante un año</li>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Instituciones, grupos y estudiantes sin límite</li>
