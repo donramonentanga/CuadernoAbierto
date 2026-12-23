@@ -729,6 +729,8 @@ setInterval(()=>{if(!vigilaInact())return;const t=inactivo();
   if((cierrePend&&!dirty)||t>=INACT_MS){cerrarPorInactividad();return}
   const o=$('#inactOv');if(t>=INACT_MS-AVISO_MS){if(o.hidden)o.hidden=false;$('#inactN').textContent=Math.ceil((INACT_MS-t)/1000)}else if(!o.hidden)o.hidden=true},1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&vigilaInact()&&inactivo()>=INACT_MS)cerrarPorInactividad()});
+/* Enlace de 'Olvidé mi contraseña': mientras dure, no se abre el cuaderno; primero se pide la nueva contraseña. */
+let recuperando=false;try{recuperando=/type=recovery/.test(location.hash)}catch(e){}
 function sesionGuardada(){try{const k=Object.keys(localStorage).find(k=>/^sb-.+-auth-token$/.test(k));const s=k&&JSON.parse(localStorage.getItem(k));return s?.user||null}catch(e){return null}}
 window.addEventListener('beforeunload',e=>{if(CLOUD&&dirty){e.preventDefault();e.returnValue=''}});
 const ui={view:'inicio',sec:'7-3',asig:'mat',inst:null,lsel:{i:null,g:null,a:null},indAct:null,esel:{i:null,g:null,s:null},asub:'lista',esq:'gen',ddate:null,ddraft:null,jf:null,per:'1',q:'',chip:'todos',edit:null,draft:null,date:ymd(new Date()),lec:'1-2'};
@@ -1312,7 +1314,7 @@ async function vecesFiltrada(pass){try{if(!crypto?.subtle||!navigator.onLine)ret
   const hb=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pass)),hx=[...new Uint8Array(hb)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),5000);const r=await fetch('https://api.pwnedpasswords.com/range/'+hx.slice(0,5),{headers:{'Add-Padding':'true'},signal:ctl.signal,cache:'no-store',referrerPolicy:'no-referrer'});clearTimeout(t);
   if(!r.ok)return 0;const suf=hx.slice(5);for(const l of (await r.text()).split('\n')){const[s,c]=l.trim().split(':');if(s===suf)return parseInt(c,10)||0}return 0}catch(e){return 0}}
-const tr=e=>ERR[e?.message]||(/email rate limit/i.test(e?.message||'')?'No se pudo enviar el correo de confirmación: se alcanzó el límite de correos por hora del servicio. Intente más tarde.':/rate limit|only request this after/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/pwned|leaked|known to be weak/i.test(e?.message||'')?'Esa contraseña aparece en filtraciones de datos. Elija otra.':/should contain|character of each/i.test(e?.message||'')?'La contraseña debe tener letras y números.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
+const tr=e=>ERR[e?.message]||(/email rate limit/i.test(e?.message||'')?'No se pudo enviar el correo de confirmación: se alcanzó el límite de correos por hora del servicio. Intente más tarde.':/rate limit|only request this after/i.test(e?.message||'')?'Demasiados intentos. Espere unos minutos.':/different from the old/i.test(e?.message||'')?'La contraseña nueva debe ser distinta de la anterior.':/pwned|leaked|known to be weak/i.test(e?.message||'')?'Esa contraseña aparece en filtraciones de datos. Elija otra.':/should contain|character of each/i.test(e?.message||'')?'La contraseña debe tener letras y números.':/Password should/i.test(e?.message||'')?'La contraseña debe tener al menos 8 caracteres.':'No se pudo completar: '+(e?.message||'error de conexión'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)authMode(b.dataset.am);
   const a=e.target.closest('[data-act]');if(!a)return;const x=a.dataset.act;
   if(x==='openPriv')abrirAviso(false);if(x==='closePriv')$('#privOv').hidden=true;if(x==='aceptoPriv')aceptarAviso();
@@ -1345,7 +1347,7 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();guardarActivi
     if(aMode==='login'){r=await sb.auth.signInWithPassword({email:mail,password:pass});if(r.error)authMode('login',tr(r.error))}
     else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom,privacidad:{version:PRIV_V,fecha:new Date().toISOString()}}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla. Después, el administrador revisará su solicitud y le avisaremos por correo.',true)}
     else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
-    else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{$('#auth').hidden=true;toast('Contraseña actualizada.')}}
+    else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{recuperando=false;guardarActividad(Date.now());try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}toast('Contraseña actualizada. Ya puede usar Cuaderno Abierto.');const u=r.data?.user;if(u)loadUser(u);else $('#auth').hidden=true}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;btn.removeAttribute('aria-busy');$('#aPass').value='';if(aMode!=='signup')$('#aName').value='';const pf=$('#aPass').closest('.fl');pf.classList.remove('ok','bad','touched');$('#aPassH').textContent=''}});
 async function loadUser(u,offline){if(user&&user.id===u.id)return;if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}
   {const la=actividadGuardada();if(la&&Date.now()-la>=INACT_MS){let meta=null;try{meta=JSON.parse(localStorage.getItem(KEY+':'+u.id+':meta')||'null')}catch(e){}
@@ -1370,9 +1372,11 @@ async function loadUser(u,offline){if(user&&user.id===u.id)return;if((u.user_met
   $('#auth').hidden=true;render();revisarAdmin()}
 if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
-    if(ev==='PASSWORD_RECOVERY'){authMode('newpass','Escriba su nueva contraseña.',true);return}
+    if(ev==='PASSWORD_RECOVERY'||(recuperando&&ses?.user&&!user)){recuperando=true;$('#auth').hidden=false;authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
     if(ev==='SIGNED_OUT'){$('#espera').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
+  {const hp=new URLSearchParams((location.hash||'').slice(1));const ec=hp.get('error_code')||hp.get('error');if(ec){recuperando=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    setTimeout(()=>authMode('reset',/expired|otp/i.test(ec)?'El enlace ya se usó o venció (dura poco tiempo y sirve una sola vez). Escriba su correo para recibir uno nuevo.':'No se pudo usar el enlace del correo. Escriba su correo para recibir uno nuevo.'),0)}}
   if(!navigator.onLine){const u0=sesionGuardada();if(u0)loadUser(u0,true)}
   sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass'&&!user)authMode('login')}).catch(()=>{});
 }else{
