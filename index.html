@@ -635,12 +635,14 @@ html.lc-on .lc-volver{display:inline-flex!important}
 .lc-plan h3{font-size:20px;font-weight:600}
 .lc-plan>p{margin-top:4px;color:var(--lc-tx2)}
 .lc-precio{margin-top:20px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.lc-plan>.lc-precio{margin-top:20px;color:var(--lc-tx)}
 .lc-precio b{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .lc-precio span{font-size:.9375rem;color:var(--lc-tx2)}
 .lc-plan ul{margin-top:20px;flex:1;display:grid;gap:10px;align-content:start}
 .lc-plan li{display:flex;gap:10px;font-size:15px}
 .lc-plan li svg.lc-i{width:18px;height:18px;margin-top:2px;color:var(--lc-ac);stroke-width:2.4}
 .lc-plan .lc-btn{margin-top:28px;width:100%}
+.lc-planes.lc-planes-1{max-width:480px;grid-template-columns:none}
 .lc-nota{margin-top:20px;text-align:center;font-size:.875rem;color:var(--lc-tx3)}
 @media (min-width:640px){.lc-plan{padding:32px}}
 @media (min-width:768px){.lc-planes{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -830,22 +832,11 @@ html.lc-on .lc-volver{display:inline-flex!important}
 
 <section class="lc-sec lc-franja" id="planes">
 <div class="lc-cont">
-<div class="lc-tit"><p>Planes</p><h2>Un precio simple, en colones</h2><p>Pruébalo con tus grupos y decide después.</p></div>
-<div class="lc-planes">
-<div class="lc-tarj lc-plan">
-<h3>Prueba gratuita</h3><p>Para conocer la plataforma con tus grupos reales.</p>
-<p class="lc-precio"><b>₡0</b><span>durante 7 días</span></p>
-<ul>
-<li><svg class="lc-i"><use href="#lc-check"/></svg>Todas las funciones</li>
-<li><svg class="lc-i"><use href="#lc-check"/></svg>Sin tarjeta de crédito</li>
-<li><svg class="lc-i"><use href="#lc-check"/></svg>Lo que registres se mantiene al pasar al plan anual</li>
-</ul>
-<button type="button" class="lc-btn lc-sec2" data-lc="signup">Empezar la prueba</button>
-</div>
+<div class="lc-tit"><p>Planes</p><h2>Un precio simple, en colones</h2><p>Un solo plan con todas las funciones para todo tu curso lectivo.</p></div>
+<div class="lc-planes lc-planes-1">
 <div class="lc-tarj lc-plan lc-dest">
-<span class="lc-flot">Recomendado</span>
 <h3>Plan anual</h3><p>Para llevar todo tu curso lectivo en Cuaderno Abierto.</p>
-<p class="lc-precio"><b>₡11 000</b><span>por docente, al año</span></p>
+<p class="lc-precio"><b>₡12 430</b><span>por docente, al año</span></p>
 <ul>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Todas las funciones durante un año</li>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Instituciones, grupos y estudiantes sin límite</li>
