@@ -1,6 +1,6 @@
-/* Cuaderno Abierto · trabajador de servicio: guarda la aplicación para abrirla sin internet.
+/* Mi Cuaderno Abierto · trabajador de servicio: guarda la aplicación para abrirla sin internet.
    Solo guarda archivos propios del sitio. Nunca guarda datos de Supabase ni de otros sitios. */
-const V='cuaderno-v1';
+const V='cuaderno-v2';
 const BASE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-180.png',
   './vendor/supabase-2.119.2.js','./vendor/jspdf-2.5.1.umd.min.js','./vendor/jspdf-autotable-3.8.2.min.js','./vendor/fflate-0.8.2.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()))});

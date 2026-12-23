@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cuaderno Abierto · prototipo</title>
+<title>Mi Cuaderno Abierto · prototipo</title>
 <meta name="author" content="Mauricio Araya">
 <script>try{const t=localStorage.getItem("ca-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>/* Landing: solo para visitantes sin sesión, fuera de la app instalada y sin enlaces del correo */
@@ -20,11 +20,11 @@ if(!tok&&!sa&&!/access_token|type=|error_code|error=/.test(h)&&!/[?&]app(=|&|$)/
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Cuaderno Abierto">
+<meta name="apple-mobile-web-app-title" content="Mi Cuaderno Abierto">
 <meta name="claude:search" content="Prototipo interactivo de una plataforma de registro docente para Costa Rica. Permite pasar lista por lección, gestionar estudiantes, configurar componentes de evaluación, registrar notas con cálculo automático y exportar el reporte de notas por período en PDF y CSV. Usa datos ficticios, con un diseño de vidrio translúcido inspirado en Apple.">
 <style>
 /* ============================================================
-   Cuaderno Abierto · sistema visual "Liquid Glass"
+   Mi Cuaderno Abierto · sistema visual "Liquid Glass"
    Inspirado en el lenguaje de Apple (iOS 26 / macOS): capas de vidrio
    esmerilado sobre un fondo luminoso, tipografía del sistema (SF Pro en
    equipos Apple), acento azul, esquinas continuas y movimiento suave.
@@ -448,8 +448,9 @@ body{letter-spacing:-.008em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="lcCss">
+.side .logo{white-space:nowrap;font-size:.9375rem;letter-spacing:-.025em}
 /* ------------------------------------------------------------------
-   Landing Cristal · página de inicio pública de Cuaderno Abierto.
+   Landing Cristal · página de inicio pública de Mi Cuaderno Abierto.
    Se muestra solo a visitantes sin sesión (clase lc-on en <html>).
    Todo va con el prefijo lc- para no tocar los estilos de la aplicación.
 ------------------------------------------------------------------- */
@@ -511,6 +512,10 @@ html.lc-on .lc-volver{display:inline-flex!important}
 .lc-enc .lc-cont{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
 .lc-logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.02em}
 .lc-logo img{width:32px;height:32px;border-radius:9px}
+.lc-logo{white-space:nowrap}
+.lc-movil .lc-sec2{margin-top:8px}
+@media (max-width:420px){.lc-enc .lc-logo{font-size:15px;gap:8px}.lc-enc .lc-logo img{width:28px;height:28px}.lc-enc .lc-cont{gap:10px}}
+@media (max-width:359px){.lc-acc>[data-lc=login]{display:none}}
 .lc-nav{display:none;gap:2px}
 .lc-nav a{padding:8px 13px;border-radius:999px;font-size:.875rem;font-weight:500;color:var(--lc-tx2);transition:background-color .2s,color .2s}
 .lc-nav a:hover{background:var(--lc-sup2);color:var(--lc-tx)}
@@ -728,7 +733,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 
 <header class="lc-enc" id="lcEnc">
 <div class="lc-cont">
-<a href="#lcInicio" class="lc-logo" aria-label="Cuaderno Abierto, inicio"><img src="icons/icon-192.png" alt="" width="32" height="32">Cuaderno Abierto</a>
+<a href="#lcInicio" class="lc-logo" aria-label="Mi Cuaderno Abierto, inicio"><img src="icons/icon-192.png" alt="" width="32" height="32">Mi Cuaderno Abierto</a>
 <nav class="lc-nav" aria-label="Secciones">
 <a href="#funciones">Funciones</a><a href="#para-quien">Para quién</a><a href="#como-funciona">Cómo funciona</a><a href="#plataforma">Plataforma</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a>
 </nav>
@@ -741,6 +746,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <nav class="lc-movil" id="lcMovil" aria-label="Menú" hidden>
 <a href="#funciones">Funciones</a><a href="#para-quien">Para quién</a><a href="#como-funciona">Cómo funciona</a><a href="#plataforma">Plataforma</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas frecuentes</a>
 <button type="button" class="lc-btn lc-pri" data-lc="signup">Crear cuenta</button>
+<button type="button" class="lc-btn lc-sec2" data-lc="login">Ingresar</button>
 </nav>
 </header>
 
@@ -762,7 +768,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 </div>
 <div class="lc-portada-img">
 <div class="lc-nav-marco"><div class="lc-barra"><i></i><i></i><i></i><span>micuadernoabierto.com</span></div>
-<img src="img/inicio.webp" width="1600" height="1009" alt="Pantalla de inicio de Cuaderno Abierto con la lección del momento y los pendientes" fetchpriority="high"></div>
+<img src="img/inicio.webp" width="1600" height="1009" alt="Pantalla de inicio de Mi Cuaderno Abierto con la lección del momento y los pendientes" fetchpriority="high"></div>
 <div class="lc-tel"><div><img src="img/lista-movil.webp" width="540" height="1108" alt="Pase de lista desde el celular"></div></div>
 </div>
 </section>
@@ -785,7 +791,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 
 <section class="lc-sec lc-franja" id="para-quien">
 <div class="lc-cont">
-<div class="lc-tit"><p>Para quién es</p><h2>Pensado para el día a día del docente</h2><p>Si llevas grupos, notas y asistencia, Cuaderno Abierto te ordena el trabajo.</p></div>
+<div class="lc-tit"><p>Para quién es</p><h2>Pensado para el día a día del docente</h2><p>Si llevas grupos, notas y asistencia, Mi Cuaderno Abierto te ordena el trabajo.</p></div>
 <ul class="lc-quien">
 <li class="lc-tarj"><span class="lc-ico"><svg class="lc-i"><use href="#lc-libro"/></svg></span><div><h3>Docentes de primaria</h3><p>Todas las materias de tu grupo, con su lista y sus notas.</p></div></li>
 <li class="lc-tarj"><span class="lc-ico"><svg class="lc-i"><use href="#lc-escuela"/></svg></span><div><h3>Docentes de secundaria</h3><p>Muchos grupos y una sola asignatura, sin perder el hilo.</p></div></li>
@@ -852,7 +858,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 </div>
 <div class="lc-tarj lc-plan lc-dest">
 <span class="lc-flot">Recomendado</span>
-<h3>Plan anual</h3><p>Para llevar todo tu curso lectivo en Cuaderno Abierto.</p>
+<h3>Plan anual</h3><p>Para llevar todo tu curso lectivo en Mi Cuaderno Abierto.</p>
 <p class="lc-precio"><b>₡12 430</b><span>por docente, al año</span></p>
 <p class="lc-equiv">Equivale a unos ₡1 036 al mes</p>
 <ul>
@@ -876,7 +882,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <details class="lc-tarj"><summary>¿Tengo que instalar algo?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>No. Abres micuadernoabierto.com en el navegador de tu computadora, tablet o celular. Si quieres, la agregas a la pantalla de inicio y se abre como una app.</p></details>
 <details class="lc-tarj"><summary>¿Funciona sin internet?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Sí. Después de entrar una vez, puedes pasar lista y poner notas sin conexión. Los cambios se suben solos cuando vuelve el internet.</p></details>
 <details class="lc-tarj"><summary>¿Quién puede ver los datos de mis estudiantes?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Solo tú. La base de datos impide que una cuenta lea los datos de otra y la conexión va cifrada. El administrador técnico solo entra para dar soporte cuando hace falta.</p></details>
-<details class="lc-tarj"><summary>¿Está conectado al SEA o a otros sistemas del MEP?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>No. Cuaderno Abierto no se conecta con sistemas del MEP. Te genera un archivo CSV con el formato de carga del SEA para que tú lo subas.</p></details>
+<details class="lc-tarj"><summary>¿Está conectado al SEA o a otros sistemas del MEP?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>No. Mi Cuaderno Abierto no se conecta con sistemas del MEP. Te genera un archivo CSV con el formato de carga del SEA para que tú lo subas.</p></details>
 <details class="lc-tarj"><summary>¿Puedo trabajar en varias instituciones?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Sí. Agregas cada escuela o colegio con sus grupos, asignaturas y horario, y cambias de una a otra desde arriba.</p></details>
 <details class="lc-tarj"><summary>¿Los cálculos siguen el reglamento?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Los componentes, la conducta y las adecuaciones se basan en el Reglamento de Evaluación de los Aprendizajes (Decreto 45509-MEP). Aun así, revisa siempre los resultados antes de entregarlos.</p></details>
 <details class="lc-tarj"><summary>¿Qué pasa al terminar el curso lectivo?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Cierras los períodos y empiezas un curso nuevo. El anterior queda archivado en la nube y en una copia que descargas.</p></details>
@@ -888,7 +894,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <section class="lc-cont" style="padding-bottom:80px">
 <div class="lc-final">
 <h2>Tu cuaderno de docente, siempre al día</h2>
-<p>Empieza hoy a llevar tus grupos con Cuaderno Abierto.</p>
+<p>Empieza hoy a llevar tus grupos con Mi Cuaderno Abierto.</p>
 <div class="lc-botones">
 <button type="button" class="lc-btn lc-blanco" data-lc="signup">Crear mi cuenta <svg class="lc-i"><use href="#lc-flecha"/></svg></button>
 <a class="lc-btn lc-transl" href="mailto:info@micuadernoabierto.com">Escribirnos</a>
@@ -901,7 +907,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div class="lc-cont">
 <div class="lc-pie-cols">
 <div>
-<a href="#lcInicio" class="lc-logo"><img src="icons/icon-192.png" alt="" width="32" height="32">Cuaderno Abierto</a>
+<a href="#lcInicio" class="lc-logo"><img src="icons/icon-192.png" alt="" width="32" height="32">Mi Cuaderno Abierto</a>
 <p class="lc-lema">Registro docente para Costa Rica: asistencia, notas, conducta y reportes en un solo lugar.</p>
 <p class="lc-cr"><svg class="lc-i"><use href="#lc-pin"/></svg>Hecho en Costa Rica por Mauricio Araya</p>
 </div>
@@ -920,7 +926,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 </ul></div>
 </div>
 <div class="lc-pie-fin">
-<p>© <span id="lcAnio">2026</span> Cuaderno Abierto. Todos los derechos reservados.</p>
+<p>© <span id="lcAnio">2026</span> Mi Cuaderno Abierto. Todos los derechos reservados.</p>
 <button type="button" data-lc="priv">Aviso de privacidad</button>
 </div>
 </div>
@@ -943,7 +949,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
     var v=V[act];vista.setAttribute('aria-labelledby','lcTab'+act);
     vista.innerHTML='<p>'+esc(v.d)+'</p>'+(v.m
       ?'<div class="lc-mov"><div class="lc-tel lc-anim"><div><img src="'+v.s+'" width="540" height="1108" alt="'+esc(v.t)+'" loading="lazy"></div></div></div>'
-      :'<div class="lc-nav-marco lc-anim"><div class="lc-barra"><i></i><i></i><i></i><span>micuadernoabierto.com</span></div><img src="'+v.s+'" width="1600" height="1009" alt="Pantalla '+esc(v.t)+' de Cuaderno Abierto" loading="lazy"></div>');
+      :'<div class="lc-nav-marco lc-anim"><div class="lc-barra"><i></i><i></i><i></i><span>micuadernoabierto.com</span></div><img src="'+v.s+'" width="1600" height="1009" alt="Pantalla '+esc(v.t)+' de Mi Cuaderno Abierto" loading="lazy"></div>');
     if(foco){var b=document.getElementById('lcTab'+act);b&&b.focus()}
   }
   pintar();
@@ -968,7 +974,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 
 <div class="app">
 <nav class="side" aria-label="Navegación principal">
-<p class="logo">Cuaderno Abierto</p>
+<p class="logo">Mi Cuaderno Abierto</p>
 <div id="nav1"></div>
 <p class="demo">Prototipo con datos ficticios. Los cambios se guardan solo en este navegador.<br><br>Desarrollado por <button data-act="info" style="border:0;background:none;padding:0;color:var(--pri);font-weight:700;font-size:0.78125rem">Mauricio Araya</button></p>
 <button class="nav" data-act="reset" style="font-size:0.8125rem;color:var(--mut);margin-top:6px">Restablecer demostración</button>
@@ -990,7 +996,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 </div>
 <div class="auth" id="auth" data-mode="login" hidden><div class="dlg" role="region" aria-labelledby="authT">
 <button type="button" class="lnk lc-volver" data-lcvolver><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Volver al inicio</button>
-<div class="brand"><p class="logo">Cuaderno Abierto</p><p class="kick">Registro docente para Costa Rica</p></div>
+<div class="brand"><p class="logo">Mi Cuaderno Abierto</p><p class="kick">Registro docente para Costa Rica</p></div>
 <div class="segc" id="aSeg" role="group" aria-label="Tipo de acceso"><button type="button" data-am="login" aria-pressed="true">Iniciar sesión</button><button type="button" data-am="signup" aria-pressed="false">Crear cuenta</button></div>
 <h2 id="authT">Iniciar sesión</h2>
 <p class="asub" id="authSub">Bienvenido de nuevo. Ingrese con su correo.</p>
@@ -1014,7 +1020,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div class="row" style="justify-content:space-between"><h2 id="privT">Aviso de privacidad</h2><button class="gear" data-act="closePriv" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="priv">
 <p class="kick">Versión 1 · 10 de diciembre de 2026</p>
-<p><strong>Responsable.</strong> Cuaderno Abierto es administrado por Mauricio Araya.</p>
+<p><strong>Responsable.</strong> Mi Cuaderno Abierto es administrado por Mauricio Araya.</p>
 <p><strong>Qué datos se guardan.</strong> De cada docente: nombre, correo electrónico y contraseña (cifrada; nadie puede leerla). De los estudiantes que el docente registre: identificación, nombre y apellidos, fecha de nacimiento (opcional), si tiene adecuación curricular significativa, estado de matrícula, grupo, asistencia y calificaciones. De sus encargados legales (hasta dos por estudiante): nombre completo, número de identificación y teléfono. No se piden direcciones, fotografías ni datos de salud.</p>
 <p><strong>Para qué se usan.</strong> Solo para que cada docente lleve su registro académico: pasar lista, calcular notas y generar reportes. Los datos no se venden, no se comparten con terceros y no se usan para publicidad.</p>
 <p><strong>Quién puede verlos.</strong> Únicamente el docente dueño de la cuenta. La base de datos impide que una cuenta lea los datos de otra. El administrador técnico solo accede para dar soporte o mantenimiento, cuando sea necesario.</p>
@@ -1027,7 +1033,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div id="privBtns" class="row"><button class="btn pri" data-act="closePriv">Cerrar</button></div>
 </div></div>
 <div class="ovl" id="info" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="infoT">
-<div class="row" style="justify-content:space-between"><h2 id="infoT">Acerca de Cuaderno Abierto</h2><button class="gear" data-act="closeInfo" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="row" style="justify-content:space-between"><h2 id="infoT">Acerca de Mi Cuaderno Abierto</h2><button class="gear" data-act="closeInfo" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p style="margin:0">Prototipo de plataforma de registro docente para Costa Rica: asistencia, estudiantes, evaluación y reportes.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:14px"><p class="kick">Desarrollado por</p><p style="margin:0;font-weight:700;font-size:1.125rem">Mauricio Araya</p></div>
 <div style="display:flex;flex-direction:column;gap:6px"><p class="kick" style="font-weight:600">Apariencia</p><div class="segc tema" id="temaSeg" role="group" aria-label="Apariencia"><button type="button" data-tema="light">Claro</button><button type="button" data-tema="dark">Oscuro</button><button type="button" data-tema="auto">Automático</button></div></div>
@@ -1035,12 +1041,12 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <p class="kick" id="infoMode">Versión de demostración · datos ficticios guardados solo en este navegador.</p>
 <button class="btn adm-btn" id="infoAdm" type="button" hidden>Solicitudes de acceso <span class="badge" id="infoAdmN" hidden></span></button>
 <div class="row"><button class="btn" data-ui="bkOpen">Respaldos</button><button class="btn" data-ui="cursoOpen">Períodos y curso lectivo</button></div>
-<div class="row" id="infoApp" hidden><span style="font-size:0.875rem;flex:1">Instale Cuaderno Abierto para abrirlo sin internet desde la pantalla de inicio.</span><button class="btn" id="instalarApp">Instalar</button></div>
+<div class="row" id="infoApp" hidden><span style="font-size:0.875rem;flex:1">Instale Mi Cuaderno Abierto para abrirlo sin internet desde la pantalla de inicio.</span><button class="btn" id="instalarApp">Instalar</button></div>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:0.875rem"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
 </div></div>
 <div class="auth" id="espera" hidden><div class="dlg" role="region" aria-labelledby="espT" style="text-align:center;align-items:center">
-<div class="brand"><p class="logo">Cuaderno Abierto</p></div>
+<div class="brand"><p class="logo">Mi Cuaderno Abierto</p></div>
 <div class="esp-ic" id="espIc" aria-hidden="true"></div>
 <h2 id="espT">Cuenta en revisión</h2>
 <p id="espTx" style="margin:0;color:var(--mut)"></p>
@@ -1636,7 +1642,7 @@ function abrirArchivo(blob,name){const url=URL.createObjectURL(blob),w=window.op
   if(!w){location.href=url}toast('Se abrió '+name+'. Use el botón Compartir para guardarlo.')}
 async function dl(name,data){
   if(!window.claude?.use){descargaNavegador(name,data);return}
-  const d=await window.claude.use('downloads').catch(()=>null);if(!d){toast('Las descargas no están disponibles dentro de esta vista. Abra Cuaderno Abierto en el navegador para descargar.');return}
+  const d=await window.claude.use('downloads').catch(()=>null);if(!d){toast('Las descargas no están disponibles dentro de esta vista. Abra Mi Cuaderno Abierto en el navegador para descargar.');return}
   try{await d.save({filename:name,data});toast('Archivo listo: '+name)}catch(e){toast(e?.code==='declined'?'Descarga cancelada.':'No se pudo descargar ('+(e?.code||'error')+').')}}
 /* Reporte individual por estudiante: una página por estudiante */
 function withAsig(a,fn){const prev=ui.asig;ui.asig=a;try{return fn()}finally{ui.asig=prev}}
@@ -1656,7 +1662,7 @@ function pdfInd(list){const J=window.jspdf;if(!J){toast('El generador de PDF aú
     if(fs.length){doc.autoTable({startY:y+2,head:[['Fecha','Período','Falta','Rebajo','Descripción']],body:fs.map(f=>[f.fecha,f.per==='1'?'I':'II',FALTAS[f.tipo]?.[0]||'',' -'+(FALTAS[f.tipo]?.[1]||0),f.desc||'']),styles:{fontSize:8},headStyles:{fillColor:[110,110,115]},margin:{left:14,right:14}});y=doc.lastAutoTable.finalY+2}
     const en=encs(s).filter(e=>e.nombre).map(e=>e.nombre).join(' · ');y+=8;doc.setFontSize(9);if(en){doc.text('Persona(s) encargada(s): '+en,14,y);y+=6}
     y=Math.max(y+14,250);doc.line(14,y,90,y);doc.line(W-90,y,W-14,y);doc.text('Firma de la persona docente',14,y+5);doc.text('Firma de la persona encargada',W-90,y+5);
-    doc.setFontSize(7.5);doc.setTextColor(110);doc.text('Notas registradas por la persona docente en Cuaderno Abierto. No sustituye el informe oficial del centro educativo.',14,287);doc.setTextColor(0)});
+    doc.setFontSize(7.5);doc.setTextColor(110);doc.text('Notas registradas por la persona docente en Mi Cuaderno Abierto. No sustituye el informe oficial del centro educativo.',14,287);doc.setTextColor(0)});
   dl(list.length===1?`informe-${fileSafe(fullName(list[0]))}.pdf`:`informes-${fileSafe(g.nombre)}.pdf`,doc.output('arraybuffer'))}
 function pdf(){const J=window.jspdf;if(!J){toast('El generador de PDF aún está cargando; intente de nuevo.');return}
   const{c,rows}=reportData(),doc=new J.jsPDF({orientation:'landscape'}),t=ymd(new Date());
@@ -1781,7 +1787,7 @@ async function estadoCuenta(u){try{const{data,error}=await sb.from('perfiles').s
 function mostrarEspera(u,est){const no=est==='rechazado';$('#auth').hidden=true;$('#espIc').className='esp-ic'+(no?' no':'');$('#espIc').textContent=no?'✕':'⏳';
   $('#espT').textContent=no?'Solicitud no aprobada':'Cuenta en revisión';
   const nom=(u.user_metadata?.nombre||'').split(' ')[0];
-  $('#espTx').textContent=no?'Su solicitud para usar Cuaderno Abierto no fue aprobada. Si cree que es un error, comuníquese con el responsable de la plataforma.':`${nom?'Hola, '+nom+'. ':''}Recibimos su solicitud. El administrador debe aprobar su cuenta antes de que pueda empezar. Puede cerrar esta página: le enviaremos un correo cuando sea aprobada.`;
+  $('#espTx').textContent=no?'Su solicitud para usar Mi Cuaderno Abierto no fue aprobada. Si cree que es un error, comuníquese con el responsable de la plataforma.':`${nom?'Hola, '+nom+'. ':''}Recibimos su solicitud. El administrador debe aprobar su cuenta antes de que pueda empezar. Puede cerrar esta página: le enviaremos un correo cuando sea aprobada.`;
   $('#espMail').textContent=u.email||'';$('#espera').hidden=false}
 async function revisarAdmin(){try{const{data}=await sb.rpc('es_admin');esAdmin=data===true}catch(e){esAdmin=false}$('#infoAdm').hidden=!esAdmin;if(esAdmin)contarPendientes()}
 async function contarPendientes(){if(!esAdmin)return;const{count}=await sb.from('perfiles').select('user_id',{count:'exact',head:true}).eq('estado','pendiente');const n=count||0;
@@ -1803,7 +1809,7 @@ document.addEventListener('click',async e=>{
     if(est==='rechazado'&&p?.estado==='aprobado'&&!confirm('¿Quitar el acceso a '+(p.nombre||p.correo)+'? No podrá usar su cuaderno hasta que lo apruebe de nuevo. Sus datos no se borran.'))return;
     rv.disabled=true;const{error}=await sb.rpc('revisar_usuario',{p_user:id,p_estado:est});
     if(error){toast('No se pudo guardar el cambio: '+error.message);rv.disabled=false;return}
-    if(p)p.estado=est;toast(est==='aprobado'?(p?.nombre||'La cuenta')+' ya puede usar Cuaderno Abierto.':'Acceso '+(p?.estado==='rechazado'?'rechazado':'actualizado')+'.');pintarSolicitudes();contarPendientes();return}
+    if(p)p.estado=est;toast(est==='aprobado'?(p?.nombre||'La cuenta')+' ya puede usar Mi Cuaderno Abierto.':'Acceso '+(p?.estado==='rechazado'?'rechazado':'actualizado')+'.');pintarSolicitudes();contarPendientes();return}
   if(e.target.closest('#espCheck')){const{data}=await sb.auth.getSession();const u=data.session?.user;if(!u){$('#espera').hidden=true;authMode('login');return}
     const est=await estadoCuenta(u);if(est==='aprobado'){loadUser(u)}else{mostrarEspera(u,est);toast(est==='rechazado'?'La solicitud no fue aprobada.':'Su cuenta sigue en revisión.')}return}
   if(e.target.closest('#espOut')){$('#espera').hidden=true;clearTimeout(tt);$('#toast').style.display='none';borrarCopias();await sb.auth.signOut();authMode('login');$('#auth').hidden=false}
@@ -1869,7 +1875,7 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();guardarActivi
     if(aMode==='login'){r=await sb.auth.signInWithPassword({email:mail,password:pass});if(r.error)authMode('login',tr(r.error))}
     else if(aMode==='signup'){r=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:back,data:{nombre:nom,privacidad:{version:PRIV_V,fecha:new Date().toISOString()}}}});if(r.error)authMode('signup',tr(r.error));else if(!r.data.session)authMode('login','Cuenta creada. Le enviamos un correo para confirmarla. Después, el administrador revisará su solicitud y le avisaremos por correo.',true)}
     else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
-    else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{recuperando=false;guardarActividad(Date.now());try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}toast('Contraseña actualizada. Ya puede usar Cuaderno Abierto.');const u=r.data?.user;if(u)loadUser(u);else $('#auth').hidden=true}}
+    else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{recuperando=false;guardarActividad(Date.now());try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}toast('Contraseña actualizada. Ya puede usar Mi Cuaderno Abierto.');const u=r.data?.user;if(u)loadUser(u);else $('#auth').hidden=true}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;btn.removeAttribute('aria-busy');$('#aPass').value='';if(aMode!=='signup')$('#aName').value='';const pf=$('#aPass').closest('.fl');pf.classList.remove('ok','bad','touched');$('#aPassH').textContent=''}});
 async function loadUser(u,offline){if(user&&user.id===u.id)return;lcSalir();if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}
   {const la=actividadGuardada();if(la&&Date.now()-la>=INACT_MS){let meta=null;try{meta=JSON.parse(localStorage.getItem(KEY+':'+u.id+':meta')||'null')}catch(e){}
@@ -2110,13 +2116,13 @@ function xlsxNotas(){if(!window.fflate){toast('El generador de Excel aún está 
     [{v:'Identificación',s:3},{v:'Estudiante',s:3},{v:'ACS',s:3},...cols.map(x=>({v:etiqCol(x)+' · '+(x.ii!=null?'nivel 0 a '+(escDe(c).length-1):x.co.tipo==='nota'?'nota de 0 a 100':'máx. '+x.a.pts+' pts'),s:3}))],
     ...st.map(s=>[normId(s),fullName(s),s.acs?'Sí':'',...cols.map(x=>{if(!aplicaCol(c,x,s))return{v:'',s:2};if(x.ii!=null){const q=cell(x.a,s,per),lv=q.lv?q.lv[x.ii]:null;return lv==null?null:lv}const v=S.grades[gkey(x.a,s,per)];return v==null||v===''?null:(isNaN(+v)?String(v):+v)})])];
   const indL=[...new Map(cols.filter(x=>x.ii!=null).map(x=>[x.a.id,x])).values()];if(indL.length){rows.push([],[{v:'Indicadores',s:1}],...indL.flatMap(x=>x.a.ind.map((d,i)=>[etiqCol({...x,ii:i}),d.t||'(sin descripción)'])),[],['Escala: '+escDe(c).map((n,v)=>v+' = '+n).join(' · ')])}
-  const claves=[['grupo',g.id],['asignatura',ui.asig],['periodo',per],['columnas',null,null,...cols.map(claveCol)],['nota','Hoja usada por Cuaderno Abierto para reconocer el archivo. No la modifique.']];
+  const claves=[['grupo',g.id],['asignatura',ui.asig],['periodo',per],['columnas',null,null,...cols.map(claveCol)],['nota','Hoja usada por Mi Cuaderno Abierto para reconocer el archivo. No la modifique.']];
   const zip=libroXLSX([{nombre:'Notas',xml:hojaXML(rows,{freeze:[3,3],widths:[16,34,6,...cols.map(()=>16)],alto:{2:48}})},{nombre:'Claves',oculta:true,xml:hojaXML(claves)}]);
   dl(`notas-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${per}.xlsx`,zip.buffer)}
 let impPend=null;
 async function xlsxImportar(file){if(!window.fflate){toast('El lector de Excel aún está cargando; intente de nuevo.');return}
   if(!/\.xlsx$/i.test(file.name)){toast('Use un archivo .xlsx (Excel). Los .xls antiguos no se pueden leer; guárdelo como .xlsx.');return}if(file.size>5e6){toast('El archivo pesa más de 5 MB.');return}
-  let H;try{H=leerXLSX(await file.arrayBuffer())}catch(e){toast('No se pudo leer el archivo. Use el Excel descargado desde Cuaderno Abierto.');return}
+  let H;try{H=leerXLSX(await file.arrayBuffer())}catch(e){toast('No se pudo leer el archivo. Use el Excel descargado desde Mi Cuaderno Abierto.');return}
   const N=H['Notas']||Object.values(H)[0],K=H['Claves'],per=ui.per,c=cfgOf();if(!N){toast('El archivo no tiene hojas con datos.');return}
   if(K){const kv={};K.forEach(r=>{if(r&&r[0])kv[r[0]]=r[1]});if(kv.grupo&&(kv.grupo!==ui.sec||kv.asignatura!==ui.asig||String(kv.periodo)!==per)){const g2=grupo(kv.grupo),a2=g2?.asigs.find(a=>a.id===kv.asignatura);
     toast(g2&&a2?`Este archivo es de ${g2.nombre} · ${a2.nombre} · ${String(kv.periodo)==='2'?'II':'I'} período. Elíjalo arriba y vuelva a importarlo.`:'Este archivo es de un grupo o asignatura que ya no existe.');return}}
@@ -2219,7 +2225,7 @@ function pdfInstr(acts){const J=window.jspdf;if(!J){toast('El generador de PDF a
     const st=indStu(c,a),body=st.map(s=>{const x=cell(a,s),L=x.lv||[];const pts=L.filter(v=>v!=null).reduce((q,v)=>q+v,0);
       return[normId(s),fullName(s),...a.ind.map((d,i)=>L[i]==null?'':String(L[i])),x.lv?String(pts):'',x.lv?(x.st==='ok'?fmt(Math.round(notaDe(x,a)*100)/100):x.st==='bad'?'Revisar':'Incompleta'):(x.st==='ok'?fmt(Math.round(notaDe(x,a)*100)/100)+' (sin ind.)':'')]});
     doc.autoTable({startY:doc.lastAutoTable.finalY+5,head:[['Identificación','Estudiante',...a.ind.map((d,i)=>'I'+(i+1)),'Puntos','Nota']],body,styles:{fontSize:8.5,cellPadding:1.5,halign:'center'},columnStyles:{0:{halign:'left',cellWidth:26},1:{halign:'left',cellWidth:58}},headStyles:{fillColor:[0,113,227],halign:'center'},margin:{left:14,right:14},didParseCell:d=>{if(d.section==='head'&&d.column.index<2)d.cell.styles.halign='left'},
-      didDrawPage:()=>{doc.setFontSize(7.5);doc.setTextColor(110);doc.text('Instrumento generado con Cuaderno Abierto. Copia para la comisión de evaluación (Decreto 45509-MEP, art. 10 s.5).',14,doc.internal.pageSize.getHeight()-8);doc.setTextColor(0)}});
+      didDrawPage:()=>{doc.setFontSize(7.5);doc.setTextColor(110);doc.text('Instrumento generado con Mi Cuaderno Abierto. Copia para la comisión de evaluación (Decreto 45509-MEP, art. 10 s.5).',14,doc.internal.pageSize.getHeight()-8);doc.setTextColor(0)}});
     let yf=doc.lastAutoTable.finalY+16;if(yf>doc.internal.pageSize.getHeight()-20){doc.addPage();yf=30}doc.setFontSize(9);doc.line(14,yf,94,yf);doc.text('Firma de la persona docente',14,yf+5)});
   dl(acts.length===1?`instrumento-${fileSafe(gName())}-${fileSafe(aName())}-${fileSafe(acts[0].a.name)}-periodo-${ui.per}.pdf`:`instrumentos-${fileSafe(gName())}-${fileSafe(aName())}-periodo-${ui.per}.pdf`,doc.output('arraybuffer'))}
 function actsConInd(){const c=cfgOf(),L=[];c.comps.forEach(co=>{co.acts.forEach(a=>{if(a.ind&&a.ind.length)L.push({a,co})});((c.acsActs||{})[co.id]||[]).forEach(a=>{if(c.acsOn&&a.ind&&a.ind.length)L.push({a,co})})});return L}
@@ -2260,11 +2266,11 @@ let pedidoInstalar=null;
 if('serviceWorker' in navigator&&window.top===window.self&&!window.claude&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;const b=$('#infoApp');if(b)b.hidden=false});
-addEventListener('appinstalled',()=>{pedidoInstalar=null;const b=$('#infoApp');if(b)b.hidden=true;toast('Cuaderno Abierto quedó instalado. Ya puede abrirlo sin internet.')});
+addEventListener('appinstalled',()=>{pedidoInstalar=null;const b=$('#infoApp');if(b)b.hidden=true;toast('Mi Cuaderno Abierto quedó instalado. Ya puede abrirlo sin internet.')});
 document.addEventListener('click',async e=>{if(!e.target.closest('#instalarApp')||!pedidoInstalar)return;pedidoInstalar.prompt();try{await pedidoInstalar.userChoice}catch(_){}pedidoInstalar=null;$('#infoApp').hidden=true});
 /* ===== 4. Respaldos: archivo descargable, restaurar y copias en la nube ===== */
 const enNube=()=>CLOUD&&user&&!demo;
-function paqueteRespaldo(d,motivo){return{app:'Cuaderno Abierto',tipo:'respaldo',version:1,fecha:new Date().toISOString(),motivo:motivo||'',data:d}}
+function paqueteRespaldo(d,motivo){return{app:'Mi Cuaderno Abierto',tipo:'respaldo',version:1,fecha:new Date().toISOString(),motivo:motivo||'',data:d}}
 function descargarRespaldo(motivo,d){const t=new Date(),n=`respaldo-cuaderno-abierto-${ymd(t)}-${String(t.getHours()).padStart(2,'0')}${String(t.getMinutes()).padStart(2,'0')}.json`;
   dl(n,new TextEncoder().encode(JSON.stringify(paqueteRespaldo(d||S,motivo),null,1)).buffer)}
 function resumenDatos(d){const n=(d.grades?Object.values(d.grades).filter(v=>v!==''&&v!=null).length:0);return`${d.insts?.length||0} institución(es), ${d.grupos?.length||0} grupo(s), ${d.stu?.length||0} estudiante(s), ${n} nota(s), ${d.lessons?.length||0} registro(s) de asistencia`}
@@ -2282,7 +2288,7 @@ async function pintarRespaldos(estado){const nube=enNube();
     const nom={automatico:'Copia automática',usuario:'Copia guardada',curso:'Curso lectivo archivado',manual:'Copia de mantenimiento'};
     $('#bkList').innerHTML=(data||[]).length?`<div class="bk-l">${data.map(r=>{const f=new Date(r.respaldado_en);return`<div class="bk-r"><div style="flex:1;min-width:0"><b>${nom[r.tipo]||'Copia'}</b> · ${f.toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})} ${f.toLocaleTimeString('es-CR',{hour:'numeric',minute:'2-digit'})}<br><span class="kick">${esc(r.motivo||'')}</span></div><button class="btn" style="height:36px" data-bkver="${r.id}">Revisar</button></div>`}).join('')}</div>`:'<p class="kick">Todavía no hay copias. La primera copia automática se crea mañana al primer cambio.</p>'}
   catch(e){$('#bkList').innerHTML='<p class="kick">No se pudieron cargar las copias en la nube. Intente de nuevo más tarde.</p>'}}
-function validarRespaldo(o){const d=o&&o.app==='Cuaderno Abierto'&&o.data?o.data:o;if(!d||typeof d!=='object')return null;const m=migrate(clon(d));return m&&Array.isArray(m.insts)&&Array.isArray(m.grupos)&&Array.isArray(m.stu)?m:null}
+function validarRespaldo(o){const d=o&&(o.app==='Mi Cuaderno Abierto'||o.app==='Cuaderno Abierto')&&o.data?o.data:o;if(!d||typeof d!=='object')return null;const m=migrate(clon(d));return m&&Array.isArray(m.insts)&&Array.isArray(m.grupos)&&Array.isArray(m.stu)?m:null}
 function mostrarRestaurar(d,origen){bkPend={d,origen};$('#bkBody').innerHTML=`<section class="bk-s"><h3>Restaurar ${esc(origen)}</h3>
    <div class="note w">Esto reemplaza todos los datos actuales.</div>
    <p style="margin:0"><b>La copia tiene:</b> ${esc(resumenDatos(d))}.</p><p style="margin:0"><b>Hoy tiene:</b> ${esc(resumenDatos(S))}.</p>
@@ -2304,7 +2310,7 @@ document.addEventListener('click',async e=>{if(!S)return;const t=e.target;
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='bkFile'||!t.files[0]||!S)return;const f=t.files[0];t.value='';
   if(f.size>30e6){toast('El archivo es demasiado grande.');return}
-  f.text().then(x=>{let o;try{o=JSON.parse(x)}catch(_){toast('El archivo no es un respaldo de Cuaderno Abierto.');return}const d=validarRespaldo(o);if(!d){toast('El archivo no es un respaldo válido de Cuaderno Abierto.');return}
+  f.text().then(x=>{let o;try{o=JSON.parse(x)}catch(_){toast('El archivo no es un respaldo de Mi Cuaderno Abierto.');return}const d=validarRespaldo(o);if(!d){toast('El archivo no es un respaldo válido de Mi Cuaderno Abierto.');return}
     mostrarRestaurar(d,'el archivo '+f.name)})});
 
 /* ===== 5. Cierre de períodos y nuevo curso lectivo ===== */

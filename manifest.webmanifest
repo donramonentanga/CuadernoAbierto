@@ -1,6 +1,6 @@
 {
-  "name": "Cuaderno Abierto",
-  "short_name": "Cuaderno",
+  "name": "Mi Cuaderno Abierto",
+  "short_name": "Mi Cuaderno",
   "description": "Registro docente: asistencia, evaluación y reportes.",
   "lang": "es-CR",
   "start_url": "./",

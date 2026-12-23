@@ -1,4 +1,4 @@
-# Cuaderno Abierto · prototipo
+# Mi Cuaderno Abierto · prototipo
 
 Ver en línea: https://micuadernoabierto.com/
 

@@ -1,4 +1,4 @@
--- Cuaderno Abierto · tabla y reglas de acceso en Supabase
+-- Mi Cuaderno Abierto · tabla y reglas de acceso en Supabase
 -- Péguelo en Supabase › SQL Editor › New query y toque "Run".
 -- Cada docente tiene una fila con su cuaderno; nadie puede leer ni cambiar la de otra persona.
 
