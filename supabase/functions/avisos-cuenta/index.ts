@@ -16,7 +16,7 @@ const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SMTP_USER = Deno.env.get("AVISOS_GMAIL") ?? "";
 const SMTP_PASS = Deno.env.get("AVISOS_GMAIL_CLAVE") ?? "";
-const SITIO = Deno.env.get("AVISOS_SITIO") ?? "https://donramonentanga.github.io/CuadernoAbierto/";
+const SITIO = Deno.env.get("AVISOS_SITIO") ?? "https://micuadernoabierto.com/";
 
 const db = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
 const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
