@@ -12,6 +12,15 @@ con descarga en PDF y CSV (UTF-8, separado por punto y coma).
 
 Desarrollado por Mauricio Araya
 
+## Página de inicio (Landing Cristal)
+
+Quien visita el sitio sin sesión ve primero la página de inicio pública (funciones, para quién es,
+cómo funciona, capturas, planes y preguntas frecuentes). Los botones "Ingresar" y "Crear cuenta"
+abren el mismo formulario de acceso de siempre. No se muestra cuando ya hay una sesión guardada,
+cuando la app se abre instalada en la pantalla de inicio, cuando se llega desde un enlace del correo
+(recuperar contraseña o confirmar cuenta) ni al abrir `https://micuadernoabierto.com/?app`.
+Los estilos llevan el prefijo `lc-` y las capturas (datos ficticios) están en `img/`.
+
 Los datos son ficticios y se guardan solo en el navegador de cada persona (localStorage).
 Las reglas de evaluación (porcentajes, redondeo, nota mínima) son ejemplos y deben confirmarse.
 No existe integración con el MEP ni con el SEA: la carga al SEA es manual.

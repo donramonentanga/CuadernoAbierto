@@ -6,6 +6,10 @@
 <title>Cuaderno Abierto · prototipo</title>
 <meta name="author" content="Mauricio Araya">
 <script>try{const t=localStorage.getItem("ca-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* Landing: solo para visitantes sin sesión, fuera de la app instalada y sin enlaces del correo */
+(function(){try{var h=location.hash||'',tok=Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)}),
+sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(!tok&&!sa&&!/access_token|type=|error_code|error=/.test(h)&&!/[?&]app(=|&|$)/.test(location.search))document.documentElement.classList.add('lc-on')}catch(e){}})();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -443,8 +447,514 @@ body{letter-spacing:-.008em}
 @media (prefers-reduced-transparency:reduce){:root{--card:var(--solid);--raised:var(--solid)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="lcCss">
+/* ------------------------------------------------------------------
+   Landing Cristal · página de inicio pública de Cuaderno Abierto.
+   Se muestra solo a visitantes sin sesión (clase lc-on en <html>).
+   Todo va con el prefijo lc- para no tocar los estilos de la aplicación.
+------------------------------------------------------------------- */
+#landing{display:none}
+html.lc-on #landing{display:block}
+html.lc-on .app{display:none!important}
+html.lc-on .lc-volver{display:inline-flex!important}
+.lc-volver{display:none!important;align-self:flex-start;align-items:center;gap:6px;margin:-6px 0 -4px;font-size:.875rem}
+@media (prefers-reduced-motion:no-preference){html.lc-on{scroll-behavior:smooth}}
+
+#landing{
+  --lc-fondo:light-dark(#F2F2F7,#000);--lc-sup:light-dark(#fff,#1C1C1E);
+  --lc-sup2:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.26));--lc-sup3:light-dark(rgba(120,120,128,.20),rgba(120,120,128,.36));
+  --lc-borde:light-dark(rgba(60,60,67,.13),rgba(235,235,245,.13));
+  --lc-tx:light-dark(#1D1D1F,#F5F5F7);--lc-tx2:light-dark(#6E6E73,#98989D);--lc-tx3:light-dark(#8E8E93,#7C7C80);
+  --lc-ac:light-dark(#0071E3,#0A84FF);--lc-acs:color-mix(in srgb,var(--lc-ac) 12%,transparent);
+  --lc-sombra:0 1px 1px rgba(0,0,0,.03),0 2px 8px rgba(0,0,0,.05);--lc-curva:cubic-bezier(.32,.72,0,1);
+  --lc-marca:linear-gradient(90deg,#0071E3,#5E5CE6);
+  position:relative;overflow-x:clip;color:var(--lc-tx);
+  font:1rem/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.011em
+}
+#landing *,#landing *::before,#landing *::after{box-sizing:border-box}
+#landing::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;background:
+  radial-gradient(42vmax 42vmax at 12% 8%,light-dark(rgba(0,122,255,.16),rgba(10,132,255,.22)),transparent 70%),
+  radial-gradient(38vmax 38vmax at 92% 18%,light-dark(rgba(175,82,222,.12),rgba(191,90,242,.16)),transparent 70%),
+  radial-gradient(46vmax 46vmax at 70% 96%,light-dark(rgba(90,200,250,.16),rgba(100,210,255,.12)),transparent 70%),
+  radial-gradient(30vmax 30vmax at 8% 88%,light-dark(rgba(52,199,89,.08),rgba(48,209,88,.08)),transparent 70%)}
+#landing .lc-halo{position:absolute;inset:0 0 auto;height:1100px;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 50% at 15% 0%,color-mix(in srgb,var(--lc-ac) 16%,transparent),transparent),radial-gradient(50% 45% at 90% 10%,color-mix(in srgb,#7C5CFF 12%,transparent),transparent);
+  -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent)}
+:where(#landing) :where(h1,h2,h3,p,ul,ol){margin:0;padding:0}
+:where(#landing) :where(ul,ol){list-style:none}
+#landing h1,#landing h2{letter-spacing:-.022em;text-wrap:balance}
+:where(#landing) a{color:inherit;text-decoration:none}
+:where(#landing) img{display:block;max-width:100%;height:auto}
+#landing svg.lc-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#landing :focus-visible{outline:3px solid color-mix(in srgb,var(--lc-ac) 55%,transparent);outline-offset:2px;border-radius:10px}
+.lc-cont{max-width:1152px;margin:0 auto;padding:0 20px}
+.lc-sec{padding:56px 0;scroll-margin-top:80px}
+@media (min-width:640px){.lc-sec{padding:80px 0}}
+.lc-franja{border-block:1px solid var(--lc-borde);background:color-mix(in srgb,var(--lc-sup) 55%,transparent)}
+.lc-grad{background:var(--lc-marca);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Botones en píldora */
+.lc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:0;
+  font:600 .9375rem/1 inherit;font-family:inherit;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;
+  transition:transform .18s var(--lc-curva),background-color .2s,box-shadow .2s}
+.lc-btn:active{transform:scale(.97)}
+.lc-btn svg.lc-i{width:16px;height:16px;stroke-width:2.2}
+.lc-pri{background:linear-gradient(180deg,color-mix(in srgb,var(--lc-ac) 88%,#fff),var(--lc-ac));color:#fff!important;
+  box-shadow:0 1px 1px rgba(0,0,0,.08),0 6px 16px color-mix(in srgb,var(--lc-ac) 32%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+.lc-sec2{background:var(--lc-sup2);color:var(--lc-ac)!important}
+@media (hover:hover){.lc-sec2:hover{background:var(--lc-sup3)}.lc-pri:hover{box-shadow:0 1px 1px rgba(0,0,0,.08),0 10px 24px color-mix(in srgb,var(--lc-ac) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}}
+.lc-chico{min-height:36px;padding:0 15px;font-size:.875rem}
+
+/* Encabezado */
+.lc-enc{position:sticky;top:0;z-index:20;border-bottom:1px solid transparent;transition:background-color .2s,border-color .2s}
+.lc-enc.lc-vidrio{background:color-mix(in srgb,var(--lc-fondo) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-color:var(--lc-borde)}
+.lc-enc .lc-cont{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.lc-logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.lc-logo img{width:32px;height:32px;border-radius:9px}
+.lc-nav{display:none;gap:2px}
+.lc-nav a{padding:8px 13px;border-radius:999px;font-size:.875rem;font-weight:500;color:var(--lc-tx2);transition:background-color .2s,color .2s}
+.lc-nav a:hover{background:var(--lc-sup2);color:var(--lc-tx)}
+.lc-acc{display:flex;align-items:center;gap:8px}
+.lc-acc .lc-pri{display:none}
+.lc-menub{padding:0;width:38px}
+.lc-movil{border-top:1px solid var(--lc-borde);padding:8px 20px 20px;animation:lcAparecer .3s var(--lc-curva) both}
+.lc-movil a:not(.lc-btn){display:block;padding:12px 16px;border-radius:16px;font-weight:500}
+.lc-movil a:not(.lc-btn):hover{background:var(--lc-sup2)}
+.lc-movil .lc-btn{width:100%;margin-top:12px}
+@media (min-width:640px){.lc-acc .lc-pri{display:inline-flex}}
+@media (min-width:1024px){.lc-nav{display:flex}.lc-menub,.lc-movil{display:none!important}}
+
+/* Portada */
+.lc-portada{display:grid;gap:48px;align-items:center;padding-top:32px;padding-bottom:64px}
+.lc-portada-tx{text-align:center}
+.lc-etq{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--lc-ac) 22%,transparent);background:var(--lc-acs);color:var(--lc-ac);font-size:13px;font-weight:600}
+.lc-etq::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--lc-ac)}
+.lc-portada h1{margin-top:20px;font-size:40px;font-weight:600;line-height:1.05}
+.lc-portada .lc-apoyo{margin:20px auto 0;max-width:36rem;font-size:18px;color:var(--lc-tx2)}
+.lc-botones{margin-top:32px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.lc-garant{margin-top:32px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;font-size:.875rem;color:var(--lc-tx2)}
+.lc-garant li{display:flex;align-items:center;gap:6px}
+.lc-garant svg.lc-i{width:16px;height:16px;color:var(--lc-ac);stroke-width:2.6}
+.lc-portada-img{position:relative;width:100%;max-width:576px;margin:0 auto}
+.lc-portada-img .lc-tel{position:absolute;left:-16px;bottom:-56px;width:140px;display:none}
+@media (min-width:640px){.lc-portada{padding-top:48px}.lc-portada h1{font-size:56px}.lc-botones{flex-direction:row}.lc-portada-img .lc-tel{display:block}}
+@media (min-width:1024px){
+  .lc-portada{grid-template-columns:1.02fr 1fr;gap:40px;padding-top:64px;padding-bottom:96px}
+  .lc-portada-tx{text-align:left}.lc-portada h1{font-size:64px}.lc-portada .lc-apoyo{margin-left:0}
+  .lc-botones,.lc-garant{justify-content:flex-start}
+  .lc-portada-img{max-width:none}.lc-portada-img .lc-nav-marco{transform:translateX(16px)}
+  .lc-portada-img .lc-tel{left:-24px;width:150px}}
+
+/* Marcos dibujados con CSS (sin marcas comerciales) */
+.lc-nav-marco{overflow:hidden;border-radius:18px;border:1px solid var(--lc-borde);background:var(--lc-sup);box-shadow:0 30px 80px -24px rgba(0,40,100,.35),0 8px 24px -12px rgba(0,0,0,.18)}
+.lc-barra{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--lc-borde);background:var(--lc-sup2)}
+.lc-barra i{width:10px;height:10px;border-radius:99px;background:#FF5F57}.lc-barra i:nth-child(2){background:#FEBC2E}.lc-barra i:nth-child(3){background:#28C840}
+.lc-barra span{display:none;flex:1;margin-left:12px;padding:4px 12px;border-radius:99px;background:var(--lc-sup);text-align:center;font-size:11px;color:var(--lc-tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:640px){.lc-barra span{display:block}}
+.lc-tel{border-radius:34px;border:1px solid var(--lc-borde);background:#0B0B0F;padding:7px;box-shadow:0 30px 70px -20px rgba(0,40,100,.45)}
+.lc-tel>div{position:relative;overflow:hidden;border-radius:27px;background:#fff}
+.lc-tel>div::before{content:"";position:absolute;left:50%;top:7px;z-index:1;width:30%;height:14px;transform:translateX(-50%);border-radius:99px;background:#0B0B0F}
+
+/* Títulos de sección */
+.lc-tit{max-width:672px;margin:0 auto;text-align:center}
+.lc-tit>p:first-child{font-size:.875rem;font-weight:600;color:var(--lc-ac)}
+.lc-tit h2{margin-top:8px;font-size:28px;font-weight:600;line-height:1.15}
+.lc-tit h2+p{margin-top:12px;color:var(--lc-tx2)}
+@media (min-width:640px){.lc-tit h2{font-size:36px}.lc-tit h2+p{font-size:18px}}
+
+/* Tarjetas */
+.lc-tarj{background:var(--lc-sup);border:1px solid var(--lc-borde);border-radius:20px;box-shadow:var(--lc-sombra)}
+.lc-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:16px;background:var(--lc-acs);color:var(--lc-ac);flex-shrink:0;transition:transform .2s var(--lc-curva)}
+.lc-funcs{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lc-func{padding:16px;transition:transform .2s var(--lc-curva),box-shadow .2s}
+.lc-func h3{margin-top:12px;font-size:15px;font-weight:600;line-height:1.3}
+.lc-func p{margin-top:4px;font-size:13.5px;line-height:1.35;color:var(--lc-tx2)}
+@media (hover:hover){.lc-func:hover{transform:translateY(-2px);box-shadow:0 16px 40px -16px rgba(0,60,140,.3)}.lc-func:hover .lc-ico{transform:scale(1.05)}}
+@media (min-width:640px){.lc-funcs{gap:16px}.lc-func{padding:24px}.lc-ico{width:44px;height:44px}.lc-func h3{margin-top:16px;font-size:16px}.lc-func p{font-size:15px;line-height:1.45}}
+@media (min-width:1024px){.lc-funcs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Para quién */
+.lc-quien{margin:40px -20px 0;padding:0 20px 8px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:78%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lc-quien::-webkit-scrollbar{display:none}
+.lc-quien li{display:flex;gap:14px;padding:16px;scroll-snap-align:start;transition:box-shadow .2s}
+.lc-quien li:hover{box-shadow:0 12px 30px -14px rgba(0,60,140,.28)}
+.lc-quien .lc-ico{border-radius:12px;width:40px;height:40px}
+.lc-quien h3{font-size:15px;font-weight:600;line-height:1.3}
+.lc-quien p{margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--lc-tx2)}
+.lc-desliza{margin-top:12px;text-align:center;font-size:12px;color:var(--lc-tx3)}
+@media (min-width:640px){.lc-quien{margin:40px 0 0;padding:0;overflow:visible;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr))}.lc-desliza{display:none}}
+@media (min-width:1024px){.lc-quien{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Cómo funciona */
+.lc-pasos{position:relative;margin-top:48px}
+.lc-pasos::before{content:"";position:absolute;left:22px;top:8px;width:1px;height:calc(100% - 16px);background:linear-gradient(to bottom,var(--lc-ac),transparent)}
+.lc-pasos ol{position:relative;display:grid;gap:32px}
+.lc-pasos li{display:flex;gap:16px}
+.lc-num{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;border-radius:99px;flex-shrink:0;color:#fff;
+  background:linear-gradient(180deg,#3D94EA,#0071E3);box-shadow:0 8px 20px -6px rgba(0,113,227,.6),0 0 0 4px var(--lc-fondo)}
+.lc-pasos small{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--lc-ac)}
+.lc-pasos h3{margin-top:4px;font-size:1rem;font-weight:600}
+.lc-pasos p{margin-top:4px;font-size:15px;color:var(--lc-tx2)}
+@media (min-width:768px){
+  .lc-pasos::before{left:12.5%;right:12.5%;top:22px;width:auto;height:1px;background:linear-gradient(90deg,var(--lc-ac),color-mix(in srgb,var(--lc-ac) 50%,transparent),var(--lc-ac))}
+  .lc-pasos ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+  .lc-pasos li{flex-direction:column;align-items:center;text-align:center}}
+
+/* Galería con pestañas */
+.lc-gal{margin-top:40px;display:grid;gap:24px}
+.lc-tabs{margin:0 -20px;padding:0 20px 4px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lc-tabs::-webkit-scrollbar{display:none}
+.lc-tab{flex-shrink:0;scroll-snap-align:start;padding:12px 16px;border-radius:16px;border:1px solid transparent;background:none;color:var(--lc-tx);text-align:left;font:inherit;cursor:pointer;transition:background-color .2s,border-color .2s,box-shadow .2s}
+.lc-tab b{display:block;font-size:.875rem;font-weight:600}
+.lc-tab span{display:none;margin-top:2px;font-size:.875rem;color:var(--lc-tx2)}
+.lc-tab:hover{background:var(--lc-sup2)}
+.lc-tab[aria-selected=true]{background:var(--lc-sup);border-color:color-mix(in srgb,var(--lc-ac) 40%,transparent);box-shadow:var(--lc-sombra)}
+.lc-tab[aria-selected=true] b{color:var(--lc-ac)}
+.lc-vista{min-width:0}
+.lc-vista>p{margin-bottom:16px;font-size:.875rem;color:var(--lc-tx2)}
+.lc-vista .lc-mov{display:flex;justify-content:center;padding:24px 0;border-radius:28px;background:radial-gradient(ellipse at center,var(--lc-acs),transparent 70%)}
+.lc-vista .lc-mov .lc-tel{width:240px}
+.lc-anim{animation:lcAparecer .45s var(--lc-curva) both}
+@media (min-width:640px){.lc-vista .lc-mov .lc-tel{width:270px}}
+@media (min-width:1024px){.lc-gal{grid-template-columns:280px 1fr;gap:40px}.lc-tabs{margin:0;padding:0;flex-direction:column;overflow:visible}.lc-tab{padding:16px}.lc-tab span{display:block}.lc-vista>p{display:none}}
+
+/* Beneficios */
+.lc-benef{margin-top:40px;display:grid;gap:24px 32px}
+.lc-benef li{display:flex;gap:16px}
+.lc-benef .lc-ico{border-radius:12px;background:var(--lc-sup);border:1px solid var(--lc-borde);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.lc-benef h3{font-size:1rem;font-weight:600}
+.lc-benef p{margin-top:2px;font-size:15px;color:var(--lc-tx2)}
+@media (min-width:640px){.lc-benef{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.lc-benef{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Planes */
+.lc-planes{max-width:1024px;margin:40px auto 0;display:grid;gap:20px}
+.lc-plan{position:relative;display:flex;flex-direction:column;padding:24px}
+.lc-plan.lc-dest{border-color:color-mix(in srgb,var(--lc-ac) 45%,transparent);box-shadow:0 24px 60px -24px rgba(0,90,200,.45)}
+.lc-plan .lc-flot{position:absolute;top:-12px;right:24px;padding:4px 12px;border-radius:99px;background:var(--lc-marca);color:#fff;font-size:12px;font-weight:600}
+.lc-plan h3{font-size:20px;font-weight:600}
+.lc-plan>p{margin-top:4px;color:var(--lc-tx2)}
+.lc-precio{margin-top:20px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.lc-precio b{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.lc-precio span{font-size:.9375rem;color:var(--lc-tx2)}
+.lc-plan ul{margin-top:20px;flex:1;display:grid;gap:10px;align-content:start}
+.lc-plan li{display:flex;gap:10px;font-size:15px}
+.lc-plan li svg.lc-i{width:18px;height:18px;margin-top:2px;color:var(--lc-ac);stroke-width:2.4}
+.lc-plan .lc-btn{margin-top:28px;width:100%}
+.lc-nota{margin-top:20px;text-align:center;font-size:.875rem;color:var(--lc-tx3)}
+@media (min-width:640px){.lc-plan{padding:32px}}
+@media (min-width:768px){.lc-planes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Preguntas frecuentes */
+.lc-faq{max-width:768px;margin:40px auto 0;display:grid;gap:12px}
+.lc-faq details{padding:4px 20px}
+.lc-faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;font-weight:600;cursor:pointer;list-style:none}
+.lc-faq summary::-webkit-details-marker{display:none}
+.lc-faq summary svg.lc-i{color:var(--lc-tx3);transition:transform .2s var(--lc-curva)}
+.lc-faq details[open] summary svg.lc-i{transform:rotate(180deg)}
+.lc-faq details p{padding-bottom:20px;font-size:15px;line-height:1.6;color:var(--lc-tx2)}
+
+/* Llamado final */
+.lc-final{position:relative;overflow:hidden;padding:56px 24px;border-radius:32px;text-align:center;color:#fff;
+  background:linear-gradient(135deg,#0A84FF,#0071E3 50%,#4B44D6);box-shadow:0 30px 80px -30px rgba(0,80,200,.7)}
+.lc-final::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 60% at 85% 10%,rgba(255,255,255,.22),transparent),radial-gradient(35% 50% at 10% 100%,rgba(255,255,255,.14),transparent)}
+.lc-final>*{position:relative}
+.lc-final h2{max-width:672px;margin:0 auto;font-size:30px;font-weight:600;line-height:1.15}
+.lc-final p{max-width:576px;margin:16px auto 0;font-size:18px;color:rgba(255,255,255,.85)}
+.lc-final .lc-botones{justify-content:center}
+.lc-blanco{background:#fff;color:#0058B9!important;box-shadow:0 10px 24px -8px rgba(0,0,0,.3)}
+.lc-transl{background:rgba(255,255,255,.15);color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.lc-transl:hover{background:rgba(255,255,255,.25)}
+@media (min-width:640px){.lc-final{padding:80px 48px}.lc-final h2{font-size:44px}}
+
+/* Pie de página */
+.lc-pie{border-top:1px solid var(--lc-borde);background:color-mix(in srgb,var(--lc-sup) 60%,transparent);padding:56px 0 32px}
+.lc-pie-cols{display:grid;gap:40px}
+.lc-pie h3{font-size:.875rem;font-weight:600}
+.lc-pie ul{margin-top:12px;display:grid;gap:8px;font-size:.875rem;color:var(--lc-tx2)}
+.lc-pie ul a,.lc-pie ul button{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+.lc-pie ul a:hover,.lc-pie ul button:hover,.lc-pie-fin button:hover{color:var(--lc-ac)}
+.lc-pie .lc-lema{margin-top:12px;max-width:20rem;font-size:.875rem;color:var(--lc-tx2)}
+.lc-pie .lc-cr{margin-top:12px;display:flex;align-items:center;gap:6px;font-size:.875rem;color:var(--lc-tx2)}
+.lc-pie .lc-cr svg.lc-i{width:16px;height:16px}
+.lc-pie-fin{margin-top:48px;padding-top:24px;border-top:1px solid var(--lc-borde);display:flex;flex-direction:column;align-items:center;gap:12px;font-size:.875rem;color:var(--lc-tx3)}
+.lc-pie-fin button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+@media (min-width:640px){.lc-pie-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-pie-fin{flex-direction:row;justify-content:space-between}}
+@media (min-width:1024px){.lc-pie-cols{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+
+.lc-aparecer{animation:lcAparecer .45s var(--lc-curva) both}
+@keyframes lcAparecer{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-transparency:reduce){.lc-enc.lc-vidrio{background:var(--lc-fondo);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
 </head>
 <body>
+<div id="landing">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="lc-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="lc-flecha" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="lc-abajo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="lc-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="lc-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="lc-lista" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+<symbol id="lc-notas" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-4M12 16V8M17 16v-7"/></symbol>
+<symbol id="lc-indic" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+<symbol id="lc-acs" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2"/><path d="m15 18 2 2 5-5"/></symbol>
+<symbol id="lc-escudo" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="lc-pdf" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="lc-tabla" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+<symbol id="lc-alerta" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="lc-escuela" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5M10 10h4"/></symbol>
+<symbol id="lc-libro" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="lc-grupo" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"/></symbol>
+<symbol id="lc-capas" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+<symbol id="lc-casa" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="lc-mas" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M19 8v6M22 11h-6"/></symbol>
+<symbol id="lc-ajustes" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="lc-sinred" viewBox="0 0 24 24"><path d="m2 2 20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8a15 15 0 0 0-11.3-3.7M12 20h.01"/></symbol>
+<symbol id="lc-nube" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></symbol>
+<symbol id="lc-archivo" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+<symbol id="lc-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></symbol>
+<symbol id="lc-candado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+<symbol id="lc-cel" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+<symbol id="lc-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+</svg>
+<div class="lc-halo" aria-hidden="true"></div>
+
+<header class="lc-enc" id="lcEnc">
+<div class="lc-cont">
+<a href="#lcInicio" class="lc-logo" aria-label="Cuaderno Abierto, inicio"><img src="icons/icon-192.png" alt="" width="32" height="32">Cuaderno Abierto</a>
+<nav class="lc-nav" aria-label="Secciones">
+<a href="#funciones">Funciones</a><a href="#para-quien">Para quién</a><a href="#como-funciona">Cómo funciona</a><a href="#plataforma">Plataforma</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a>
+</nav>
+<div class="lc-acc">
+<button type="button" class="lc-btn lc-sec2 lc-chico" data-lc="login">Ingresar</button>
+<button type="button" class="lc-btn lc-pri lc-chico" data-lc="signup">Crear cuenta</button>
+<button type="button" class="lc-btn lc-sec2 lc-chico lc-menub" id="lcMenuB" aria-label="Abrir menú" aria-expanded="false" aria-controls="lcMovil"><svg class="lc-i"><use href="#lc-menu"/></svg></button>
+</div>
+</div>
+<nav class="lc-movil" id="lcMovil" aria-label="Menú" hidden>
+<a href="#funciones">Funciones</a><a href="#para-quien">Para quién</a><a href="#como-funciona">Cómo funciona</a><a href="#plataforma">Plataforma</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas frecuentes</a>
+<button type="button" class="lc-btn lc-pri" data-lc="signup">Crear cuenta</button>
+</nav>
+</header>
+
+<main id="lcInicio">
+<section class="lc-cont lc-portada">
+<div class="lc-portada-tx lc-aparecer">
+<p class="lc-etq">Para docentes de Costa Rica</p>
+<h1>Tu registro docente, ordenado y <span class="lc-grad">siempre a mano</span></h1>
+<p class="lc-apoyo">Asistencia, notas, conducta y reportes de todos tus grupos en un solo lugar. Hecho a partir del Reglamento de Evaluación de los Aprendizajes del MEP.</p>
+<div class="lc-botones">
+<button type="button" class="lc-btn lc-pri" data-lc="signup">Crear mi cuenta <svg class="lc-i"><use href="#lc-flecha"/></svg></button>
+<a href="#plataforma" class="lc-btn lc-sec2">Conocer la plataforma</a>
+</div>
+<ul class="lc-garant">
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Hecho en Costa Rica</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Funciona sin internet</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Sin instalar nada</li>
+</ul>
+</div>
+<div class="lc-portada-img">
+<div class="lc-nav-marco"><div class="lc-barra"><i></i><i></i><i></i><span>micuadernoabierto.com</span></div>
+<img src="img/inicio.webp" width="1600" height="1009" alt="Pantalla de inicio de Cuaderno Abierto con la lección del momento y los pendientes" fetchpriority="high"></div>
+<div class="lc-tel"><div><img src="img/lista-movil.webp" width="540" height="1108" alt="Pase de lista desde el celular"></div></div>
+</div>
+</section>
+
+<section class="lc-sec" id="funciones">
+<div class="lc-cont">
+<div class="lc-tit"><p>Funciones</p><h2>Todo tu cuaderno de docente, en digital</h2><p>Lo que haces cada día en el aula, sin hojas sueltas ni fórmulas en Excel.</p></div>
+<div class="lc-funcs">
+<div class="lc-tarj lc-func"><span class="lc-ico"><svg class="lc-i"><use href="#lc-lista"/></svg></span><h3>Pase de lista</h3><p>Presente, ausente, tardía, justificada o fuga, por lección y según tu horario.</p></div>
+<div class="lc-tarj lc-func"><span class="lc-ico"><svg class="lc-i"><use href="#lc-notas"/></svg></span><h3>Notas por componentes</h3><p>Trabajo cotidiano, tareas, pruebas, proyecto y asistencia con sus porcentajes.</p></div>
+<div class="lc-tarj lc-func"><span class="lc-ico"><svg class="lc-i"><use href="#lc-indic"/></svg></span><h3>Indicadores y escalas</h3><p>Califica el cotidiano por niveles de desempeño y la nota se calcula sola.</p></div>
+<div class="lc-tarj lc-func"><span class="lc-ico"><svg class="lc-i"><use href="#lc-acs"/></svg></span><h3>Estudiantes con ACS</h3><p>Evaluación diferenciada para quienes tienen adecuación significativa.</p></div>
+<div class="lc-tarj lc-func"><span class="lc-ico"><svg class="lc-i"><use href="#lc-escudo"/></svg></span><h3>Nota de conducta</h3><p>Registro de faltas con sus rebajos y la nota de cada período.</p></div>
+<div class="lc-tarj lc-func"><span class="lc-ico"><svg class="lc-i"><use href="#lc-pdf"/></svg></span><h3>Reportes en PDF</h3><p>Por grupo y por estudiante, con el nombre y el logo de tu institución.</p></div>
+<div class="lc-tarj lc-func"><span class="lc-ico"><svg class="lc-i"><use href="#lc-tabla"/></svg></span><h3>Excel y archivo para el SEA</h3><p>Exporta e importa notas, y descarga el CSV listo para subir al SEA.</p></div>
+<div class="lc-tarj lc-func"><span class="lc-ico"><svg class="lc-i"><use href="#lc-alerta"/></svg></span><h3>Alerta temprana</h3><p>Avisa cuando un estudiante acumula ausencias o tardías, con el límite que elijas.</p></div>
+</div>
+</div>
+</section>
+
+<section class="lc-sec lc-franja" id="para-quien">
+<div class="lc-cont">
+<div class="lc-tit"><p>Para quién es</p><h2>Pensado para el día a día del docente</h2><p>Si llevas grupos, notas y asistencia, Cuaderno Abierto te ordena el trabajo.</p></div>
+<ul class="lc-quien">
+<li class="lc-tarj"><span class="lc-ico"><svg class="lc-i"><use href="#lc-libro"/></svg></span><div><h3>Docentes de primaria</h3><p>Todas las materias de tu grupo, con su lista y sus notas.</p></div></li>
+<li class="lc-tarj"><span class="lc-ico"><svg class="lc-i"><use href="#lc-escuela"/></svg></span><div><h3>Docentes de secundaria</h3><p>Muchos grupos y una sola asignatura, sin perder el hilo.</p></div></li>
+<li class="lc-tarj"><span class="lc-ico"><svg class="lc-i"><use href="#lc-capas"/></svg></span><div><h3>Varias instituciones</h3><p>Cada escuela o colegio con sus grupos, horario y datos.</p></div></li>
+<li class="lc-tarj"><span class="lc-ico"><svg class="lc-i"><use href="#lc-grupo"/></svg></span><div><h3>Docentes guía</h3><p>Conducta del grupo y datos del encargado legal a mano.</p></div></li>
+<li class="lc-tarj"><span class="lc-ico"><svg class="lc-i"><use href="#lc-acs"/></svg></span><div><h3>Grupos con adecuaciones</h3><p>Componentes propios para estudiantes con ACS.</p></div></li>
+<li class="lc-tarj"><span class="lc-ico"><svg class="lc-i"><use href="#lc-pdf"/></svg></span><div><h3>Comités de evaluación</h3><p>Instrumentos y reportes en PDF listos para entregar.</p></div></li>
+</ul>
+<p class="lc-desliza">Desliza para ver más →</p>
+</div>
+</section>
+
+<section class="lc-sec" id="como-funciona">
+<div class="lc-cont">
+<div class="lc-tit"><p>Cómo funciona</p><h2>Empieza en cuatro pasos</h2></div>
+<div class="lc-pasos"><ol>
+<li><span class="lc-num"><svg class="lc-i"><use href="#lc-mas"/></svg></span><div><small>Paso 1</small><h3>Crea tu cuenta</h3><p>Con tu correo. Te avisamos por correo cuando esté aprobada.</p></div></li>
+<li><span class="lc-num"><svg class="lc-i"><use href="#lc-escuela"/></svg></span><div><small>Paso 2</small><h3>Agrega tus grupos</h3><p>Tu institución, tus grupos y la lista de estudiantes.</p></div></li>
+<li><span class="lc-num"><svg class="lc-i"><use href="#lc-ajustes"/></svg></span><div><small>Paso 3</small><h3>Configura la evaluación</h3><p>Componentes y porcentajes, y cópialos a tus otros grupos.</p></div></li>
+<li><span class="lc-num"><svg class="lc-i"><use href="#lc-check"/></svg></span><div><small>Paso 4</small><h3>Pasa lista y califica</h3><p>Las notas se calculan solas y los reportes salen en un toque.</p></div></li>
+</ol></div>
+</div>
+</section>
+
+<section class="lc-sec" id="plataforma">
+<div class="lc-cont">
+<div class="lc-tit"><p>Conoce la plataforma</p><h2>Así se ve por dentro</h2><p>Capturas reales del sistema, con una escuela de demostración y datos inventados.</p></div>
+<div class="lc-gal">
+<div class="lc-tabs" role="tablist" aria-label="Vistas de la plataforma" id="lcTabs"></div>
+<div class="lc-vista" role="tabpanel" id="lcVista" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="lc-sec">
+<div class="lc-cont">
+<div class="lc-tit"><p>Beneficios</p><h2>Menos papeleo, más tiempo para tus estudiantes</h2></div>
+<ul class="lc-benef">
+<li><span class="lc-ico"><svg class="lc-i"><use href="#lc-sinred"/></svg></span><div><h3>Sin internet también</h3><p>Pasa lista sin conexión; los cambios se suben solos al volver.</p></div></li>
+<li><span class="lc-ico"><svg class="lc-i"><use href="#lc-nube"/></svg></span><div><h3>En todos tus dispositivos</h3><p>Computadora, tablet y celular, siempre con lo último.</p></div></li>
+<li><span class="lc-ico"><svg class="lc-i"><use href="#lc-archivo"/></svg></span><div><h3>Respaldos automáticos</h3><p>Una copia diaria en la nube y respaldos que puedes descargar.</p></div></li>
+<li><span class="lc-ico"><svg class="lc-i"><use href="#lc-cal"/></svg></span><div><h3>Cierre de períodos</h3><p>Cierra cada período y empieza el curso lectivo nuevo sin perder nada.</p></div></li>
+<li><span class="lc-ico"><svg class="lc-i"><use href="#lc-candado"/></svg></span><div><h3>Datos protegidos</h3><p>Cada docente ve solo sus datos y la sesión se cierra por inactividad.</p></div></li>
+<li><span class="lc-ico"><svg class="lc-i"><use href="#lc-cel"/></svg></span><div><h3>Como una app</h3><p>Agrégala a la pantalla de inicio y ábrela con un toque.</p></div></li>
+</ul>
+</div>
+</section>
+
+<section class="lc-sec lc-franja" id="planes">
+<div class="lc-cont">
+<div class="lc-tit"><p>Planes</p><h2>Un precio simple, en colones</h2><p>Pruébalo con tus grupos y decide después.</p></div>
+<div class="lc-planes">
+<div class="lc-tarj lc-plan">
+<h3>Prueba gratuita</h3><p>Para conocer la plataforma con tus grupos reales.</p>
+<p class="lc-precio"><b>₡0</b><span>durante 7 días</span></p>
+<ul>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Todas las funciones</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Sin tarjeta de crédito</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Lo que registres se mantiene al pasar al plan anual</li>
+</ul>
+<button type="button" class="lc-btn lc-sec2" data-lc="signup">Empezar la prueba</button>
+</div>
+<div class="lc-tarj lc-plan lc-dest">
+<span class="lc-flot">Recomendado</span>
+<h3>Plan anual</h3><p>Para llevar todo tu curso lectivo en Cuaderno Abierto.</p>
+<p class="lc-precio"><b>₡11 000</b><span>por docente, al año</span></p>
+<ul>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Todas las funciones durante un año</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Instituciones, grupos y estudiantes sin límite</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Guardado en la nube y respaldos automáticos</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Computadora, tablet y celular</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Mejoras y actualizaciones incluidas</li>
+</ul>
+<button type="button" class="lc-btn lc-pri" data-lc="signup">Crear mi cuenta</button>
+</div>
+</div>
+<p class="lc-nota">Cada cuenta nueva se revisa antes de activarse, para cuidar los datos de los estudiantes.</p>
+</div>
+</section>
+
+<section class="lc-sec" id="preguntas">
+<div class="lc-cont">
+<div class="lc-tit"><p>Preguntas frecuentes</p><h2>Resolvemos tus dudas</h2></div>
+<div class="lc-faq">
+<details class="lc-tarj"><summary>¿Tengo que instalar algo?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>No. Abres micuadernoabierto.com en el navegador de tu computadora, tablet o celular. Si quieres, la agregas a la pantalla de inicio y se abre como una app.</p></details>
+<details class="lc-tarj"><summary>¿Funciona sin internet?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Sí. Después de entrar una vez, puedes pasar lista y poner notas sin conexión. Los cambios se suben solos cuando vuelve el internet.</p></details>
+<details class="lc-tarj"><summary>¿Quién puede ver los datos de mis estudiantes?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Solo tú. La base de datos impide que una cuenta lea los datos de otra y la conexión va cifrada. El administrador técnico solo entra para dar soporte cuando hace falta.</p></details>
+<details class="lc-tarj"><summary>¿Está conectado al SEA o a otros sistemas del MEP?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>No. Cuaderno Abierto no se conecta con sistemas del MEP. Te genera un archivo CSV con el formato de carga del SEA para que tú lo subas.</p></details>
+<details class="lc-tarj"><summary>¿Puedo trabajar en varias instituciones?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Sí. Agregas cada escuela o colegio con sus grupos, asignaturas y horario, y cambias de una a otra desde arriba.</p></details>
+<details class="lc-tarj"><summary>¿Los cálculos siguen el reglamento?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Los componentes, la conducta y las adecuaciones se basan en el Reglamento de Evaluación de los Aprendizajes (Decreto 45509-MEP). Aun así, revisa siempre los resultados antes de entregarlos.</p></details>
+<details class="lc-tarj"><summary>¿Qué pasa al terminar el curso lectivo?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Cierras los períodos y empiezas un curso nuevo. El anterior queda archivado en la nube y en una copia que descargas.</p></details>
+<details class="lc-tarj"><summary>¿Por qué mi cuenta debe ser aprobada?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Para cuidar los datos de estudiantes menores de edad, cada cuenta nueva se revisa antes de activarse. Te llega un correo cuando ya puedes entrar.</p></details>
+</div>
+</div>
+</section>
+
+<section class="lc-cont" style="padding-bottom:80px">
+<div class="lc-final">
+<h2>Tu cuaderno de docente, siempre al día</h2>
+<p>Empieza hoy a llevar tus grupos con Cuaderno Abierto.</p>
+<div class="lc-botones">
+<button type="button" class="lc-btn lc-blanco" data-lc="signup">Crear mi cuenta <svg class="lc-i"><use href="#lc-flecha"/></svg></button>
+<button type="button" class="lc-btn lc-transl" data-lc="login">Ya tengo cuenta</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="lc-pie">
+<div class="lc-cont">
+<div class="lc-pie-cols">
+<div>
+<a href="#lcInicio" class="lc-logo"><img src="icons/icon-192.png" alt="" width="32" height="32">Cuaderno Abierto</a>
+<p class="lc-lema">Registro docente para Costa Rica: asistencia, notas, conducta y reportes en un solo lugar.</p>
+<p class="lc-cr"><svg class="lc-i"><use href="#lc-pin"/></svg>Hecho en Costa Rica por Mauricio Araya</p>
+</div>
+<div><h3>Navegación</h3><ul>
+<li><a href="#funciones">Funciones</a></li><li><a href="#para-quien">Para quién</a></li><li><a href="#como-funciona">Cómo funciona</a></li><li><a href="#plataforma">Plataforma</a></li><li><a href="#planes">Planes</a></li><li><a href="#preguntas">Preguntas frecuentes</a></li>
+</ul></div>
+<div><h3>Funciones</h3><ul>
+<li><a href="#funciones">Pase de lista</a></li><li><a href="#funciones">Notas por componentes</a></li><li><a href="#funciones">Indicadores y escalas</a></li><li><a href="#funciones">Nota de conducta</a></li><li><a href="#funciones">Reportes en PDF</a></li><li><a href="#funciones">Archivo para el SEA</a></li>
+</ul></div>
+<div><h3>Tu cuenta</h3><ul>
+<li><button type="button" data-lc="login">Ingresar</button></li>
+<li><button type="button" data-lc="signup">Crear cuenta</button></li>
+<li><button type="button" data-lc="reset">Olvidé mi contraseña</button></li>
+</ul></div>
+</div>
+<div class="lc-pie-fin">
+<p>© <span id="lcAnio">2026</span> Cuaderno Abierto. Todos los derechos reservados.</p>
+<button type="button" data-lc="priv">Aviso de privacidad</button>
+</div>
+</div>
+</footer>
+</div>
+<script>
+(function(){
+  var V=[
+    {t:'Inicio',d:'La lección del momento, la semana y lo que tienes pendiente.',s:'img/inicio.webp'},
+    {t:'Pase de lista',d:'Toca solo a quien cambia: todos empiezan en presente.',s:'img/lista.webp'},
+    {t:'Evaluación',d:'Componentes, porcentajes y entradas de cada período.',s:'img/evaluacion.webp'},
+    {t:'Conducta',d:'Faltas con su rebajo y la nota de conducta del grupo.',s:'img/conducta.webp'},
+    {t:'Reportes',d:'Notas por período, PDF y el archivo para el SEA.',s:'img/reportes.webp'},
+    {t:'Mis grupos',d:'Instituciones, grupos, asignaturas y horario.',s:'img/estudiantes.webp'},
+    {t:'En el celular',d:'La misma plataforma, cómoda en la pantalla pequeña.',s:'img/evaluacion-movil.webp',m:1}
+  ],act=0,tabs=document.getElementById('lcTabs'),vista=document.getElementById('lcVista');
+  function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function pintar(foco){
+    tabs.innerHTML=V.map(function(v,i){return '<button type="button" role="tab" class="lc-tab" id="lcTab'+i+'" aria-controls="lcVista" aria-selected="'+(i===act)+'" tabindex="'+(i===act?0:-1)+'" data-lctab="'+i+'"><b>'+esc(v.t)+'</b><span>'+esc(v.d)+'</span></button>'}).join('');
+    var v=V[act];vista.setAttribute('aria-labelledby','lcTab'+act);
+    vista.innerHTML='<p>'+esc(v.d)+'</p>'+(v.m
+      ?'<div class="lc-mov"><div class="lc-tel lc-anim"><div><img src="'+v.s+'" width="540" height="1108" alt="'+esc(v.t)+'" loading="lazy"></div></div></div>'
+      :'<div class="lc-nav-marco lc-anim"><div class="lc-barra"><i></i><i></i><i></i><span>micuadernoabierto.com</span></div><img src="'+v.s+'" width="1600" height="1009" alt="Pantalla '+esc(v.t)+' de Cuaderno Abierto" loading="lazy"></div>');
+    if(foco){var b=document.getElementById('lcTab'+act);b&&b.focus()}
+  }
+  pintar();
+  tabs.addEventListener('click',function(e){var b=e.target.closest('[data-lctab]');if(!b)return;act=+b.dataset.lctab;pintar(true)});
+  tabs.addEventListener('keydown',function(e){var k=e.key,n=V.length;if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].indexOf(k)<0)return;e.preventDefault();
+    act=k==='Home'?0:k==='End'?n-1:(k==='ArrowRight'||k==='ArrowDown')?(act+1)%n:(act+n-1)%n;pintar(true)});
+  var enc=document.getElementById('lcEnc'),mb=document.getElementById('lcMenuB'),mv=document.getElementById('lcMovil');
+  function vidrio(){enc.classList.toggle('lc-vidrio',window.scrollY>8||!mv.hidden)}
+  function menu(abrir){mv.hidden=!abrir;mb.setAttribute('aria-expanded',abrir);mb.setAttribute('aria-label',abrir?'Cerrar menú':'Abrir menú');mb.firstElementChild.firstElementChild.setAttribute('href',abrir?'#lc-x':'#lc-menu');vidrio()}
+  window.addEventListener('scroll',vidrio,{passive:true});vidrio();
+  mb.addEventListener('click',function(){menu(mv.hidden)});
+  mv.addEventListener('click',function(e){if(e.target.closest('a,button'))menu(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mv.hidden){menu(false);mb.focus()}});
+  document.getElementById('lcAnio').textContent=new Date().getFullYear();
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-lc]');
+    if(b){e.preventDefault();var m=b.dataset.lc;if(m==='priv'){window.lcPriv&&window.lcPriv()}else if(window.lcAuth)window.lcAuth(m);return}
+    if(e.target.closest('[data-lcvolver]')){var a=document.getElementById('auth');if(a)a.hidden=true}
+  });
+})();
+</script>
+
 <div class="app">
 <nav class="side" aria-label="Navegación principal">
 <p class="logo">Cuaderno Abierto</p>
@@ -468,6 +978,7 @@ body{letter-spacing:-.008em}
 </div>
 </div>
 <div class="auth" id="auth" data-mode="login" hidden><div class="dlg" role="region" aria-labelledby="authT">
+<button type="button" class="lnk lc-volver" data-lcvolver><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Volver al inicio</button>
 <div class="brand"><p class="logo">Cuaderno Abierto</p><p class="kick">Registro docente para Costa Rica</p></div>
 <div class="segc" id="aSeg" role="group" aria-label="Tipo de acceso"><button type="button" data-am="login" aria-pressed="true">Iniciar sesión</button><button type="button" data-am="signup" aria-pressed="false">Crear cuenta</button></div>
 <h2 id="authT">Iniciar sesión</h2>
@@ -1349,7 +1860,7 @@ $('#authF').addEventListener('submit',async e=>{e.preventDefault();guardarActivi
     else if(aMode==='reset'){r=await sb.auth.resetPasswordForEmail(mail,{redirectTo:back});authMode('login',r.error?tr(r.error):'Si el correo tiene una cuenta, le llegará un enlace para cambiar la contraseña.',!r.error)}
     else{r=await sb.auth.updateUser({password:pass});if(r.error)authMode('newpass',tr(r.error));else{recuperando=false;guardarActividad(Date.now());try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}toast('Contraseña actualizada. Ya puede usar Cuaderno Abierto.');const u=r.data?.user;if(u)loadUser(u);else $('#auth').hidden=true}}
   }catch(err){authMode(aMode,'Sin conexión. Revise su internet e intente de nuevo.')}finally{btn.disabled=false;btn.removeAttribute('aria-busy');$('#aPass').value='';if(aMode!=='signup')$('#aName').value='';const pf=$('#aPass').closest('.fl');pf.classList.remove('ok','bad','touched');$('#aPassH').textContent=''}});
-async function loadUser(u,offline){if(user&&user.id===u.id)return;if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}
+async function loadUser(u,offline){if(user&&user.id===u.id)return;lcSalir();if((u.user_metadata?.privacidad?.version||0)<PRIV_V){user=null;pedirConsentimiento(u);return}
   {const la=actividadGuardada();if(la&&Date.now()-la>=INACT_MS){let meta=null;try{meta=JSON.parse(localStorage.getItem(KEY+':'+u.id+':meta')||'null')}catch(e){}
     if(offline){user=null;authMode('login','Su sesión se cerró por inactividad. Vuelva a entrar cuando tenga conexión.');return}
     if(!meta||!meta.dirty){cierreMsg=MSG_INACT;borrarCopias();try{await sb.auth.signOut()}catch(e){}if(!$('#auth').hidden||!user)authMode('login',MSG_INACT);cierreMsg='';return}
@@ -1370,16 +1881,22 @@ async function loadUser(u,offline){if(user&&user.id===u.id)return;if((u.user_met
     guardarBase();guardarMeta();try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}}
   else{baseAt=null;base=null;S=(pend&&migrate(cache))||seed();save()}
   $('#auth').hidden=true;render();revisarAdmin()}
+function lcActiva(){return document.documentElement.classList.contains('lc-on')}
+function lcSalir(){document.documentElement.classList.remove('lc-on')}
+function lcEntrar(){let sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}if(!sa&&CLOUD)document.documentElement.classList.add('lc-on')}
+window.lcAuth=function(m){if(!CLOUD){lcSalir();scrollTo(0,0);return}if(!['login','signup','reset'].includes(m))return;authMode(m);setTimeout(()=>{const i=m==='signup'?$('#aName'):$('#aMail');try{i&&i.focus({preventScroll:true})}catch(e){}},60)};
+window.lcPriv=function(){abrirAviso(false)};
 if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'||(recuperando&&ses?.user&&!user)){recuperando=true;$('#auth').hidden=false;authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
-    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
+    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';lcEntrar();authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
   {const hp=new URLSearchParams((location.hash||'').slice(1));const ec=hp.get('error_code')||hp.get('error');if(ec){recuperando=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     setTimeout(()=>authMode('reset',/expired|otp/i.test(ec)?'El enlace ya se usó o venció (dura poco tiempo y sirve una sola vez). Escriba su correo para recibir uno nuevo.':'No se pudo usar el enlace del correo. Escriba su correo para recibir uno nuevo.'),0)}}
   if(!navigator.onLine){const u0=sesionGuardada();if(u0)loadUser(u0,true)}
-  sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass'&&!user)authMode('login')}).catch(()=>{});
+  sb.auth.getSession().then(({data})=>{if(!data.session&&aMode!=='newpass'&&!user&&!lcActiva())authMode('login')}).catch(()=>{});
 }else{
+  if(!window.claude)lcSalir(); // en la vista previa de Claude se muestra la landing y sus botones abren la demostración
   try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
   S=migrate(S)||seed();
   render();
