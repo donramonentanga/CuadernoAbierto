@@ -20,7 +20,8 @@
 sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(!tok&&!sa&&!/access_token|type=|error_code|error=/.test(h)&&!/[?&]app(=|&|$)/.test(location.search))document.documentElement.classList.add('lc-on')}catch(e){}})();</script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -457,6 +458,7 @@ body{letter-spacing:-.008em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="lcCss">
+.logo::before{background:url("icons/logo.svg") center/cover no-repeat!important} /* logo: opción 5 */
 #privOv,#termOv{z-index:45} /* encima del formulario de acceso */
 .side .logo{white-space:nowrap;font-size:.9375rem;letter-spacing:-.025em}
 /* ------------------------------------------------------------------
@@ -743,7 +745,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 
 <header class="lc-enc" id="lcEnc">
 <div class="lc-cont">
-<a href="#lcInicio" class="lc-logo" aria-label="Mi Cuaderno Abierto, inicio"><img src="icons/icon-192.png" alt="" width="32" height="32">Mi Cuaderno Abierto</a>
+<a href="#lcInicio" class="lc-logo" aria-label="Mi Cuaderno Abierto, inicio"><img src="icons/logo.svg" alt="" width="32" height="32">Mi Cuaderno Abierto</a>
 <nav class="lc-nav" aria-label="Secciones">
 <a href="#funciones">Funciones</a><a href="#para-quien">Para quién</a><a href="#como-funciona">Cómo funciona</a><a href="#plataforma">Plataforma</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a>
 </nav>
@@ -917,7 +919,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div class="lc-cont">
 <div class="lc-pie-cols">
 <div>
-<a href="#lcInicio" class="lc-logo"><img src="icons/icon-192.png" alt="" width="32" height="32">Mi Cuaderno Abierto</a>
+<a href="#lcInicio" class="lc-logo"><img src="icons/logo.svg" alt="" width="32" height="32">Mi Cuaderno Abierto</a>
 <p class="lc-lema">Registro docente para Costa Rica: asistencia, notas, conducta y reportes en un solo lugar.</p>
 <p class="lc-cr"><svg class="lc-i"><use href="#lc-pin"/></svg>Hecho en Costa Rica por Mauricio Araya</p>
 </div>
