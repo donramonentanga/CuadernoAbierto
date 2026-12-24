@@ -395,6 +395,11 @@ body{letter-spacing:-.008em}
 .adm-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
 .adm-r{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--l2);border:1px solid var(--line)}
 .adm-r p{margin:0}.adm-r .row{gap:8px}
+.plan-chip{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--l2);border:1px solid var(--line);margin-top:4px}
+.plan-chip.ok{background:var(--ok);color:var(--ok-i)}.plan-chip.pr{background:var(--warn);color:var(--warn-i)}.plan-chip.no{background:var(--bad);color:var(--bad-i)}
+.pago-box{width:100%;text-align:left;background:var(--l2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.875rem;display:grid;gap:6px}
+.pago-box p{margin:0}.pago-datos{white-space:pre-wrap;font-weight:600}
+#planAvOv{z-index:44}
 /* Encargados legales */
 .enc-list{display:flex;flex-direction:column}
 .enc-r{display:grid;grid-template-columns:minmax(10rem,1.1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -1076,10 +1081,10 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div class="ovl" id="termOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="termT" style="max-width:640px;max-height:88vh;overflow:auto">
 <div class="row" style="justify-content:space-between"><h2 id="termT">Términos y condiciones</h2><button class="gear" data-act="closeTerm" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="priv">
-<p class="kick">Versión 1 · 23 de diciembre de 2026</p>
+<p class="kick">Versión 1.1 · 24 de diciembre de 2026</p>
 <p><strong>1. El servicio.</strong> Mi Cuaderno Abierto es una plataforma web para que cada docente lleve su registro de asistencia, evaluaciones, conducta y reportes. Es administrada por Mauricio Araya, en Costa Rica. No es un sistema oficial del Ministerio de Educación Pública ni está conectado con el SEA u otros sistemas del MEP.</p>
 <p><strong>2. Cuenta.</strong> Para usarla se necesita una cuenta personal con correo y contraseña. Cada cuenta nueva se revisa antes de activarse y puede no aprobarse. Usted es responsable de cuidar su contraseña y de lo que se haga con su cuenta. La cuenta es individual: no se comparte con otras personas.</p>
-<p><strong>3. Planes y pagos.</strong> El acceso se ofrece por un período pagado: plan mensual de ₡2 000 o plan anual de ₡12 430 por docente. Los precios pueden cambiar; cualquier cambio se avisa antes y no afecta un período ya pagado. Al vencer el período, usted decide si lo renueva. Si no lo renueva, el acceso puede suspenderse, pero sus datos se conservan según el punto 7.</p>
+<p><strong>3. Planes y pagos.</strong> El acceso se ofrece por un período pagado: plan mensual de ₡2 000 o plan anual de ₡12 430 por docente. Los precios pueden cambiar; cualquier cambio se avisa antes y no afecta un período ya pagado. El pago se hace por SINPE Móvil o transferencia bancaria y se activa cuando el administrador confirma el comprobante. Desde 4 días antes del vencimiento verá un aviso cada día. Si el plan no se renueva, el día siguiente al vencimiento el acceso se bloquea por completo hasta que se pague un nuevo período; sus datos no se borran y se conservan según el punto 7.</p>
 <p><strong>4. Uso correcto.</strong> La plataforma se usa solo para fines educativos y para el registro de sus propios grupos. No está permitido usarla para fines ilegales, intentar entrar a cuentas ajenas, afectar su funcionamiento o copiar su código, diseño o contenido para ofrecer un servicio parecido.</p>
 <p><strong>5. Datos de estudiantes y encargados.</strong> Usted registra los datos y es responsable de que sean correctos y necesarios, y de contar con la autorización que corresponda según su centro educativo. El tratamiento de los datos se explica en el Aviso de privacidad, que forma parte de estos términos.</p>
 <p><strong>6. Cálculos y reportes.</strong> Los cálculos de notas, conducta y asistencia se basan en el Reglamento de Evaluación de los Aprendizajes (Decreto 45509-MEP) y en la configuración que usted elija. Son una ayuda: usted debe revisar los resultados antes de entregarlos o subirlos a cualquier sistema oficial.</p>
@@ -1102,6 +1107,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <button class="btn adm-btn" id="infoAdm" type="button" hidden>Solicitudes de acceso <span class="badge" id="infoAdmN" hidden></span></button>
 <div class="row"><button class="btn" data-ui="bkOpen">Respaldos</button><button class="btn" data-ui="cursoOpen">Períodos y curso lectivo</button></div>
 <div class="row" id="infoApp" hidden><span style="font-size:0.875rem;flex:1">Instale Mi Cuaderno Abierto para abrirlo sin internet desde la pantalla de inicio.</span><button class="btn" id="instalarApp">Instalar</button></div>
+<p class="kick" id="infoPlan" hidden></p>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:0.875rem"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
 </div></div>
@@ -1111,6 +1117,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <h2 id="espT">Cuenta en revisión</h2>
 <p id="espTx" style="margin:0;color:var(--mut)"></p>
 <p class="kick" id="espMail"></p>
+<div class="pago-box" id="espPago" hidden></div>
 <div class="row" style="justify-content:center;width:100%"><button class="btn" id="espCheck" type="button">Revisar de nuevo</button><button class="btn pri" id="espOut" type="button">Cerrar sesión</button></div>
 <p class="kick" style="font-size:.75rem">Desarrollado por Mauricio Araya</p>
 </div></div>
@@ -1118,7 +1125,28 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Administración</p><h2 id="admT">Solicitudes de acceso</h2></div><button class="gear" data-ui="closeAdm" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="segc tema" id="admSeg" role="group" aria-label="Filtrar solicitudes"><button type="button" data-af="pendiente" aria-pressed="true">Pendientes</button><button type="button" data-af="aprobado" aria-pressed="false">Aprobadas</button><button type="button" data-af="rechazado" aria-pressed="false">Rechazadas</button></div>
 <div id="admBody" class="adm-list" aria-live="polite"></div>
-<div class="row" style="justify-content:space-between"><button class="btn" id="admRef" type="button">Actualizar</button><button class="btn pri" data-ui="closeAdm">Cerrar</button></div>
+<div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><button class="btn" id="admRef" type="button">Actualizar</button><button class="btn" id="admDatos" type="button">Datos de pago</button></div><button class="btn pri" data-ui="closeAdm">Cerrar</button></div>
+</div></div>
+<div class="ovl" id="pagoOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pagoT" style="max-width:440px">
+<div><p class="kick">Administración</p><h2 id="pagoT">Registrar pago</h2><p class="kick" id="pagoQuien"></p></div>
+<label class="fl"><span class="lab">Plan</span><select class="sel inp" style="width:100%" id="pgPlan"><option value="mensual">Mensual · ₡2 000 (1 mes)</option><option value="anual">Anual · ₡12 430 (1 año)</option></select></label>
+<label class="fl"><span class="lab">Forma de pago</span><select class="sel inp" style="width:100%" id="pgMet"><option value="sinpe">SINPE Móvil</option><option value="transferencia">Transferencia bancaria</option></select></label>
+<label class="fl"><span class="lab">Monto recibido (₡)</span><input class="inp" style="width:100%" id="pgMonto" type="number" min="0" step="1" inputmode="numeric"></label>
+<label class="fl"><span class="lab">Número de comprobante (opcional)</span><input class="inp" style="width:100%" id="pgRef" type="text" maxlength="60" autocomplete="off"></label>
+<p class="kick" id="pagoNota"></p>
+<div class="row" style="justify-content:space-between"><button class="lnk" id="pgCort" type="button">Dejar de cortesía (sin vencimiento)</button><div class="row" style="gap:8px"><button class="btn" data-ui="closePago">Cancelar</button><button class="btn pri" id="pgOk" type="button">Registrar pago</button></div></div>
+</div></div>
+<div class="ovl" id="datosOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="datosT" style="max-width:480px">
+<div><p class="kick">Administración</p><h2 id="datosT">Datos de pago</h2></div>
+<p class="kick">Lo que escriba aquí lo ven los docentes con sesión iniciada en el aviso de vencimiento y en la pantalla de bloqueo. No aparece en la página pública.</p>
+<label class="fl"><span class="lab">Datos para pagar</span><textarea class="inp" style="width:100%;height:auto;padding:10px 12px" id="datosTx" rows="6" maxlength="1000" placeholder="SINPE Móvil: 8888-8888&#10;Cuenta IBAN: CR00 0000 0000 0000 0000 00&#10;A nombre de: …"></textarea></label>
+<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-ui="closeDatos">Cancelar</button><button class="btn pri" id="datosOk" type="button">Guardar</button></div>
+</div></div>
+<div class="ovl" id="planAvOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="planAvT" style="max-width:440px">
+<div><p class="kick">Su plan</p><h2 id="planAvT">Su plan está por vencer</h2></div>
+<p id="planAvTx" style="margin:0"></p>
+<div class="pago-box" id="planAvPago"></div>
+<div class="row" style="justify-content:flex-end"><button class="btn pri" data-ui="closePlanAv">Entendido</button></div>
 </div></div>
 <div class="ovl" id="horOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="horT" style="max-width:560px">
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Horario del grupo</p><h2 id="horT">—</h2></div><button class="gear" data-ui="closeHor" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1844,8 +1872,39 @@ let qt=0;$('#q').addEventListener('input',e=>{if(!S)return;clearTimeout(qt);qt=s
 function borrarCopias(){try{Object.keys(localStorage).filter(k=>k===KEY||k.startsWith(KEY+':')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 /* ===== Aprobación de cuentas (la base de datos lo hace cumplir; esto solo es la interfaz) ===== */
 let esAdmin=false,admFiltro='pendiente',admDatos=[];
+/* ===== Control de planes (la base de datos lo hace cumplir; esto es la interfaz) ===== */
+const PLAN_AVISO=4,PRECIOS={mensual:2000,anual:12430};
+function hoyCR(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Costa_Rica'})}
+function diasEntre(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5)}
+function fechaLarga(d){return new Date(d+'T12:00:00').toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'})}
+function crc(n){return '₡'+Number(n).toLocaleString('es-CR').replace(/\u00a0|,/g,' ')}
+function planKey(u){return KEY+':'+u.id+':plan'}
+function planEstado(pl){if(!pl||pl.admin||pl.plan==='cortesia')return{ok:true,dias:null};if(!pl.vence)return{ok:false,nuevo:true};const d=diasEntre(hoyCR(),pl.vence);return{ok:d>=0,dias:d}}
+async function planCuenta(u,offline){let pl=null;try{pl=JSON.parse(localStorage.getItem(planKey(u))||'null')}catch(e){}
+  if(offline||!navigator.onLine)return pl||{plan:'cortesia'};
+  try{const[{data:p,error:e1},{data:adm}]=await Promise.all([sb.from('perfiles').select('plan,vence').eq('user_id',u.id).maybeSingle(),sb.rpc('es_admin')]);
+    if(e1)return pl||{plan:'cortesia'};pl={plan:p?.plan||null,vence:p?.vence||null,admin:adm===true};try{localStorage.setItem(planKey(u),JSON.stringify(pl))}catch(e){}return pl}catch(e){return pl||{plan:'cortesia'}}}
+let datosPago=null;
+async function cargarDatosPago(){if(datosPago!==null)return datosPago;try{const{data}=await sb.from('ajustes').select('datos_pago').eq('id',1).maybeSingle();datosPago=(data?.datos_pago||'').trim()}catch(e){datosPago=''}return datosPago}
+function pintarPago(box,dp){box.innerHTML=`<p><strong>Plan mensual:</strong> ${crc(PRECIOS.mensual)} · <strong>Plan anual:</strong> ${crc(PRECIOS.anual)}</p><p>Pague por SINPE Móvil o transferencia bancaria:</p>`+
+  (dp?`<p class="pago-datos">${esc(dp)}</p>`:`<p class="pago-datos">Los datos para pagar se los enviamos por correo: escriba a info@micuadernoabierto.com.</p>`)+
+  `<p>Después envíe el comprobante a <a href="mailto:info@micuadernoabierto.com?subject=Comprobante%20de%20pago">info@micuadernoabierto.com</a> con el correo de su cuenta. Su acceso se activa cuando confirmemos el pago.</p>`}
+async function mostrarBloqueo(u,pl,est){$('#auth').hidden=true;$('#espIc').className='esp-ic no';$('#espIc').textContent='🔒';
+  const nom=(u.user_metadata?.nombre||'').split(' ')[0];
+  $('#espT').textContent=est.nuevo?'Active su plan para empezar':'Su plan venció';
+  $('#espTx').textContent=(nom?'Hola, '+nom+'. ':'')+(est.nuevo?'Su cuenta ya fue aprobada. Para empezar a usar Mi Cuaderno Abierto debe pagar un plan.':`Su plan venció el ${fechaLarga(pl.vence)}. El acceso está bloqueado hasta que pague un nuevo período. Sus datos no se borraron: al activar el plan los encontrará igual.`);
+  $('#espMail').textContent=u.email||'';const b=$('#espPago');b.hidden=false;pintarPago(b,await cargarDatosPago());$('#espera').dataset.modo='plan';$('#espera').hidden=false}
+async function avisoPlan(u,pl){const est=planEstado(pl);const ip=$('#infoPlan');
+  if(pl?.admin){ip.hidden=false;ip.textContent='Cuenta de administración · sin vencimiento'}
+  else if(pl?.plan==='cortesia'){ip.hidden=false;ip.textContent='Plan de cortesía · sin vencimiento'}
+  else if(pl?.vence){ip.hidden=false;ip.textContent=`Plan ${pl.plan==='anual'?'anual':'mensual'} · vence el ${fechaLarga(pl.vence)}`}else ip.hidden=true;
+  if(est.dias===null||est.dias>PLAN_AVISO||!est.ok)return;const k=planKey(u)+':aviso';if(localStorage.getItem(k)===hoyCR())return;try{localStorage.setItem(k,hoyCR())}catch(e){}
+  $('#planAvT').textContent=est.dias===0?'Su plan vence hoy':`Su plan vence en ${est.dias} ${est.dias===1?'día':'días'}`;
+  $('#planAvTx').textContent=`Su plan ${pl.plan==='anual'?'anual':'mensual'} vence el ${fechaLarga(pl.vence)}. Si no lo renueva, a partir del día siguiente no podrá ingresar al sistema hasta que pague un nuevo período.`;
+  pintarPago($('#planAvPago'),await cargarDatosPago());$('#planAvOv').hidden=false}
+let planT=0;function vigilarPlan(u){clearInterval(planT);planT=setInterval(async()=>{if(!user||user.id!==u.id||!navigator.onLine)return;const pl=await planCuenta(u);const est=planEstado(pl);if(!est.ok){mostrarBloqueo(u,pl,est)}else avisoPlan(u,pl)},30*60e3)}
 async function estadoCuenta(u){try{const{data,error}=await sb.from('perfiles').select('estado').eq('user_id',u.id).maybeSingle();if(error)return'aprobado';return data?.estado||'pendiente'}catch(e){return'aprobado'}}
-function mostrarEspera(u,est){const no=est==='rechazado';$('#auth').hidden=true;$('#espIc').className='esp-ic'+(no?' no':'');$('#espIc').textContent=no?'✕':'⏳';
+function mostrarEspera(u,est){const no=est==='rechazado';$('#espera').dataset.modo='';$('#espPago').hidden=true;$('#auth').hidden=true;$('#espIc').className='esp-ic'+(no?' no':'');$('#espIc').textContent=no?'✕':'⏳';
   $('#espT').textContent=no?'Solicitud no aprobada':'Cuenta en revisión';
   const nom=(u.user_metadata?.nombre||'').split(' ')[0];
   $('#espTx').textContent=no?'Su solicitud para usar Mi Cuaderno Abierto no fue aprobada. Si cree que es un error, comuníquese con el responsable de la plataforma.':`${nom?'Hola, '+nom+'. ':''}Recibimos su solicitud. El administrador debe aprobar su cuenta antes de que pueda empezar. Puede cerrar esta página: le enviaremos un correo cuando sea aprobada.`;
@@ -1853,18 +1912,40 @@ function mostrarEspera(u,est){const no=est==='rechazado';$('#auth').hidden=true;
 async function revisarAdmin(){try{const{data}=await sb.rpc('es_admin');esAdmin=data===true}catch(e){esAdmin=false}$('#infoAdm').hidden=!esAdmin;if(esAdmin)contarPendientes()}
 async function contarPendientes(){if(!esAdmin)return;const{count}=await sb.from('perfiles').select('user_id',{count:'exact',head:true}).eq('estado','pendiente');const n=count||0;
   document.querySelectorAll('.gear[data-act=info]').forEach(g=>n?g.setAttribute('data-badge',n):g.removeAttribute('data-badge'));$('#infoAdmN').hidden=!n;$('#infoAdmN').textContent=n}
-async function cargarSolicitudes(){$('#admBody').innerHTML='<p class="kick">Cargando…</p>';const{data,error}=await sb.from('perfiles').select('user_id,nombre,correo,estado,creado,revisado').order('creado',{ascending:false});
+async function cargarSolicitudes(){$('#admBody').innerHTML='<p class="kick">Cargando…</p>';const{data,error}=await sb.from('perfiles').select('user_id,nombre,correo,estado,creado,revisado,plan,vence').order('creado',{ascending:false});
   if(error){$('#admBody').innerHTML='<p class="err">No se pudieron cargar las solicitudes. Revise su conexión.</p>';return}admDatos=data||[];pintarSolicitudes();contarPendientes()}
+function chipPlan(p){if(p.plan==='cortesia')return'<span class="plan-chip ok">Cortesía · sin vencimiento</span>';if(!p.vence)return'<span class="plan-chip no">Sin plan pagado</span>';
+  const d=diasEntre(hoyCR(),p.vence),nm=p.plan==='anual'?'Anual':'Mensual';
+  return d<0?`<span class="plan-chip no">${nm} · venció el ${fechaLarga(p.vence)}</span>`:`<span class="plan-chip ${d<=PLAN_AVISO?'pr':'ok'}">${nm} · vence el ${fechaLarga(p.vence)}</span>`}
+let pagoId=null;
+function abrirPago(id){const p=admDatos.find(x=>x.user_id===id);if(!p)return;pagoId=id;$('#pagoQuien').textContent=(p.nombre||'')+' · '+(p.correo||'');
+  $('#pgPlan').value='mensual';$('#pgMet').value='sinpe';$('#pgMonto').value=PRECIOS.mensual;$('#pgRef').value='';notaPago();$('#pagoOv').hidden=false}
+function notaPago(){const p=admDatos.find(x=>x.user_id===pagoId);if(!p)return;const hoy=hoyCR();const base=p.plan!=='cortesia'&&p.vence&&p.vence>hoy?p.vence:hoy;
+  const d=new Date(base+'T12:00:00');if($('#pgPlan').value==='anual')d.setFullYear(d.getFullYear()+1);else d.setMonth(d.getMonth()+1);
+  $('#pagoNota').textContent='El nuevo vencimiento quedará aproximadamente el '+d.toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'})+(base!==hoy?' (se suma al período que aún tiene).':'.')}
+document.addEventListener('change',e=>{if(e.target.id==='pgPlan'){$('#pgMonto').value=PRECIOS[e.target.value];notaPago()}});
 function pintarSolicitudes(){document.querySelectorAll('#admSeg [data-af]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.af===admFiltro));
   const f=d=>new Date(d).toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'});
   const L=admDatos.filter(p=>p.estado===admFiltro&&p.user_id!==user?.id);
-  $('#admBody').innerHTML=L.map(p=>`<div class="adm-r"><div><p style="font-weight:600">${esc(p.nombre||'Sin nombre')}</p><p class="kick">${esc(p.correo||'')} · solicitó el ${f(p.creado)}</p></div><div class="row">
-    ${p.estado!=='aprobado'?`<button class="btn pri" data-rev="${p.user_id}|aprobado">Aprobar</button>`:''}${p.estado!=='rechazado'?`<button class="btn danger" data-rev="${p.user_id}|rechazado">${p.estado==='aprobado'?'Quitar acceso':'Rechazar'}</button>`:''}</div></div>`).join('')
+  $('#admBody').innerHTML=L.map(p=>`<div class="adm-r"><div><p style="font-weight:600">${esc(p.nombre||'Sin nombre')}</p><p class="kick">${esc(p.correo||'')} · solicitó el ${f(p.creado)}</p>${p.estado==='aprobado'?chipPlan(p):''}</div><div class="row">
+    ${p.estado==='aprobado'?`<button class="btn" data-pago="${p.user_id}">Registrar pago</button>`:''}${p.estado!=='aprobado'?`<button class="btn pri" data-rev="${p.user_id}|aprobado">Aprobar</button>`:''}${p.estado!=='rechazado'?`<button class="btn danger" data-rev="${p.user_id}|rechazado">${p.estado==='aprobado'?'Quitar acceso':'Rechazar'}</button>`:''}</div></div>`).join('')
     ||`<p class="kick" style="padding:12px 4px">${admFiltro==='pendiente'?'No hay solicitudes pendientes.':admFiltro==='aprobado'?'No hay otras cuentas aprobadas.':'No hay cuentas rechazadas.'}</p>`}
 document.addEventListener('click',async e=>{
   if(e.target.closest('#infoAdm')){$('#info').hidden=true;admFiltro='pendiente';$('#admOv').hidden=false;cargarSolicitudes();return}
   if(e.target.closest('[data-ui=closeAdm]')){$('#admOv').hidden=true;return}
   if(e.target.closest('#admRef')){cargarSolicitudes();return}
+  const pg=e.target.closest('[data-pago]');if(pg){abrirPago(pg.dataset.pago);return}
+  if(e.target.closest('[data-ui=closePago]')){$('#pagoOv').hidden=true;return}
+  if(e.target.closest('[data-ui=closeDatos]')){$('#datosOv').hidden=true;return}
+  if(e.target.closest('[data-ui=closePlanAv]')){$('#planAvOv').hidden=true;return}
+  if(e.target.closest('#pgOk')){const b=e.target.closest('#pgOk');const p=admDatos.find(x=>x.user_id===pagoId);const monto=parseInt($('#pgMonto').value,10);
+    b.disabled=true;const{data,error}=await sb.rpc('registrar_pago',{p_user:pagoId,p_plan:$('#pgPlan').value,p_metodo:$('#pgMet').value,p_referencia:$('#pgRef').value.trim()||null,p_monto:isNaN(monto)?null:monto});b.disabled=false;
+    if(error){toast('No se pudo registrar el pago: '+error.message);return}
+    if(p){p.plan=$('#pgPlan').value;p.vence=data}$('#pagoOv').hidden=true;toast('Pago registrado. '+(p?.nombre||'La cuenta')+' tiene acceso hasta el '+fechaLarga(data)+'.');pintarSolicitudes();return}
+  if(e.target.closest('#pgCort')){const p=admDatos.find(x=>x.user_id===pagoId);if(!confirm('¿Dejar la cuenta de '+(p?.nombre||p?.correo||'')+' como cortesía? No vencerá ni tendrá que pagar.'))return;
+    const{error}=await sb.rpc('dar_cortesia',{p_user:pagoId});if(error){toast('No se pudo guardar: '+error.message);return}if(p){p.plan='cortesia';p.vence=null}$('#pagoOv').hidden=true;toast('Cuenta marcada como cortesía.');pintarSolicitudes();return}
+  if(e.target.closest('#admDatos')){datosPago=null;$('#datosTx').value=await cargarDatosPago();$('#datosOv').hidden=false;$('#datosTx').focus();return}
+  if(e.target.closest('#datosOk')){const t=$('#datosTx').value.trim();const{error}=await sb.rpc('guardar_datos_pago',{p_texto:t});if(error){toast('No se pudieron guardar los datos: '+error.message);return}datosPago=t;$('#datosOv').hidden=true;toast('Datos de pago guardados.');return}
   const af=e.target.closest('[data-af]');if(af){admFiltro=af.dataset.af;pintarSolicitudes();return}
   const rv=e.target.closest('[data-rev]');if(rv){const[id,est]=rv.dataset.rev.split('|');const p=admDatos.find(x=>x.user_id===id);
     if(est==='rechazado'&&p?.estado==='aprobado'&&!confirm('¿Quitar el acceso a '+(p.nombre||p.correo)+'? No podrá usar su cuaderno hasta que lo apruebe de nuevo. Sus datos no se borran.'))return;
@@ -1872,10 +1953,13 @@ document.addEventListener('click',async e=>{
     if(error){toast('No se pudo guardar el cambio: '+error.message);rv.disabled=false;return}
     if(p)p.estado=est;toast(est==='aprobado'?(p?.nombre||'La cuenta')+' ya puede usar Mi Cuaderno Abierto.':'Acceso '+(p?.estado==='rechazado'?'rechazado':'actualizado')+'.');pintarSolicitudes();contarPendientes();return}
   if(e.target.closest('#espCheck')){const{data}=await sb.auth.getSession();const u=data.session?.user;if(!u){$('#espera').hidden=true;authMode('login');return}
-    const est=await estadoCuenta(u);if(est==='aprobado'){loadUser(u)}else{mostrarEspera(u,est);toast(est==='rechazado'?'La solicitud no fue aprobada.':'Su cuenta sigue en revisión.')}return}
+    const est=await estadoCuenta(u);if(est==='aprobado'&&$('#espera').dataset.modo==='plan'){const pl=await planCuenta(u);const pe=planEstado(pl);
+      if(!pe.ok){mostrarBloqueo(u,pl,pe);toast('Todavía no aparece el pago registrado. Si ya lo envió, espere la confirmación.');return}
+      $('#espera').hidden=true;$('#espera').dataset.modo='';$('#espPago').hidden=true;if(user&&user.id===u.id){avisoPlan(u,pl);toast('Su plan está activo.')}else loadUser(u);return}
+    if(est==='aprobado'){loadUser(u)}else{mostrarEspera(u,est);toast(est==='rechazado'?'La solicitud no fue aprobada.':'Su cuenta sigue en revisión.')}return}
   if(e.target.closest('#espOut')){$('#espera').hidden=true;clearTimeout(tt);$('#toast').style.display='none';borrarCopias();await sb.auth.signOut();authMode('login');$('#auth').hidden=false}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#admOv').hidden)$('#admOv').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['#pagoOv','#datosOv','#planAvOv']){if(!$(id).hidden){$(id).hidden=true;return}}if(!$('#admOv').hidden)$('#admOv').hidden=true});
 async function cerrarSesion(){
   for(let i=0;pushing&&i<50;i++)await new Promise(r=>setTimeout(r,100));
   if(dirty){clearTimeout(syncT);await pushCloud();if(dirty){toast('No se pudo guardar en la nube. Revise su conexión antes de cerrar sesión para no perder cambios.');return}}
@@ -1956,7 +2040,8 @@ async function loadUser(u,offline){if(user&&user.id===u.id)return;lcSalir();if((
     cierrePend=true}}
   ultAct=Date.now();guardarActividad(ultAct);
   const est=offline?'aprobado':await estadoCuenta(u);if(est!=='aprobado'){user=null;S=null;mostrarEspera(u,est);return}
-  $('#espera').hidden=true;user=u;$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
+  const pl=await planCuenta(u,offline),pe=planEstado(pl);if(!pe.ok){user=null;S=null;mostrarBloqueo(u,pl,pe);return}
+  $('#espera').hidden=true;$('#espera').dataset.modo='';$('#espPago').hidden=true;user=u;avisoPlan(u,pl);if(!offline)vigilarPlan(u);$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
   $('#infoMode').textContent='';
   setSync('Cargando…');if(!$('#view').children.length||!S)$('#view').innerHTML=SKEL;let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
   let meta=null,lbase=null;try{meta=JSON.parse(localStorage.getItem(metaKey())||'null');lbase=JSON.parse(localStorage.getItem(baseKey())||'null')}catch(e){}
@@ -1980,7 +2065,7 @@ if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'||(recuperando&&ses?.user&&!user)){recuperando=true;$('#auth').hidden=false;authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
-    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';lcEntrar();authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
+    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;clearInterval(planT);datosPago=null;$('#infoPlan').hidden=true;$('#planAvOv').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';lcEntrar();authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
   {const hp=new URLSearchParams((location.hash||'').slice(1));const ec=hp.get('error_code')||hp.get('error');if(ec){recuperando=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     setTimeout(()=>authMode('reset',/expired|otp/i.test(ec)?'El enlace ya se usó o venció (dura poco tiempo y sirve una sola vez). Escriba su correo para recibir uno nuevo.':'No se pudo usar el enlace del correo. Escriba su correo para recibir uno nuevo.'),0)}}
   if(!navigator.onLine){const u0=sesionGuardada();if(u0)loadUser(u0,true)}

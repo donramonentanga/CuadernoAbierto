@@ -60,6 +60,19 @@ Sin configurar, funciona en modo demostración local.
 4. En `index.html`, complete `SB_URL` (Project URL) y `SB_KEY` (clave pública "publishable" o "anon").
    Nunca use la clave "secret" ni "service_role" en la página.
 
+## Planes y pagos
+
+Cada docente necesita un plan vigente para usar el sistema: **mensual (₡2 000)** o **anual (₡12 430)**. El pago se hace por SINPE Móvil o transferencia y el administrador lo registra a mano.
+
+1. **Cuenta aprobada sin plan:** al entrar ve la pantalla "Active su plan para empezar" con los precios y los datos de pago.
+2. **Aviso:** desde 4 días antes del vencimiento aparece un aviso una vez al día.
+3. **Bloqueo:** sin días de gracia. El día siguiente al vencimiento el acceso queda bloqueado por completo; los datos no se borran.
+4. **Registrar un pago:** tuerca › Solicitudes de acceso › Aprobadas › "Registrar pago". El nuevo período se suma al que aún tenga la cuenta.
+5. **Datos de pago** (SINPE Móvil, IBAN, a nombre de quién): tuerca › Solicitudes de acceso › "Datos de pago". Solo los ven docentes con sesión iniciada; no aparecen en la página pública.
+6. **Cortesía:** la cuenta de administración y la cuenta de pruebas en vivo no vencen. Desde "Registrar pago" se puede dejar otra cuenta como cortesía.
+
+La base de datos hace cumplir el bloqueo: las reglas de `cuadernos` y `cuadernos_respaldo` exigen `plan_vigente()`. Los pagos quedan en la tabla `pagos` y solo se registran con las funciones `registrar_pago` y `dar_cortesia`, que verifican que quien llama sea administrador.
+
 ## Sincronización y uso sin internet
 
 - Cada dispositivo guarda en la nube solo si la nube no cambió desde su última lectura. Si otro dispositivo guardó antes, se unen los cambios de ambos (unión a tres vías por registro).
