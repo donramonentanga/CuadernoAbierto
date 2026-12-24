@@ -24,6 +24,13 @@ Los estilos llevan el prefijo `lc-` y las capturas (datos ficticios) están en `
 Los **Términos y condiciones** y el **Aviso de privacidad** se abren desde el pie de la página, desde
 la casilla de registro y desde la tuerca › Acerca de.
 
+## Verificación contra robots (Cloudflare Turnstile)
+
+El ingreso, el registro, "Olvidé mi contraseña" y el reenvío de confirmación envían un token de
+Cloudflare Turnstile (widget "Mi Cuaderno Abierto", modo Gestionado, solo para micuadernoabierto.com;
+la clave del sitio es pública y está en `index.html`). Supabase lo verifica con la clave secreta en
+Authentication › Attack Protection. Casi siempre es invisible; solo aparece si Cloudflare duda.
+
 ## Documentos de apoyo
 
 - `docs/correos-supabase/`: plantillas en español para los correos de Supabase Auth.
