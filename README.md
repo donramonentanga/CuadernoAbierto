@@ -66,6 +66,7 @@ Cada docente necesita un plan vigente para usar el sistema: **mensual (₡2 000)
 
 1. **Cuenta aprobada sin plan:** al entrar ve la pantalla "Active su plan para empezar" con los precios y los datos de pago.
 2. **Aviso:** desde 4 días antes del vencimiento aparece un aviso una vez al día. Además, en la tuerca está siempre el botón "Cómo renovar mi plan" para pagar por adelantado.
+3. **Correo:** 2 días antes del vencimiento (o menos, si pagó con menos días) le llega un recordatorio por correo con los precios y los datos de pago. Lo envía la función `recordatorio-planes`, que una tarea diaria (`pg_cron`, 7:00 a. m. de Costa Rica) llama; manda un solo correo por cada fecha de vencimiento (columna `aviso_vence`).
 3. **Bloqueo:** sin días de gracia. El día siguiente al vencimiento el acceso queda bloqueado por completo; los datos no se borran.
 4. **Registrar un pago:** tuerca › Solicitudes de acceso › Aprobadas › "Registrar pago". El nuevo período se suma al que aún tenga la cuenta.
 5. **Datos de pago** (SINPE Móvil, IBAN, a nombre de quién): tuerca › Solicitudes de acceso › "Datos de pago". Solo los ven docentes con sesión iniciada; no aparecen en la página pública.
