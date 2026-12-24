@@ -1107,7 +1107,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <button class="btn adm-btn" id="infoAdm" type="button" hidden>Solicitudes de acceso <span class="badge" id="infoAdmN" hidden></span></button>
 <div class="row"><button class="btn" data-ui="bkOpen">Respaldos</button><button class="btn" data-ui="cursoOpen">Períodos y curso lectivo</button></div>
 <div class="row" id="infoApp" hidden><span style="font-size:0.875rem;flex:1">Instale Mi Cuaderno Abierto para abrirlo sin internet desde la pantalla de inicio.</span><button class="btn" id="instalarApp">Instalar</button></div>
-<p class="kick" id="infoPlan" hidden></p>
+<div class="row" id="infoPlanR" hidden style="justify-content:space-between"><p class="kick" id="infoPlan" style="margin:0;flex:1"></p><button class="btn" id="infoRenovar" type="button" hidden>Cómo renovar mi plan</button></div>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:0.875rem"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
 <div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
 </div></div>
@@ -1894,13 +1894,18 @@ async function mostrarBloqueo(u,pl,est){$('#auth').hidden=true;$('#espIc').class
   $('#espT').textContent=est.nuevo?'Active su plan para empezar':'Su plan venció';
   $('#espTx').textContent=(nom?'Hola, '+nom+'. ':'')+(est.nuevo?'Su cuenta ya fue aprobada. Para empezar a usar Mi Cuaderno Abierto debe pagar un plan.':`Su plan venció el ${fechaLarga(pl.vence)}. El acceso está bloqueado hasta que pague un nuevo período. Sus datos no se borraron: al activar el plan los encontrará igual.`);
   $('#espMail').textContent=u.email||'';const b=$('#espPago');b.hidden=false;pintarPago(b,await cargarDatosPago());$('#espera').dataset.modo='plan';$('#espera').hidden=false}
-async function avisoPlan(u,pl){const est=planEstado(pl);const ip=$('#infoPlan');
+async function avisoPlan(u,pl){const est=planEstado(pl);const ip=$('#infoPlan');planActual=pl;$('#infoRenovar').hidden=!(pl&&!pl.admin&&pl.plan!=='cortesia'&&pl.vence);
   if(pl?.admin){ip.hidden=false;ip.textContent='Cuenta de administración · sin vencimiento'}
   else if(pl?.plan==='cortesia'){ip.hidden=false;ip.textContent='Plan de cortesía · sin vencimiento'}
-  else if(pl?.vence){ip.hidden=false;ip.textContent=`Plan ${pl.plan==='anual'?'anual':'mensual'} · vence el ${fechaLarga(pl.vence)}`}else ip.hidden=true;
+  else if(pl?.vence){ip.hidden=false;ip.textContent=`Plan ${pl.plan==='anual'?'anual':'mensual'} · vence el ${fechaLarga(pl.vence)}`}else ip.hidden=true;$('#infoPlanR').hidden=ip.hidden;
   if(est.dias===null||est.dias>PLAN_AVISO||!est.ok)return;const k=planKey(u)+':aviso';if(localStorage.getItem(k)===hoyCR())return;try{localStorage.setItem(k,hoyCR())}catch(e){}
   $('#planAvT').textContent=est.dias===0?'Su plan vence hoy':`Su plan vence en ${est.dias} ${est.dias===1?'día':'días'}`;
   $('#planAvTx').textContent=`Su plan ${pl.plan==='anual'?'anual':'mensual'} vence el ${fechaLarga(pl.vence)}. Si no lo renueva, a partir del día siguiente no podrá ingresar al sistema hasta que pague un nuevo período.`;
+  pintarPago($('#planAvPago'),await cargarDatosPago());$('#planAvOv').hidden=false}
+let planActual=null;
+async function verRenovar(){const pl=planActual;if(!pl?.vence)return;const d=diasEntre(hoyCR(),pl.vence);$('#info').hidden=true;
+  $('#planAvT').textContent='Cómo renovar su plan';
+  $('#planAvTx').textContent=`Su plan ${pl.plan==='anual'?'anual':'mensual'} vence el ${fechaLarga(pl.vence)}${d>=0?' (quedan '+d+' '+(d===1?'día':'días')+')':''}. Si paga antes, el nuevo período se suma a los días que le quedan.`;
   pintarPago($('#planAvPago'),await cargarDatosPago());$('#planAvOv').hidden=false}
 let planT=0;function vigilarPlan(u){clearInterval(planT);planT=setInterval(async()=>{if(!user||user.id!==u.id||!navigator.onLine)return;const pl=await planCuenta(u);const est=planEstado(pl);if(!est.ok){mostrarBloqueo(u,pl,est)}else avisoPlan(u,pl)},30*60e3)}
 async function estadoCuenta(u){try{const{data,error}=await sb.from('perfiles').select('estado').eq('user_id',u.id).maybeSingle();if(error)return'aprobado';return data?.estado||'pendiente'}catch(e){return'aprobado'}}
@@ -1938,6 +1943,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-ui=closePago]')){$('#pagoOv').hidden=true;return}
   if(e.target.closest('[data-ui=closeDatos]')){$('#datosOv').hidden=true;return}
   if(e.target.closest('[data-ui=closePlanAv]')){$('#planAvOv').hidden=true;return}
+  if(e.target.closest('#infoRenovar')){verRenovar();return}
   if(e.target.closest('#pgOk')){const b=e.target.closest('#pgOk');const p=admDatos.find(x=>x.user_id===pagoId);const monto=parseInt($('#pgMonto').value,10);
     b.disabled=true;const{data,error}=await sb.rpc('registrar_pago',{p_user:pagoId,p_plan:$('#pgPlan').value,p_metodo:$('#pgMet').value,p_referencia:$('#pgRef').value.trim()||null,p_monto:isNaN(monto)?null:monto});b.disabled=false;
     if(error){toast('No se pudo registrar el pago: '+error.message);return}
@@ -2065,7 +2071,7 @@ if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'||(recuperando&&ses?.user&&!user)){recuperando=true;$('#auth').hidden=false;authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
-    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;clearInterval(planT);datosPago=null;$('#infoPlan').hidden=true;$('#planAvOv').hidden=true;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';lcEntrar();authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
+    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;clearInterval(planT);datosPago=null;$('#infoPlan').hidden=true;$('#infoPlanR').hidden=true;$('#planAvOv').hidden=true;planActual=null;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';lcEntrar();authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
   {const hp=new URLSearchParams((location.hash||'').slice(1));const ec=hp.get('error_code')||hp.get('error');if(ec){recuperando=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     setTimeout(()=>authMode('reset',/expired|otp/i.test(ec)?'El enlace ya se usó o venció (dura poco tiempo y sirve una sola vez). Escriba su correo para recibir uno nuevo.':'No se pudo usar el enlace del correo. Escriba su correo para recibir uno nuevo.'),0)}}
   if(!navigator.onLine){const u0=sesionGuardada();if(u0)loadUser(u0,true)}
