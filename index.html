@@ -494,6 +494,7 @@ body{letter-spacing:-.008em}
 #auth .lc-volver{font-size:.8125rem;margin:-6px 0 -6px;min-height:36px}
 @media (max-height:700px){#auth .brand .logo::before{width:38px;height:38px;border-radius:11px}}
 .logo::before{background:url("icons/logo.svg") center/cover no-repeat!important} /* logo: opción 5 */
+html.nube .solo-demo{display:none!important}
 #privOv,#termOv{z-index:45} /* encima del formulario de acceso */
 .side .logo{white-space:nowrap;font-size:.9375rem;letter-spacing:-.025em}
 /* ------------------------------------------------------------------
@@ -1023,8 +1024,8 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <nav class="side" aria-label="Navegación principal">
 <p class="logo">Mi Cuaderno Abierto</p>
 <div id="nav1"></div>
-<p class="demo">Prototipo con datos ficticios. Los cambios se guardan solo en este navegador.<br><br>Desarrollado por <button data-act="info" style="border:0;background:none;padding:0;color:var(--pri);font-weight:700;font-size:0.78125rem">Mauricio Araya</button></p>
-<button class="nav" data-act="reset" style="font-size:0.8125rem;color:var(--mut);margin-top:6px">Restablecer demostración</button>
+<p class="demo"><span class="solo-demo">Prototipo con datos ficticios. Los cambios se guardan solo en este navegador.<br><br></span>Desarrollado por <button data-act="info" style="border:0;background:none;padding:0;color:var(--pri);font-weight:700;font-size:0.78125rem">Mauricio Araya</button></p>
+<button class="nav solo-demo" data-act="reset" style="font-size:0.8125rem;color:var(--mut);margin-top:6px">Restablecer demostración</button>
 </nav>
 <div class="main">
 <header class="top">
@@ -1111,7 +1112,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div class="row" id="infoApp" hidden><span style="font-size:0.875rem;flex:1">Instale Mi Cuaderno Abierto para abrirlo sin internet desde la pantalla de inicio.</span><button class="btn" id="instalarApp">Instalar</button></div>
 <div class="row" id="infoPlanR" hidden style="justify-content:space-between"><p class="kick" id="infoPlan" style="margin:0;flex:1"></p><button class="btn" id="infoRenovar" type="button" hidden>Cómo renovar mi plan</button></div>
 <div class="row" id="infoUser" hidden><span id="infoMail" style="font-size:0.875rem"></span><button class="btn" data-act="logout" id="infoLogout">Cerrar sesión</button></div>
-<div class="row"><button class="btn" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
+<div class="row"><button class="btn solo-demo" data-act="reset">Restablecer datos de demostración</button><button class="btn pri" data-act="closeInfo">Cerrar</button></div>
 </div></div>
 <div class="auth" id="espera" hidden><div class="dlg" role="region" aria-labelledby="espT" style="text-align:center;align-items:center">
 <div class="brand"><p class="logo">Mi Cuaderno Abierto</p></div>
@@ -1792,7 +1793,7 @@ document.addEventListener('click',e=>{
   if(A==='info'){if(esAdmin)contarPendientes();$('#info').hidden=false;$('#info [data-act=closeInfo]').focus();return}
   if(A==='closeInfo'){$('#info').hidden=true;return}
   if(A==='logout'){$('#info').hidden=true;if(demo){demo=false;S=null;$('#infoUser').hidden=true;$('#infoLogout').textContent='Cerrar sesión';setSync('');$('#view').innerHTML='';authMode('login');return}cerrarSesion();return}
-  if(A==='reset'){$('#info').hidden=true;const old=S;S=seed();ui.edit=null;ui.draft=null;save();toast('Datos de demostración restablecidos.',()=>{S=old});render()}
+  if(A==='reset'){if(user)return;$('#info').hidden=true;const old=S;S=seed();ui.edit=null;ui.draft=null;save();toast('Datos de demostración restablecidos.',()=>{S=old});render()}
   if(A==='saveList'){const L=curLesson(),prev=L?JSON.parse(JSON.stringify(L)):null;const rec={id:L?.id||uid(),sec:ui.sec,asig:ui.asig,date:ui.date,lec:ui.lec,sin:ui.draft.sin,motivo:ui.draft.sin?ui.draft.motivo||'Feriado':'',marks:ui.draft.sin?{}:{...ui.draft.marks}};
     if(L)Object.assign(L,rec);else S.lessons.push(rec);save();
     toast(`Asistencia guardada · ${gName()} · ${aName()} · ${corto(ui.date)} · lecc. ${ui.lec}`,()=>{if(prev)Object.assign(S.lessons.find(x=>x.id===prev.id),prev);else S.lessons=S.lessons.filter(x=>x.id!==rec.id);ui.draft=null});ui.draft=null;render()}
@@ -2063,7 +2064,7 @@ async function loadUser(u,offline){if(user&&user.id===u.id)return;lcSalir();if((
   ultAct=Date.now();guardarActividad(ultAct);
   const est=offline?'aprobado':await estadoCuenta(u);if(est!=='aprobado'){user=null;S=null;mostrarEspera(u,est);return}
   const pl=await planCuenta(u,offline),pe=planEstado(pl);if(!pe.ok){user=null;S=null;mostrarBloqueo(u,pl,pe);return}
-  $('#espera').hidden=true;$('#espera').dataset.modo='';$('#espPago').hidden=true;user=u;avisoPlan(u,pl);if(!offline)vigilarPlan(u);$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
+  $('#espera').hidden=true;$('#espera').dataset.modo='';$('#espPago').hidden=true;user=u;document.documentElement.classList.add('nube');avisoPlan(u,pl);if(!offline)vigilarPlan(u);$('#infoUser').hidden=false;$('#infoMail').textContent='Sesión: '+(u.user_metadata?.nombre?u.user_metadata.nombre+' · ':'')+u.email;
   $('#infoMode').textContent='';
   setSync('Cargando…');if(!$('#view').children.length||!S)$('#view').innerHTML=SKEL;let cache=null;try{cache=JSON.parse(localStorage.getItem(lsKey())||'null')}catch(e){}
   let meta=null,lbase=null;try{meta=JSON.parse(localStorage.getItem(metaKey())||'null');lbase=JSON.parse(localStorage.getItem(baseKey())||'null')}catch(e){}
@@ -2087,7 +2088,7 @@ if(CLOUD){
   sb.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'||(recuperando&&ses?.user&&!user)){recuperando=true;$('#auth').hidden=false;authMode('newpass','Escriba su nueva contraseña.',true);return}
     if(ses?.user&&(!user||user.id!==ses.user.id)){setTimeout(()=>loadUser(ses.user),0);return}
-    if(ev==='SIGNED_OUT'){$('#espera').hidden=true;clearInterval(planT);datosPago=null;$('#infoPlan').hidden=true;$('#infoPlanR').hidden=true;$('#planAvOv').hidden=true;planActual=null;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';lcEntrar();authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
+    if(ev==='SIGNED_OUT'){document.documentElement.classList.remove('nube');$('#espera').hidden=true;clearInterval(planT);datosPago=null;$('#infoPlan').hidden=true;$('#infoPlanR').hidden=true;$('#planAvOv').hidden=true;planActual=null;esAdmin=false;$('#infoAdm').hidden=true;document.querySelectorAll('.gear[data-act=info]').forEach(g=>g.removeAttribute('data-badge'));borrarCopias();user=null;S=null;dirty=false;$('#infoUser').hidden=true;setSync('');$('#view').innerHTML='';lcEntrar();authMode('login',cierreMsg||undefined);cierreMsg='';$('#inactOv').hidden=true}});
   {const hp=new URLSearchParams((location.hash||'').slice(1));const ec=hp.get('error_code')||hp.get('error');if(ec){recuperando=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     setTimeout(()=>authMode('reset',/expired|otp/i.test(ec)?'El enlace ya se usó o venció (dura poco tiempo y sirve una sola vez). Escriba su correo para recibir uno nuevo.':'No se pudo usar el enlace del correo. Escriba su correo para recibir uno nuevo.'),0)}}
   if(!navigator.onLine){const u0=sesionGuardada();if(u0)loadUser(u0,true)}
