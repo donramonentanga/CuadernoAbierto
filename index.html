@@ -417,6 +417,20 @@ body{letter-spacing:-.008em}
 @media(min-width:1360px){.estgrid{grid-template-columns:minmax(0,1fr) minmax(300px,340px)!important}}
 .esttab td:nth-child(2){min-width:10rem}.esttab td:nth-child(4){min-width:8rem}.esttab .pill{white-space:normal}
 .esttab td:last-child,.esttab th:last-child{white-space:nowrap;position:sticky;right:0;background:var(--l1);z-index:1;box-shadow:-10px 0 12px -10px rgba(0,0,0,.18)}
+@media(max-width:640px){ /* Lista de estudiantes en el celular: una tarjeta por estudiante, sin desplazamiento lateral */
+  .esttab thead{display:none}.esttab,.esttab tbody{display:block;width:100%}
+  .esttab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nom enc" "id enc" "est enc";gap:3px 12px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--line)}
+  .esttab tr:last-child{border-bottom:0}
+  .esttab td{display:block;padding:0!important;border:0!important;min-width:0!important;white-space:normal}
+  .esttab td:nth-child(1){grid-area:id;font-size:.8125rem;color:var(--mut)}
+  .esttab td:nth-child(2){grid-area:nom;font-size:1rem}
+  .esttab td:nth-child(3){grid-area:est;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .esttab td:nth-child(4){display:none}
+  .esttab td:nth-child(3)[data-dat]::after{content:attr(data-dat);font-size:.75rem;font-weight:700;color:var(--warn-i)}
+  .esttab td:last-child{grid-area:enc;position:static;box-shadow:none;background:none}
+  .esttab td[colspan]{grid-column:1/-1}
+  .card.scroll:has(.esttab){overflow:visible}
+}
 @media(max-width:640px){.enc-b{width:2.75rem;height:2.75rem;padding:0;justify-content:center;border-radius:50%}.enc-b .enc-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.enc-b svg{width:20px;height:20px}.esttab th:last-child{font-size:0}.esttab th:last-child::after{content:"";}}
 .enc-b{height:2.25rem;padding:0 12px;font-size:.8125rem;display:inline-flex;align-items:center;gap:6px}
 .enc-b svg,.enc-call svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -1571,7 +1585,7 @@ function vEst(){
   <div class="chips">${chips.map(([k,l,n])=>`<button class="chip" data-chip="${k}" aria-pressed="${ui.chip===k}">${l} ${n}</button>`).join('')}</div>
   <div class="grid2 estgrid">
   <section class="card scroll" style="padding:6px 6px 10px"><table class="esttab"><thead><tr><th>Identificación</th><th>Nombre</th><th>Matrícula</th><th>Datos</th><th class="n">Encargados</th></tr></thead><tbody>
-  ${list.map(s=>{const is=stuIssues(s);return`<tr style="cursor:pointer${E&&E.id===s.id?';background:var(--pri-t)':''}" data-edit="${s.id}"><td style="font-variant-numeric:tabular-nums">${esc(s.ident||'—')}</td><td><button style="border:0;background:none;padding:0;font-weight:700;text-align:left" data-edit="${s.id}">${esc(fullName(s))}</button>${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td><td><span class="pill" style="background:${ACTIVOS.includes(s.estado)?'var(--ok);color:var(--ok-i)':'var(--fill)'}">${esc(s.estado)}</span></td><td>${is.length?`<span style="color:var(--warn-i);font-size:0.8125rem;font-weight:700">${esc(is.join(' · '))}</span>`:'<span class="kick">Completo</span>'}</td><td class="n"><button class="btn enc-b" data-tutor="${s.id}" aria-label="Encargado legal de ${esc(fullName(s))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg><span class="enc-l">Encargado Legal</span></button></td></tr>`}).join('')||'<tr><td colspan="5" class="kick" style="padding:18px">Ningún estudiante coincide con la búsqueda.</td></tr>'}</tbody></table></section>
+  ${list.map(s=>{const is=stuIssues(s);return`<tr style="cursor:pointer${E&&E.id===s.id?';background:var(--pri-t)':''}" data-edit="${s.id}"><td style="font-variant-numeric:tabular-nums">${esc(s.ident||'—')}</td><td><button style="border:0;background:none;padding:0;font-weight:700;text-align:left" data-edit="${s.id}">${esc(fullName(s))}</button>${s.acs?' <span class="pill" style="background:var(--pri-t);color:var(--pri)">ACS</span>':''}</td><td${is.length?` data-dat="${esc(is.join(' · '))}"`:''}><span class="pill" style="background:${ACTIVOS.includes(s.estado)?'var(--ok);color:var(--ok-i)':'var(--fill)'}">${esc(s.estado)}</span></td><td>${is.length?`<span style="color:var(--warn-i);font-size:0.8125rem;font-weight:700">${esc(is.join(' · '))}</span>`:'<span class="kick">Completo</span>'}</td><td class="n"><button class="btn enc-b" data-tutor="${s.id}" aria-label="Encargado legal de ${esc(fullName(s))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg><span class="enc-l">Encargado Legal</span></button></td></tr>`}).join('')||'<tr><td colspan="5" class="kick" style="padding:18px">Ningún estudiante coincide con la búsqueda.</td></tr>'}</tbody></table></section>
   ${E?`<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>${E.isNew?'Nuevo estudiante':esc(fullName(E))}</h2><form class="form" id="stuForm">
   <label>Tipo de identificación<select class="sel" name="tipo"><option value="nac"${E.tipo==='nac'?' selected':''}>Cédula nacional</option><option value="ext"${E.tipo==='ext'?' selected':''}>Extranjera (DIMEX, pasaporte)</option></select></label>
   <label>Identificación<input class="inp" name="ident" value="${esc(E.ident)}" required></label>
