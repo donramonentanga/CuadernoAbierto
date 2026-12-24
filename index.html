@@ -1877,7 +1877,7 @@ const PLAN_AVISO=4,PRECIOS={mensual:2000,anual:12430};
 function hoyCR(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Costa_Rica'})}
 function diasEntre(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5)}
 function fechaLarga(d){return new Date(d+'T12:00:00').toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'})}
-function crc(n){return '₡'+Number(n).toLocaleString('es-CR').replace(/\u00a0|,/g,' ')}
+function crc(n){return '₡'+String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 function planKey(u){return KEY+':'+u.id+':plan'}
 function planEstado(pl){if(!pl||pl.admin||pl.plan==='cortesia')return{ok:true,dias:null};if(!pl.vence)return{ok:false,nuevo:true};const d=diasEntre(hoyCR(),pl.vence);return{ok:d>=0,dias:d}}
 async function planCuenta(u,offline){let pl=null;try{pl=JSON.parse(localStorage.getItem(planKey(u))||'null')}catch(e){}
