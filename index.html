@@ -458,6 +458,33 @@ body{letter-spacing:-.008em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="lcCss">
+/* Ventana de acceso más compacta (computadora y celular) */
+#auth .dlg,#espera .dlg{max-width:380px!important;padding:22px clamp(18px,4.5vw,26px) 18px;gap:11px;border-radius:24px}
+#auth .brand{gap:2px}
+#auth .brand .logo{font-size:1.1875rem;gap:8px}
+#auth .brand .logo::before{width:46px;height:46px;border-radius:13px}
+#auth .brand .kick{font-size:.8125rem}
+#authT{font-size:1.25rem!important}
+#auth .asub{font-size:.8125rem;margin-top:-6px}
+#auth .aform{gap:10px}
+#auth .fl .lab{font-size:.78125rem}
+#auth .fld .inp{height:2.75rem;border-radius:12px;font-size:.9375rem}
+#auth .fld>svg{width:17px;height:17px}
+#auth .fld.pw .inp{padding-right:84px}
+#auth .fld.pw .ck{right:76px}
+#auth .fld .inp::placeholder{font-size:.875rem}
+#auth .fld.pw .btn{height:2.125rem;min-height:0;width:66px;padding:0;font-size:.78125rem}
+#auth #aBtn{height:2.75rem}
+#auth .segc button{height:1.875rem;font-size:.8125rem}
+#auth #aLinks{justify-content:center!important;gap:0 18px;font-size:.8125rem!important}
+#auth #aLinks .lnk{min-height:36px;padding:6px 0;font-size:.8125rem}
+#auth .aform>.kick{font-size:.6875rem!important;margin-top:-4px}
+#auth .secure,#auth .dlg>.kick{font-size:.6875rem!important}
+#auth[data-mode=login] #authT,#auth[data-mode=signup] #authT{display:none} /* las pestañas ya lo dicen */
+#auth[data-mode=login] .asub,#auth[data-mode=signup] .asub{margin-top:0}
+#auth #aLinks{flex-wrap:wrap}
+#auth .lc-volver{font-size:.8125rem;margin:-6px 0 -6px;min-height:36px}
+@media (max-height:700px){#auth .brand .logo::before{width:38px;height:38px;border-radius:11px}}
 .logo::before{background:url("icons/logo.svg") center/cover no-repeat!important} /* logo: opción 5 */
 #privOv,#termOv{z-index:45} /* encima del formulario de acceso */
 .side .logo{white-space:nowrap;font-size:.9375rem;letter-spacing:-.025em}
@@ -1862,9 +1889,9 @@ async function aceptarAviso(){const md={...(pendU.user_metadata||{}),privacidad:
 let aMode='login';
 const AM={login:['Iniciar sesión','Entrar'],signup:['Crear una cuenta','Crear cuenta'],reset:['Recuperar contraseña','Enviar enlace'],newpass:['Nueva contraseña','Guardar contraseña']};
 const AMSUB={login:'Bienvenido de nuevo. Ingrese con su correo.',signup:'Cree su cuaderno en menos de un minuto.',reset:'Le enviaremos un enlace para cambiarla.',newpass:'Escriba su nueva contraseña.'};
-function authMode(m,msg,ok){const cambio=aMode!==m;aMode=m;{const ip=$('#aPass');if(ip)ip.placeholder=(m==='signup'||m==='newpass')?'Mínimo 8, con letras y números':'Mínimo 8 caracteres'}$('#auth').dataset.mode=m;$('#authSub').textContent=AMSUB[m];document.querySelectorAll('#aSeg [data-am]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.am===m));if(cambio)limpiarCampos();$('#auth').hidden=false;$('#authT').textContent=AM[m][0];$('#aBtn').textContent=AM[m][1];
+function authMode(m,msg,ok){const cambio=aMode!==m;aMode=m;{const ip=$('#aPass');if(ip)ip.placeholder=(m==='signup'||m==='newpass')?'Mín. 8, con letras y números':'Mínimo 8 caracteres'}$('#auth').dataset.mode=m;$('#authSub').textContent=AMSUB[m];document.querySelectorAll('#aSeg [data-am]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.am===m));if(cambio)limpiarCampos();$('#auth').hidden=false;$('#authT').textContent=AM[m][0];$('#aBtn').textContent=AM[m][1];
   $('#aNameL').hidden=m!=='signup';$('#aPrivL').hidden=m!=='signup';$('#aMailL').hidden=m==='newpass';$('#aPassL').hidden=m==='reset';$('#aPass').autocomplete=m==='login'?'current-password':'new-password';$('#aMail').autocomplete=m==='signup'?'off':'email';if(cambio&&m==='signup'){$('#aMail').value='';$('#aPass').value='';$('#aName').value=''}
-  $('#aLinks').innerHTML=m==='login'?'<button type="button" class="lnk" data-am="signup">Crear una cuenta</button><button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button><button type="button" class="lnk" id="aResend">Reenviar correo de confirmación</button>':m==='newpass'?'':'<button type="button" class="lnk" data-am="login">Volver a iniciar sesión</button>';
+  $('#aLinks').innerHTML=m==='login'?'<button type="button" class="lnk" data-am="signup">Crear una cuenta</button><button type="button" class="lnk" data-am="reset">Olvidé mi contraseña</button><button type="button" class="lnk" id="aResend">Reenviar confirmación</button>':m==='newpass'?'':'<button type="button" class="lnk" data-am="login">Volver a iniciar sesión</button>';
   const e=$('#aMsg');e.textContent=msg||'';e.style.color=ok?'var(--ok-i)':'var(--bad-i)';e.dataset.tone=msg?(ok?'ok':'bad'):''}
 const ERR={'Invalid login credentials':'Correo o contraseña incorrectos. Si acaba de crear la cuenta, primero confírmela con el enlace del correo.','Email not confirmed':'Primero confirme su correo con el enlace que le enviamos.','User already registered':'Ya existe una cuenta con ese correo.'};
 /* Revisión de contraseñas filtradas (Pwned Passwords de HaveIBeenPwned, modelo de k-anonimato):
