@@ -76,7 +76,7 @@ if(!tok&&!sa&&!/access_token|type=|error_code|error=/.test(h)&&!/[?&]app(=|&|$)/
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;font-size:100%}
+html{-webkit-text-size-adjust:100%;font-size:100%;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.47 var(--font);letter-spacing:-.011em;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 /* Fondo luminoso fijo: es lo que se ve "a través" del vidrio */
 body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;
@@ -417,6 +417,25 @@ body{letter-spacing:-.008em}
 @media(min-width:1360px){.estgrid{grid-template-columns:minmax(0,1fr) minmax(300px,340px)!important}}
 .esttab td:nth-child(2){min-width:10rem}.esttab td:nth-child(4){min-width:8rem}.esttab .pill{white-space:normal}
 .esttab td:last-child,.esttab th:last-child{white-space:nowrap;position:sticky;right:0;background:var(--l1);z-index:1;box-shadow:-10px 0 12px -10px rgba(0,0,0,.18)}
+@media(max-width:640px){ /* Tablas anchas en el celular: el nombre queda fijo a la izquierda y el resto se desliza */
+  .gridn .nmc,.tfija td:first-child,.tfija th:first-child,.reptab td:nth-child(2),.reptab th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--l1);white-space:normal;min-width:7.5rem;max-width:8.5rem;font-size:.875rem;line-height:1.25;box-shadow:10px 0 12px -10px rgba(0,0,0,.18)}
+  .gridn th:first-child{position:sticky;left:0;z-index:2;background:var(--l1)}
+  .reptab td:first-child,.reptab th:first-child{display:none}
+  .paper .reptab td:nth-child(2),.paper .reptab th:nth-child(2){background:#FFFFFF;white-space:normal!important;box-shadow:-16px 0 0 #FFFFFF,10px 0 12px -10px rgba(0,0,0,.18)}
+  .paper.scroll{padding:18px 14px}
+  .tfija td,.reptab td{white-space:nowrap}
+  .scroll:has(> .gridn,> .tfija,> .reptab)::after,.scroll:has(.reptab)::after{content:"Deslice hacia la izquierda para ver más columnas →";display:block;font-size:.75rem;color:var(--mut);padding:6px 4px 0;position:sticky;left:0}
+}
+@media(max-width:640px){ /* Ausencias y justificaciones en el celular: una fila compacta por registro */
+  .jtab thead{display:none}.jtab,.jtab tbody{display:block;width:100%}
+  .jtab tr{display:grid;grid-template-columns:2rem auto auto minmax(0,1fr) auto;grid-template-areas:"chk nom nom nom est" "chk fe ma le est";gap:2px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .jtab td{display:block;padding:0!important;border:0!important;white-space:nowrap}
+  .jtab td:nth-child(1){grid-area:chk}.jtab td:nth-child(2){grid-area:fe;font-size:.8125rem;color:var(--mut)}
+  .jtab td:nth-child(3){grid-area:nom;font-weight:600;white-space:normal}
+  .jtab td:nth-child(4){grid-area:ma;font-size:.8125rem;color:var(--mut)}.jtab td:nth-child(5){grid-area:le;font-size:.8125rem;color:var(--mut)}
+  .jtab td:nth-child(6){grid-area:est}.jtab td[colspan]{grid-column:1/-1}
+  .scroll:has(>.jtab){overflow:visible}
+}
 @media(max-width:640px){ /* Lista de estudiantes en el celular: una tarjeta por estudiante, sin desplazamiento lateral */
   .esttab thead{display:none}.esttab,.esttab tbody{display:block;width:100%}
   .esttab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nom enc" "id enc" "est enc";gap:3px 12px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--line)}
@@ -1554,7 +1573,7 @@ function vLista(){
   <div class="row"><button class="btn pri" data-act="saveList">Guardar asistencia</button>${L?'<button class="btn danger" data-act="delList">Eliminar este registro</button>':''}</div></div>
   <div class="grid2"><section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Historial</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Lecc.</th><th class="n">Aus.</th><th class="n">Tard.</th><th></th></tr></thead><tbody>
   ${hist.map(l=>{const v=Object.values(l.marks);return`<tr><td>${esc(corto(l.date))}</td><td>${esc(l.lec)}</td>${l.sin?`<td colspan="2"><span class="pill" style="background:var(--fill)">Sin clase · ${esc(l.motivo)}</span></td>`:`<td class="n">${v.filter(m=>m==='A'||m==='F').length}</td><td class="n">${v.filter(m=>m==='T').length}</td>`}<td><button class="btn" style="height:36px;padding:0 12px" data-open="${l.id}">Abrir</button></td></tr>`}).join('')||'<tr><td colspan="5" class="kick">Aún no hay registros.</td></tr>'}</tbody></table></div></section>
-  <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Resumen por estudiante</h2><div class="scroll"><table><thead><tr><th>Estudiante</th><th class="n">Ausencias</th><th class="n">Justif.</th><th class="n">Tardías</th><th class="n">Fugas</th></tr></thead><tbody>
+  <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Resumen por estudiante</h2><div class="scroll"><table class="tfija"><thead><tr><th>Estudiante</th><th class="n">Ausencias</th><th class="n">Justif.</th><th class="n">Tardías</th><th class="n">Fugas</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${esc(fullName(r.s))}${enAlerta(r)?' <span class="pill" style="background:var(--warn);color:var(--warn-i)">Seguimiento</span>':''}</td><td class="n">${r.A}</td><td class="n">${r.J}</td><td class="n">${r.T}</td><td class="n">${r.F}</td></tr>`).join('')}</tbody></table></div>${alertaForm()}</section></div>`}
 
 function vEst(){
@@ -1667,13 +1686,13 @@ function vCond(){if(!S.conducta)S.conducta=[];const g=grupo(ui.sec),st=secStu(),
     <label>Fecha<input class="inp" type="date" name="fecha" value="${hoy}" required></label>
     <label>Tipo de falta<select class="sel" name="tipo">${Object.entries(FALTAS).map(([k,[n,r]])=>`<option value="${k}">${n} · −${r} puntos</option>`).join('')}</select></label>
     <label class="full">Descripción<textarea class="inp" name="desc" rows="2" maxlength="300" style="height:auto;padding:10px 12px" placeholder="Qué pasó, de forma objetiva"></textarea></label>
-    <label class="full row" style="flex-direction:row;gap:8px;font-weight:500"><input type="checkbox" name="com" style="width:20px;height:20px;accent-color:var(--pri)"> Se comunicó al hogar (cuaderno de comunicaciones, art. 162)</label>
+    <label class="full row" style="flex-direction:row;flex-wrap:nowrap;align-items:flex-start;gap:10px;font-weight:500"><input type="checkbox" name="com" style="width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--pri)"> Se comunicó al hogar (cuaderno de comunicaciones, art. 162)</label>
     <div class="full row"><button class="btn pri" type="submit">Registrar falta</button></div>
    </form>
    <p class="kick" style="margin:0">Rebajos del artículo 143 del Decreto 45509-MEP. La falta se registra en el ${per==='1'?'I':'II'} período (cámbielo arriba). Antes de una sanción, la persona estudiante tiene derecho a ser escuchada (art. 13).</p></section>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between"><h2>Notas de conducta</h2>
    <label class="row" style="gap:6px;font-size:.8125rem;font-weight:600">Nivel<select class="sel" id="condNivel" style="height:38px"><option value="65"${mn===65?' selected':''}>I, II y III Ciclos · mínimo 65</option><option value="70"${mn===70?' selected':''}>Educación Diversificada · mínimo 70</option></select></label></div>
-   <div class="scroll"><table><thead><tr><th>Estudiante</th><th class="n">Faltas</th><th class="n">I per.</th><th class="n">II per.</th><th class="n">Anual</th><th>Condición</th></tr></thead><tbody>
+   <div class="scroll"><table class="tfija"><thead><tr><th>Estudiante</th><th class="n">Faltas</th><th class="n">I per.</th><th class="n">II per.</th><th class="n">Anual</th><th>Condición</th></tr></thead><tbody>
    ${st.filter(s=>!qq||fullName(s).toLowerCase().includes(qq)).map(s=>{const a=condAnual(s.id),n=faltasDe(s.id,per).length;return`<tr><td>${esc(fullName(s))}</td><td class="n">${n||'—'}</td><td class="n">${fmt(notaConducta(s.id,'1'))}</td><td class="n">${fmt(notaConducta(s.id,'2'))}</td><td class="n"><b>${fmtN(a,'decimal')}</b></td><td><span class="pill" style="background:${a<mn?'var(--bad);color:var(--bad-i)':'var(--ok);color:var(--ok-i)'}">${a<mn?'Aplazado':'Aprobado'}</span></td></tr>`}).join('')}</tbody></table></div>
    <p class="kick" style="margin:0">Cada período inicia en 100 y baja según las faltas (mínimo 1). El promedio anual usa los dos períodos. La nota final la asigna la persona docente guía con al menos dos docentes del grupo (art. 141); aquí se lleva el registro.</p></section></div>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Faltas registradas · ${per==='1'?'I':'II'} período</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Estudiante</th><th>Tipo</th><th class="n">Rebajo</th><th>Descripción</th><th>Hogar</th><th></th></tr></thead><tbody>
@@ -1693,7 +1712,7 @@ function vRep(){
   return`<div><p class="kick">Reportes</p><h1>Notas por período</h1></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
   <section class="paper scroll" style="grid-column:span 2;min-width:min(100%,560px)"><p style="margin:0;font-weight:700">${esc(iName())}</p><p class="kick">Reporte de notas · ${ui.per==='1'?'I':'II'} período · Curso lectivo ${today.slice(0,4)} · Grupo ${esc(gName())} · ${esc(aName())} · generado ${esc(corto(today))}</p>
-  <table style="margin-top:12px"><thead><tr><th>Identificación</th><th>Estudiante</th>${c.comps.map(x=>`<th class="n">${esc(x.name)} (${fmt(+x.pct)} %)</th>`).join('')}<th class="n">Nota</th><th>Condición</th></tr></thead><tbody>
+  <table class="reptab" style="margin-top:12px"><thead><tr><th>Identificación</th><th>Estudiante</th>${c.comps.map(x=>`<th class="n">${esc(x.name)} (${fmt(+x.pct)} %)</th>`).join('')}<th class="n">Nota</th><th>Condición</th></tr></thead><tbody>
   ${rows.map(({s,r,k})=>`<tr><td style="font-variant-numeric:tabular-nums">${esc(normId(s))}</td><td style="white-space:nowrap">${esc(fullName(s))}</td>${r.parts.map(p=>`<td class="n">${p==null?'—':fmt(p,true)}</td>`).join('')}<td class="n"><b>${r.final==null?'<span style="color:var(--warn-i)">Incompleta</span>':fmtN(r.final,c.redondeo)}</b></td><td><span class="pill" style="background:${k.exi?'var(--ok);color:var(--ok-i)':k.apl?'var(--bad);color:var(--bad-i)':'var(--fill)'}">${condTxt(k)}</span></td></tr>`).join('')}</tbody></table><p class="kick" style="margin-top:10px">${rows.filter(x=>x.k.exi).length} eximidos · ${rows.filter(x=>x.k.apl).length} aplazados</p></section>
   <aside style="display:flex;flex-direction:column;gap:12px">
   ${compSum(c)!==100?'<div class="note b">Los componentes no suman 100 %. Corrija la configuración antes de exportar.</div>':''}
