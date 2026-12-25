@@ -914,7 +914,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <ul class="lc-benef">
 <li><span class="lc-ico"><svg class="lc-i"><use href="#lc-sinred"/></svg></span><div><h3>Sin internet también</h3><p>Pasa lista sin conexión; los cambios se suben solos al volver.</p></div></li>
 <li><span class="lc-ico"><svg class="lc-i"><use href="#lc-nube"/></svg></span><div><h3>En todos tus dispositivos</h3><p>Computadora, tablet y celular, siempre con lo último.</p></div></li>
-<li><span class="lc-ico"><svg class="lc-i"><use href="#lc-archivo"/></svg></span><div><h3>Respaldos automáticos</h3><p>Una copia diaria en la nube y respaldos que puedes descargar.</p></div></li>
+<li><span class="lc-ico"><svg class="lc-i"><use href="#lc-archivo"/></svg></span><div><h3>Respaldos automáticos</h3><p>Una copia diaria automática y respaldos que puedes descargar.</p></div></li>
 <li><span class="lc-ico"><svg class="lc-i"><use href="#lc-cal"/></svg></span><div><h3>Cierre de períodos</h3><p>Cierra cada período y empieza el curso lectivo nuevo sin perder nada.</p></div></li>
 <li><span class="lc-ico"><svg class="lc-i"><use href="#lc-candado"/></svg></span><div><h3>Datos protegidos</h3><p>Cada docente ve solo sus datos y la sesión se cierra por inactividad.</p></div></li>
 <li><span class="lc-ico"><svg class="lc-i"><use href="#lc-cel"/></svg></span><div><h3>Como una app</h3><p>Agrégala a la pantalla de inicio y ábrela con un toque.</p></div></li>
@@ -932,7 +932,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <ul>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Todas las funciones</li>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Instituciones, grupos y estudiantes sin límite</li>
-<li><svg class="lc-i"><use href="#lc-check"/></svg>Guardado en la nube y respaldos automáticos</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Guardado automático y respaldos</li>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Computadora, tablet y celular</li>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Mejoras y actualizaciones incluidas</li>
 </ul>
@@ -946,7 +946,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <ul>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Todas las funciones durante un año</li>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Instituciones, grupos y estudiantes sin límite</li>
-<li><svg class="lc-i"><use href="#lc-check"/></svg>Guardado en la nube y respaldos automáticos</li>
+<li><svg class="lc-i"><use href="#lc-check"/></svg>Guardado automático y respaldos</li>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Computadora, tablet y celular</li>
 <li><svg class="lc-i"><use href="#lc-check"/></svg>Mejoras y actualizaciones incluidas</li>
 </ul>
@@ -967,7 +967,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <details class="lc-tarj"><summary>¿Está conectado al SEA o a otros sistemas del MEP?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>No. Mi Cuaderno Abierto no se conecta con sistemas del MEP. Te genera un archivo CSV con el formato de carga del SEA para que tú lo subas.</p></details>
 <details class="lc-tarj"><summary>¿Puedo trabajar en varias instituciones?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Sí. Agregas cada escuela o colegio con sus grupos, asignaturas y horario, y cambias de una a otra desde arriba.</p></details>
 <details class="lc-tarj"><summary>¿Los cálculos siguen el reglamento?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Los componentes, la conducta y las adecuaciones se basan en el Reglamento de Evaluación de los Aprendizajes (Decreto 45509-MEP). Aun así, revisa siempre los resultados antes de entregarlos.</p></details>
-<details class="lc-tarj"><summary>¿Qué pasa al terminar el curso lectivo?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Cierras los períodos y empiezas un curso nuevo. El anterior queda archivado en la nube y en una copia que descargas.</p></details>
+<details class="lc-tarj"><summary>¿Qué pasa al terminar el curso lectivo?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Cierras los períodos y empiezas un curso nuevo. El anterior queda archivado y en una copia que descargas.</p></details>
 <details class="lc-tarj"><summary>¿Por qué mi cuenta debe ser aprobada?<svg class="lc-i"><use href="#lc-abajo"/></svg></summary><p>Para cuidar los datos de estudiantes menores de edad, cada cuenta nueva se revisa antes de activarse. Te llega un correo cuando ya puedes entrar.</p></details>
 </div>
 </div>
@@ -1346,8 +1346,8 @@ async function pushCloud(intento=0){if(!CLOUD||!user||!S||demo)return;if(pushing
     if(q.error&&!choque)throw q.error;
     if(choque){if(intento>=3)throw new Error('choque');const r=await traerNube();if(r)unirNube(r);else baseAt=null;reintentar=true}
     else{baseAt=q.data[0].updated_at;base=JSON.parse(snap);guardarBase();lastCheck=Date.now();
-      if(localRev===rev){dirty=false;setSync('Guardado en la nube ✓')}else{dirty=true;clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}guardarMeta()}}
-  catch(e){dirty=true;guardarMeta();setSync('No se pudo guardar en la nube · reintentando',true);clearTimeout(syncT);syncT=setTimeout(pushCloud,8000)}
+      if(localRev===rev){dirty=false;setSync('')}else{dirty=true;clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}guardarMeta()}}
+  catch(e){dirty=true;guardarMeta();setSync('No se pudo guardar · reintentando',true);clearTimeout(syncT);syncT=setTimeout(pushCloud,8000)}
   finally{pushing=false}
   if(reintentar)await pushCloud(intento+1)}
 const save=()=>{if(demo)return;localRev++;try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}if(CLOUD&&user){dirty=true;guardarMeta();setSync('Cambios sin guardar…');clearTimeout(syncT);syncT=setTimeout(pushCloud,800)}};
@@ -2021,7 +2021,7 @@ document.addEventListener('keydown',e=>{const gi=e.target.closest?.('[data-gnom]
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['#pagoOv','#datosOv','#planAvOv']){if(!$(id).hidden){$(id).hidden=true;return}}if(!$('#admOv').hidden)$('#admOv').hidden=true});
 async function cerrarSesion(){
   for(let i=0;pushing&&i<50;i++)await new Promise(r=>setTimeout(r,100));
-  if(dirty){clearTimeout(syncT);await pushCloud();if(dirty){toast('No se pudo guardar en la nube. Revise su conexión antes de cerrar sesión para no perder cambios.');return}}
+  if(dirty){clearTimeout(syncT);await pushCloud();if(dirty){toast('No se pudieron guardar los cambios. Revise su conexión antes de cerrar sesión para no perder cambios.');return}}
   borrarCopias();await sb.auth.signOut()}
 /* ===== Aviso de privacidad ===== */
 function abrirAviso(consent){$('#info').hidden=true;$('#privOv').hidden=false;$('#privT').nextElementSibling.hidden=!!consent;$('#privBtns').innerHTML=consent?'<button class="btn pri" data-act="aceptoPriv">Acepto el aviso</button><button class="btn" data-act="logout">No acepto y cerrar sesión</button>':'<button class="btn pri" data-act="closePriv">Cerrar</button>';$('#privOv .dlg').scrollTop=0}
@@ -2109,8 +2109,8 @@ async function loadUser(u,offline){if(user&&user.id===u.id)return;lcSalir();if((
   if(error){S=migrate(cache)||seed();baseAt=meta?.baseAt||null;base=lbase;dirty=pend;setSync(pend?'Sin conexión · hay cambios por subir':'Sin conexión · trabajando con la copia local',true)}
   else if(data&&data.data&&[3,4,5,6].includes(data.data.v)){const wasOld=data.data.v<6,remoto=migrate(data.data);baseAt=data.updated_at;base=clon(remoto);
     if(pend&&meta.baseAt===data.updated_at){S=migrate(cache);dirty=true;setTimeout(pushCloud,0)}
-    else if(pend){const st={c:0};S=clon(unir(migrate(lbase),migrate(cache),remoto,st));dirty=true;setTimeout(()=>{pushCloud();toast('Se recuperaron cambios de este dispositivo que no se habían subido y se unieron con la nube.')},0)}
-    else{S=remoto;base=clon(remoto);dirty=false;setSync('Guardado en la nube ✓');if(wasOld)setTimeout(save,0)}
+    else if(pend){const st={c:0};S=clon(unir(migrate(lbase),migrate(cache),remoto,st));dirty=true;setTimeout(()=>{pushCloud();toast('Se recuperaron cambios de este dispositivo que no se habían subido y se unieron con los guardados.')},0)}
+    else{S=remoto;base=clon(remoto);dirty=false;setSync('');if(wasOld)setTimeout(save,0)}
     guardarBase();guardarMeta();try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}}
   else{baseAt=null;base=null;S=(pend&&migrate(cache))||seed();save()}
   $('#auth').hidden=true;render();revisarAdmin()}
@@ -2499,17 +2499,17 @@ async function pintarRespaldos(estado){const nube=enNube();
     <button class="btn pri" data-ui="bkDl" style="align-self:flex-start">Descargar respaldo (.json)</button></section>
    <section class="bk-s"><h3>Restaurar desde un archivo</h3><p class="kick" style="margin:0">Reemplaza los datos actuales por los del archivo. Antes se guarda una copia de lo actual.</p>
     <button class="btn" data-ui="bkUp" style="align-self:flex-start">Elegir archivo de respaldo…</button><input type="file" id="bkFile" accept=".json,application/json" hidden></section>
-   <section class="bk-s"><h3>Copias en la nube</h3>${nube?'<p class="kick" style="margin:0">Cada día, al primer cambio, se guarda una copia automática del día anterior. Se conservan las últimas 7, sus 10 copias más recientes y los cursos lectivos archivados.</p><div id="bkList"><p class="kick">Cargando copias…</p></div>':'<p class="kick" style="margin:0">Disponible al iniciar sesión con su cuenta.</p>'}</section>`;
-  if(!nube)return;if(!navigator.onLine){$('#bkList').innerHTML='<p class="kick">Sin conexión. Las copias en la nube se ven al volver la conexión.</p>';return}
+   <section class="bk-s"><h3>Copias automáticas</h3>${nube?'<p class="kick" style="margin:0">Cada día, al primer cambio, se guarda una copia automática del día anterior. Se conservan las últimas 7, sus 10 copias más recientes y los cursos lectivos archivados.</p><div id="bkList"><p class="kick">Cargando copias…</p></div>':'<p class="kick" style="margin:0">Disponible al iniciar sesión con su cuenta.</p>'}</section>`;
+  if(!nube)return;if(!navigator.onLine){$('#bkList').innerHTML='<p class="kick">Sin conexión. Las copias automáticas se ven al volver la conexión.</p>';return}
   try{const{data,error}=await sb.from('cuadernos_respaldo').select('id,respaldado_en,motivo,tipo').eq('user_id',user.id).order('respaldado_en',{ascending:false}).limit(40);if(error)throw error;
     const nom={automatico:'Copia automática',usuario:'Copia guardada',curso:'Curso lectivo archivado',manual:'Copia de mantenimiento'};
     $('#bkList').innerHTML=(data||[]).length?`<div class="bk-l">${data.map(r=>{const f=new Date(r.respaldado_en);return`<div class="bk-r"><div style="flex:1;min-width:0"><b>${nom[r.tipo]||'Copia'}</b> · ${f.toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'})} ${f.toLocaleTimeString('es-CR',{hour:'numeric',minute:'2-digit'})}<br><span class="kick">${esc(r.motivo||'')}</span></div><button class="btn" style="height:36px" data-bkver="${r.id}">Revisar</button></div>`}).join('')}</div>`:'<p class="kick">Todavía no hay copias. La primera copia automática se crea mañana al primer cambio.</p>'}
-  catch(e){$('#bkList').innerHTML='<p class="kick">No se pudieron cargar las copias en la nube. Intente de nuevo más tarde.</p>'}}
+  catch(e){$('#bkList').innerHTML='<p class="kick">No se pudieron cargar las copias automáticas. Intente de nuevo más tarde.</p>'}}
 function validarRespaldo(o){const d=o&&(o.app==='Mi Cuaderno Abierto'||o.app==='Cuaderno Abierto')&&o.data?o.data:o;if(!d||typeof d!=='object')return null;const m=migrate(clon(d));return m&&Array.isArray(m.insts)&&Array.isArray(m.grupos)&&Array.isArray(m.stu)?m:null}
 function mostrarRestaurar(d,origen){bkPend={d,origen};$('#bkBody').innerHTML=`<section class="bk-s"><h3>Restaurar ${esc(origen)}</h3>
    <div class="note w">Esto reemplaza todos los datos actuales.</div>
    <p style="margin:0"><b>La copia tiene:</b> ${esc(resumenDatos(d))}.</p><p style="margin:0"><b>Hoy tiene:</b> ${esc(resumenDatos(S))}.</p>
-   <p class="kick" style="margin:0">Antes de restaurar se guarda una copia de los datos actuales${enNube()?' en la nube':''} y se descarga un archivo con ellos.</p>
+   <p class="kick" style="margin:0">Antes de restaurar se guarda una copia de los datos actuales y se descarga un archivo con ellos.</p>
    <div class="row"><button class="btn" data-ui="bkBack">Volver</button><button class="btn pri" data-ui="bkOk">Restaurar esta copia</button></div></section>`}
 document.addEventListener('click',async e=>{if(!S)return;const t=e.target;
   if(t.closest('[data-ui=bkOpen]')){abrirRespaldos();return}
@@ -2521,7 +2521,7 @@ document.addEventListener('click',async e=>{if(!S)return;const t=e.target;
       const d=validarRespaldo(data.data);if(!d){toast('Esa copia no se puede leer.');v.disabled=false;return}mostrarRestaurar(d,'la copia del '+new Date(data.respaldado_en).toLocaleString('es-CR',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}
     catch(_){v.disabled=false;toast('No se pudo abrir la copia. Revise su conexión.')}return}
   if(t.closest('[data-ui=bkOk]')&&bkPend){const b=t.closest('[data-ui=bkOk]');b.disabled=true;const prev=clon(S);
-    if(!(await respaldoNube('antes de restaurar una copia','usuario',prev))){b.disabled=false;toast('No se pudo guardar la copia de seguridad en la nube. No se restauró nada.');return}
+    if(!(await respaldoNube('antes de restaurar una copia','usuario',prev))){b.disabled=false;toast('No se pudo guardar la copia de seguridad. No se restauró nada.');return}
     descargarRespaldo('antes de restaurar',prev);S=clon(bkPend.d);bkPend=null;save();$('#bkOv').hidden=true;render();
     toast('Copia restaurada. Los datos anteriores quedaron guardados.',()=>{S=prev;save();render()});return}
 });
@@ -2552,7 +2552,7 @@ function pintarCurso(paso){const y=cursoActual(),sig=y+1;
       <label><input type="checkbox" id="ncCfg" checked> Configuración de evaluación (componentes, actividades, indicadores y escala)</label>
       <label><input type="checkbox" id="ncStu"> Estudiantes y encargados legales (solo si sigue con los mismos grupos)</label>
       <p class="kick" style="margin:0">Siempre se conservan las instituciones y sus datos para reportes.</p></fieldset>
-     <div class="note i">El curso ${y} queda guardado ${enNube()?'en la nube como "Curso lectivo archivado" y ':''}en un archivo que se descarga ahora. Se puede consultar restaurándolo desde Respaldos.</div>
+     <div class="note i">El curso ${y} queda guardado ${enNube()?'como "Curso lectivo archivado" y ':''}en un archivo que se descarga ahora. Se puede consultar restaurándolo desde Respaldos.</div>
      <div class="row"><button class="btn" data-ui="cursoBack">Volver</button><button class="btn pri" data-ui="cursoNuevoOk">Archivar ${y} y empezar ${sig}</button></div></section>`;return}
   $('#cursoBody').innerHTML=`<section class="bk-s"><h3>Cierre de períodos</h3><p class="kick" style="margin:0">Al cerrar un período ya no se pueden cambiar sus notas, actividades, indicadores ni faltas de conducta. Se puede consultar, imprimir, exportar y reabrir.</p>${per('1')}${per('2')}</section>
    <section class="bk-s"><h3>Curso lectivo ${y}</h3><p class="kick" style="margin:0">Al terminar el año, archive este curso y prepare el siguiente.</p><button class="btn" data-ui="cursoNuevo" style="align-self:flex-start">Empezar el curso lectivo ${sig}…</button></section>`}
@@ -2567,7 +2567,7 @@ document.addEventListener('click',async e=>{if(!S)return;const t=e.target;
     toast(`${PERN(p)} período reabierto. Ciérrelo de nuevo al terminar los cambios.`,()=>{S.cierres[p]=prev;pintarCurso();render()});return}
   if(t.closest('[data-ui=cursoNuevoOk]')){const b=t.closest('[data-ui=cursoNuevoOk]');b.disabled=true;const y=cursoActual(),prev=clon(S);
     const kg=$('#ncGrupos').checked,kc=$('#ncCfg').checked&&kg,ks=$('#ncStu').checked&&kg;
-    if(!(await respaldoNube('Curso lectivo '+y,'curso',prev))){b.disabled=false;toast('No se pudo archivar el curso en la nube. Revise la conexión; no se cambió nada.');return}
+    if(!(await respaldoNube('Curso lectivo '+y,'curso',prev))){b.disabled=false;toast('No se pudo archivar el curso. Revise la conexión; no se cambió nada.');return}
     descargarRespaldo('Curso lectivo '+y,prev);
     const N=clon(S);N.curso=y+1;N.grades={};N.lessons=[];N.conducta=[];N.cierres={};N.trash=[];
     if(!kg){N.grupos=[];N.cfg={};N.stu=[]}else{if(!kc)N.cfg={};if(!ks)N.stu=[]}
