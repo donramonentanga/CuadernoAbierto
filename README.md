@@ -70,7 +70,8 @@ Cada docente necesita un plan vigente para usar el sistema: **mensual (₡2 000)
 3. **Bloqueo:** sin días de gracia. El día siguiente al vencimiento el acceso queda bloqueado por completo; los datos no se borran.
 4. **Registrar un pago:** tuerca › Solicitudes de acceso › Aprobadas › "Registrar pago". El nuevo período se suma al que aún tenga la cuenta.
 5. **Datos de pago** (SINPE Móvil, IBAN, a nombre de quién): tuerca › Solicitudes de acceso › "Datos de pago". Solo los ven docentes con sesión iniciada; no aparecen en la página pública.
-6. **Cortesía:** la cuenta de administración y la cuenta de pruebas en vivo no vencen. Desde "Registrar pago" se puede dejar otra cuenta como cortesía.
+6. **Pagos recibidos:** tuerca › Solicitudes de acceso › "Pagos recibidos". Muestra los pagos por mes (o todo el historial) con el total, lo recibido por SINPE Móvil y por transferencia, y cuántos planes mensuales y anuales hubo. Se puede descargar en CSV.
+7. **Cortesía:** la cuenta de administración y la cuenta de pruebas en vivo no vencen. Desde "Registrar pago" se puede dejar otra cuenta como cortesía.
 
 La base de datos hace cumplir el bloqueo: las reglas de `cuadernos` y `cuadernos_respaldo` exigen `plan_vigente()`. Los pagos quedan en la tabla `pagos` y solo se registran con las funciones `registrar_pago` y `dar_cortesia`, que verifican que quien llama sea administrador.
 

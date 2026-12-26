@@ -403,6 +403,8 @@ body{letter-spacing:-.008em}
 .pago-box{width:100%;text-align:left;background:var(--l2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.875rem;display:grid;gap:6px}
 .pago-box p{margin:0}.pago-datos{white-space:pre-wrap;font-weight:600}
 #planAvOv{z-index:44}
+#repPagTab td{white-space:nowrap}#repPagTab td:first-child{white-space:normal}
+.pago-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:8px}.pago-sum div{background:var(--l2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pago-sum b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}.pago-sum span{font-size:.8125rem;color:var(--mut)}
 /* Encargados legales */
 .enc-list{display:flex;flex-direction:column}
 .enc-r{display:grid;grid-template-columns:minmax(10rem,1.1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -1162,7 +1164,7 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><p class="kick">Administración</p><h2 id="admT">Solicitudes de acceso</h2></div><button class="gear" data-ui="closeAdm" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="segc tema" id="admSeg" role="group" aria-label="Filtrar solicitudes"><button type="button" data-af="pendiente" aria-pressed="true">Pendientes</button><button type="button" data-af="aprobado" aria-pressed="false">Aprobadas</button><button type="button" data-af="rechazado" aria-pressed="false">Rechazadas</button></div>
 <div id="admBody" class="adm-list" aria-live="polite"></div>
-<div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><button class="btn" id="admRef" type="button">Actualizar</button><button class="btn" id="admDatos" type="button">Datos de pago</button></div><button class="btn pri" data-ui="closeAdm">Cerrar</button></div>
+<div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><button class="btn" id="admRef" type="button">Actualizar</button><button class="btn" id="admDatos" type="button">Datos de pago</button><button class="btn" id="admPagos" type="button">Pagos recibidos</button></div><button class="btn pri" data-ui="closeAdm">Cerrar</button></div>
 </div></div>
 <div class="ovl" id="pagoOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pagoT" style="max-width:440px">
 <div><p class="kick">Administración</p><h2 id="pagoT">Registrar pago</h2><p class="kick" id="pagoQuien"></p></div>
@@ -1172,6 +1174,13 @@ html.lc-on .lc-volver{display:inline-flex!important}
 <label class="fl"><span class="lab">Número de comprobante (opcional)</span><input class="inp" style="width:100%" id="pgRef" type="text" maxlength="60" autocomplete="off"></label>
 <p class="kick" id="pagoNota"></p>
 <div class="row" style="justify-content:space-between"><button class="lnk" id="pgCort" type="button">Dejar de cortesía (sin vencimiento)</button><div class="row" style="gap:8px"><button class="btn" data-ui="closePago">Cancelar</button><button class="btn pri" id="pgOk" type="button">Registrar pago</button></div></div>
+</div></div>
+<div class="ovl" id="repPagOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="repPagT" style="max-width:760px">
+<div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="kick">Administración</p><h2 id="repPagT">Pagos recibidos</h2></div>
+<label class="fl" style="margin:0"><span class="lab">Período</span><select class="sel inp" id="repPagMes"></select></label></div>
+<div class="pago-sum" id="repPagSum"></div>
+<div class="scroll" style="max-height:50vh"><table class="tfija" id="repPagTab"><thead><tr><th>Docente</th><th>Fecha</th><th>Plan</th><th>Forma de pago</th><th class="n">Monto</th><th>Comprobante</th><th>Acceso hasta</th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="justify-content:space-between"><button class="btn" id="repPagCsv" type="button">Descargar CSV</button><button class="btn pri" data-ui="closeRepPag">Cerrar</button></div>
 </div></div>
 <div class="ovl" id="datosOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="datosT" style="max-width:480px">
 <div><p class="kick">Administración</p><h2 id="datosT">Datos de pago</h2></div>
@@ -1970,6 +1979,26 @@ async function cargarSolicitudes(){$('#admBody').innerHTML='<p class="kick">Carg
 function chipPlan(p){if(p.plan==='cortesia')return'<span class="plan-chip ok">Cortesía · sin vencimiento</span>';if(!p.vence)return'<span class="plan-chip no">Sin plan pagado</span>';
   const d=diasEntre(hoyCR(),p.vence),nm=p.plan==='anual'?'Anual':'Mensual';
   return d<0?`<span class="plan-chip no">${nm} · venció el ${fechaLarga(p.vence)}</span>`:`<span class="plan-chip ${d<=PLAN_AVISO?'pr':'ok'}">${nm} · vence el ${fechaLarga(p.vence)}</span>`}
+let pagosTodos=[];
+const MES_N=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function mesLargo(k){if(k==='todo')return'Todo el historial';const[y,m]=k.split('-');return MES_N[+m-1].replace(/^./,c=>c.toUpperCase())+' '+y}
+const METODO={sinpe:'SINPE Móvil',transferencia:'Transferencia',cortesia:'Cortesía'};
+async function abrirPagos(){$('#repPagOv').hidden=false;$('#repPagTab tbody').innerHTML='<tr><td colspan="7">Cargando…</td></tr>';$('#repPagSum').innerHTML='';
+  if(!admDatos.length)await cargarSolicitudes();
+  const{data,error}=await sb.from('pagos').select('user_id,plan,monto,metodo,referencia,vence_nuevo,creado').order('creado',{ascending:false});
+  if(error){$('#repPagTab tbody').innerHTML='<tr><td colspan="7">No se pudieron cargar los pagos. Intente de nuevo.</td></tr>';return}
+  pagosTodos=(data||[]).map(p=>{const d=admDatos.find(x=>x.user_id===p.user_id);return{...p,fecha:new Date(p.creado).toLocaleDateString('en-CA',{timeZone:'America/Costa_Rica'}),nombre:d?.nombre||'',correo:d?.correo||''}});
+  const meses=[...new Set(pagosTodos.map(p=>p.fecha.slice(0,7)))];const act=hoyCR().slice(0,7);if(!meses.includes(act))meses.unshift(act);meses.sort().reverse();
+  $('#repPagMes').innerHTML=meses.map(m=>`<option value="${m}">${mesLargo(m)}</option>`).join('')+'<option value="todo">Todo el historial</option>';$('#repPagMes').value=act;pintarPagos()}
+function pagosSel(){const k=$('#repPagMes').value;return pagosTodos.filter(p=>k==='todo'||p.fecha.startsWith(k))}
+const fCorta=d=>new Date(d+'T12:00:00').toLocaleDateString('es-CR',{day:'numeric',month:'short',year:'numeric'}).replace('.','');
+function pintarPagos(){const L=pagosSel(),reales=L.filter(p=>p.metodo!=='cortesia');const tot=m=>reales.filter(p=>!m||p.metodo===m).reduce((a,p)=>a+(p.monto||0),0);
+  $('#repPagSum').innerHTML=`<div><b>${crc(tot())}</b><span>Total recibido · ${reales.length} ${reales.length===1?'pago':'pagos'}</span></div><div><b>${crc(tot('sinpe'))}</b><span>SINPE Móvil · ${reales.filter(p=>p.metodo==='sinpe').length}</span></div><div><b>${crc(tot('transferencia'))}</b><span>Transferencia · ${reales.filter(p=>p.metodo==='transferencia').length}</span></div><div><b>${reales.filter(p=>p.plan==='mensual').length} / ${reales.filter(p=>p.plan==='anual').length}</b><span>Planes mensuales / anuales</span></div>`;
+  $('#repPagTab tbody').innerHTML=L.length?L.map(p=>`<tr><td>${esc(p.nombre||p.correo||'Cuenta eliminada')}<br><small class="kick">${esc(p.correo)}</small></td><td>${fCorta(p.fecha)}</td><td>${p.plan==='anual'?'Anual':p.plan==='mensual'?'Mensual':'Cortesía'}</td><td>${METODO[p.metodo]||esc(p.metodo)}</td><td class="n">${p.monto!=null?crc(p.monto):'—'}</td><td>${esc(p.referencia||'—')}</td><td>${p.vence_nuevo?fCorta(p.vence_nuevo):'Sin vencimiento'}</td></tr>`).join(''):`<tr><td colspan="7">No hay pagos registrados en ${esc(mesLargo($('#repPagMes').value).toLowerCase())}.</td></tr>`}
+function csvPagos(){const L=pagosSel(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const filas=[['Fecha','Docente','Correo','Plan','Forma de pago','Monto (colones)','Comprobante','Acceso hasta'],...L.map(p=>[p.fecha,p.nombre,p.correo,p.plan,METODO[p.metodo]||p.metodo,p.monto??'',p.referencia||'',p.vence_nuevo||'Sin vencimiento'])];
+  const b=new Blob(['\ufeff'+filas.map(f=>f.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pagos-'+$('#repPagMes').value+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+document.addEventListener('change',e=>{if(e.target.id==='repPagMes')pintarPagos()});
 let pagoId=null;
 function abrirPago(id){const p=admDatos.find(x=>x.user_id===id);if(!p)return;pagoId=id;$('#pagoQuien').textContent=(p.nombre||'')+' · '+(p.correo||'');
   $('#pgPlan').value='mensual';$('#pgMet').value='sinpe';$('#pgMonto').value=PRECIOS.mensual;$('#pgRef').value='';notaPago();$('#pagoOv').hidden=false}
@@ -1998,6 +2027,9 @@ document.addEventListener('click',async e=>{
     if(p){p.plan=$('#pgPlan').value;p.vence=data}$('#pagoOv').hidden=true;toast('Pago registrado. '+(p?.nombre||'La cuenta')+' tiene acceso hasta el '+fechaLarga(data)+'.');pintarSolicitudes();return}
   if(e.target.closest('#pgCort')){const p=admDatos.find(x=>x.user_id===pagoId);if(!confirm('¿Dejar la cuenta de '+(p?.nombre||p?.correo||'')+' como cortesía? No vencerá ni tendrá que pagar.'))return;
     const{error}=await sb.rpc('dar_cortesia',{p_user:pagoId});if(error){toast('No se pudo guardar: '+error.message);return}if(p){p.plan='cortesia';p.vence=null}$('#pagoOv').hidden=true;toast('Cuenta marcada como cortesía.');pintarSolicitudes();return}
+  if(e.target.closest('#admPagos')){abrirPagos();return}
+  if(e.target.closest('#repPagCsv')){csvPagos();return}
+  if(e.target.closest('[data-ui=closeRepPag]')){$('#repPagOv').hidden=true;return}
   if(e.target.closest('#admDatos')){datosPago=null;$('#datosTx').value=await cargarDatosPago();$('#datosOv').hidden=false;$('#datosTx').focus();return}
   if(e.target.closest('#datosOk')){const t=$('#datosTx').value.trim();const{error}=await sb.rpc('guardar_datos_pago',{p_texto:t});if(error){toast('No se pudieron guardar los datos: '+error.message);return}datosPago=t;$('#datosOv').hidden=true;toast('Datos de pago guardados.');return}
   const af=e.target.closest('[data-af]');if(af){admFiltro=af.dataset.af;pintarSolicitudes();return}
@@ -2018,7 +2050,7 @@ document.addEventListener('focusout',e=>{if(e.target.matches?.('[data-anom]')&&!
 document.addEventListener('keydown',e=>{const ai=e.target.closest?.('[data-anom]');if(ai){if(e.key==='Enter'){e.preventDefault();ai.blur()}else if(e.key==='Escape'){e.stopPropagation();const[g,a]=ai.dataset.anom.split('|');ai.value=grupo(g)?.asigs.find(x=>x.id===a)?.nombre||ai.value;ai.blur()}}});
 document.addEventListener('focusout',e=>{if(e.target.matches?.('[data-gnom]')&&!e.relatedTarget?.matches?.('[data-gsave]'))setTimeout(()=>{if(ui.editG===e.target.dataset.gnom){ui.editG=null;render()}},0)});
 document.addEventListener('keydown',e=>{const gi=e.target.closest?.('[data-gnom]');if(gi){if(e.key==='Enter'){e.preventDefault();gi.blur()}else if(e.key==='Escape'){e.stopPropagation();gi.value=grupo(gi.dataset.gnom)?.nombre||gi.value;gi.blur()}}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['#pagoOv','#datosOv','#planAvOv']){if(!$(id).hidden){$(id).hidden=true;return}}if(!$('#admOv').hidden)$('#admOv').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['#pagoOv','#datosOv','#planAvOv','#repPagOv']){if(!$(id).hidden){$(id).hidden=true;return}}if(!$('#admOv').hidden)$('#admOv').hidden=true});
 async function cerrarSesion(){
   for(let i=0;pushing&&i<50;i++)await new Promise(r=>setTimeout(r,100));
   if(dirty){clearTimeout(syncT);await pushCloud();if(dirty){toast('No se pudieron guardar los cambios. Revise su conexión antes de cerrar sesión para no perder cambios.');return}}
